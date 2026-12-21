@@ -1,0 +1,28 @@
+flowchart LR
+    inp[("input/<br/>pdf, png, jpg")]
+    subgraph SVC["Invoice Extraction Service - one Python 3.11+ deployable"]
+        cli["CLI Runner<br/>argparse, sequential"]
+        web["HTTP API<br/>FastAPI + uvicorn<br/>stretch"]
+        batch["Batch Runner<br/>stretch"]
+        cfg["Configuration<br/>config.yaml + ANTHROPIC_API_KEY env"]
+        core["Extraction Pipeline library<br/>anthropic SDK, Pydantic v2"]
+    end
+    valid[("valid/<br/>validated JSON")]
+    rev[("needs_review/<br/>errors, attempts, raw response")]
+    logs[("logs/<br/>usage_cost.jsonl, raw_calls.jsonl")]
+    api["Claude Messages API"]
+    bapi["Message Batches API<br/>stretch"]
+
+    inp --> cli
+    cli -->|"process(file)"| core
+    web -.->|"process(upload)"| core
+    batch -.->|validate and route results| core
+    cfg -.->|load at start-up| core
+    core --> valid
+    core --> rev
+    core -->|append per call| logs
+    core -->|HTTPS 443| api
+    batch -.->|HTTPS 443| bapi
+
+    classDef stretch fill:#e1d5e7,stroke:#9673a6,stroke-dasharray:4 3
+    class web,batch,bapi stretch

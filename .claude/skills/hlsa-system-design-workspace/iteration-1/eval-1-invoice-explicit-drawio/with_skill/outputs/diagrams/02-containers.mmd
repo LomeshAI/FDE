@@ -1,0 +1,38 @@
+%% Container Architecture: One Python codebase: a shared extraction pipeline library driven by a CLI runner (Must) and an optional FastAPI endpoint (Could).
+flowchart LR
+    fde(["FDE / Operator"]):::person
+    client_sys[["Calling system"]]:::external
+    subgraph svc["Invoice Extraction Service"]
+        input_store[/"Input folder<br/><i>[local / access-controlled FS]</i>"\]:::storage
+        config[/"Config<br/><i>[YAML + env]</i>"\]:::storage
+        cli_runner["CLI batch runner<br/><i>[Python]</i>"]:::container
+        http_api["Extraction HTTP API<br/><i>[FastAPI, Could]</i>"]:::container
+        pipeline["Extraction pipeline<br/><i>[Python lib, anthropic SDK, Pydantic]</i>"]:::container
+        valid_out[/"Valid output<br/><i>[JSON files]</i>"\]:::storage
+        review_out(["needs_review output<br/><i>[JSON files]</i>"]):::human
+        cost_log[("Cost log<br/><i>[JSONL]</i>")]:::database
+        audit_log[/"Raw call log<br/><i>[JSONL]</i>"\]:::storage
+    end
+    subgraph ext["Anthropic (external)"]
+        claude_api["Claude Messages API<br/><i>[Anthropic]</i>"]:::ai
+        batches_api["Claude Batches API<br/><i>[Anthropic, Could]</i>"]:::ai
+    end
+    fde -->|"run [shell]"| cli_runner
+    client_sys -->|"POST invoice [HTTPS multipart]"| http_api
+    input_store ==>|"PDF / PNG / JPEG"| cli_runner
+    config -->|"models, prices, TOL"| pipeline
+    cli_runner -->|"process(file) [in-process]"| pipeline
+    http_api -->|"process(file) [in-process]"| pipeline
+    pipeline -->|"messages.create [HTTPS / API key]"| claude_api
+    pipeline -.->|"batch submit / poll [HTTPS / API key]"| batches_api
+    pipeline ==>|"validated Invoice"| valid_out
+    pipeline ==>|"errors + raw response"| review_out
+    pipeline ==>|"tokens + cost per call"| cost_log
+    pipeline ==>|"request meta + raw response"| audit_log
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

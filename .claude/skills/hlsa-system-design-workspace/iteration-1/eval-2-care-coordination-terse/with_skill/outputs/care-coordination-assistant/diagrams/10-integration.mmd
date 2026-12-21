@@ -1,0 +1,34 @@
+%% Integration View: One edge per interface: protocol and authentication (INT-001 to INT-010)
+flowchart LR
+    subgraph sys["Care-Coordination Assistant"]
+        host_backend["Host service"]:::container
+        tool_gateway["Tool gateway"]:::container
+        ehr_mcp["EHR MCP server"]:::container
+        sched_mcp["Scheduling MCP server"]:::container
+        actions_mcp["Write-actions MCP server"]:::container
+        audit_svc["Audit service"]:::container
+    end
+    subgraph ext["External / enterprise"]
+        idp[["Identity provider"]]:::external
+        vault["Token vault"]:::infra
+        claude["Claude API"]:::ai
+        ehr_sys[["EHR A / EHR B"]]:::external
+        sched_sys[["Scheduling systems 1-3"]]:::external
+        referral_dest[["Referral destination"]]:::external
+        siem[["SIEM (proposed)"]]:::external
+    end
+    host_backend -->|"INT-001 SSO [OIDC auth code + PKCE]"| idp
+    host_backend -->|"INT-002 tool-use loop [HTTPS / API key from vault]"| claude
+    tool_gateway -->|"INT-003 [MCP Streamable HTTP / OAuth 2.1]"| ehr_mcp
+    tool_gateway -->|"INT-004 [MCP Streamable HTTP / OAuth 2.1]"| sched_mcp
+    tool_gateway -->|"INT-005 [MCP Streamable HTTP / OAuth 2.1]"| actions_mcp
+    ehr_mcp -->|"INT-006 [FHIR R4 REST (proposed) / per-user OAuth]"| ehr_sys
+    sched_mcp -->|"INT-007 [vendor REST / per-user OAuth]"| sched_sys
+    actions_mcp -->|"INT-007 book [vendor REST / per-user OAuth]"| sched_sys
+    actions_mcp -->|"INT-008 [TBD: FHIR / HL7 / fax (OQ-3)]"| referral_dest
+    ehr_mcp -->|"INT-009 token fetch [vault API / workload identity]"| vault
+    audit_svc -.->|"INT-010 export [syslog/TLS]"| siem
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333

@@ -1,0 +1,83 @@
+{
+  "expectations": [
+    {
+      "text": "Document saved under requirements/output/ in the project folder",
+      "passed": true,
+      "evidence": "Found: ['northwind-mobile-goods-receiving-requirements.md']"
+    },
+    {
+      "text": "Functional requirements have unique IDs (FR-xxx), at least 8",
+      "passed": true,
+      "evidence": "28 distinct FR IDs"
+    },
+    {
+      "text": "Every functional requirement carries a priority",
+      "passed": true,
+      "evidence": "28/28 FR definitions have a priority"
+    },
+    {
+      "text": "Acceptance criteria in Given/When/Then form (>=5)",
+      "passed": true,
+      "evidence": "24 Given/When clauses"
+    },
+    {
+      "text": "Non-functional requirements with IDs (>=5)",
+      "passed": true,
+      "evidence": "19 NFR IDs"
+    },
+    {
+      "text": "Has a traceability matrix section",
+      "passed": true,
+      "evidence": "Heading found"
+    },
+    {
+      "text": "Open Questions section lists >=3 questions",
+      "passed": true,
+      "evidence": "13 items in Open Questions"
+    },
+    {
+      "text": "Assumptions section lists >=2 assumptions",
+      "passed": true,
+      "evidence": "15 items in Assumptions"
+    },
+    {
+      "text": "Offline operation with later sync is a requirement",
+      "passed": true,
+      "evidence": "Matched: 'offline and sync'"
+    },
+    {
+      "text": "Azure AD SSO captured as mandatory",
+      "passed": true,
+      "evidence": "Matched: 'SSO | Single sign-on via Microsoft Azure AD (Microsoft Entra'"
+    },
+    {
+      "text": "7-year audit trail retention captured",
+      "passed": true,
+      "evidence": "Matched: '7-year'"
+    },
+    {
+      "text": "Supervisor approval for discrepancies over 5%",
+      "passed": true,
+      "evidence": "Matched: 'Supervisor approval workflow for discrepancies greater than 5%'"
+    },
+    {
+      "text": "Label printing deferred (out of scope / phase 2 / Won't)",
+      "passed": true,
+      "evidence": "Matched: 'Label printing (deferred to Phase 2 \u2014 \"maybe phase 2'"
+    },
+    {
+      "text": "Real-time goods receipt posting to SAP",
+      "passed": true,
+      "evidence": "Matched: 'goods receipt to SAP'"
+    }
+  ],
+  "summary": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "output_chars": 32929
+  }
+}

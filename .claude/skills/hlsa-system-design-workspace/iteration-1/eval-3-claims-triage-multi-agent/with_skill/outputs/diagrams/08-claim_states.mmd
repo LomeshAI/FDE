@@ -1,0 +1,29 @@
+%% Triage Run Lifecycle
+stateDiagram-v2
+    direction LR
+    state "Received" as received
+    state "Ingest Retry" as ingest_retry
+    state "Routing" as routing
+    state "Simple Triage" as simple_triage
+    state "Complex Triage" as complex_triage
+    state "Awaiting Approval" as awaiting_approval
+    state "Manual Queue" as manual
+    state "Approved" as approved
+    state "Rejected" as rejected
+    state "Outcome Sent" as outcome_sent
+    [*] --> received : adapter ingests
+    received --> ingest_retry : legacy read fails
+    ingest_retry --> received : retry succeeds
+    received --> routing : run starts
+    routing --> simple_triage : simple + confident
+    routing --> complex_triage : complex or low confidence
+    simple_triage --> awaiting_approval : draft ready
+    complex_triage --> awaiting_approval : draft ready
+    simple_triage --> manual : validation fails
+    complex_triage --> manual : cap / budget / API failure
+    awaiting_approval --> approved : approve or edit
+    awaiting_approval --> rejected : reject
+    approved --> outcome_sent : event to adapter
+    outcome_sent --> [*]
+    rejected --> [*] : adjuster handles
+    manual --> [*] : adjuster handles

@@ -1,0 +1,37 @@
+flowchart LR
+    coord([Care coordinator])
+    approver([Approver<br/>coordinator or supervisor - OQ-2])
+    comp([Compliance officer])
+    eng([Integration engineer])
+
+    subgraph sys[Care-Coordination Assistant]
+        cca[Coordinator App + MCP servers]
+    end
+
+    idp[Enterprise IdP<br/>OIDC / OAuth 2.1]
+    vault[Secrets vault]
+    claude[Claude API<br/>under BAA]
+    ehrA[(EHR A)]
+    ehrB[(EHR B)]
+    s1[(Scheduling 1)]
+    s2[(Scheduling 2)]
+    s3[(Scheduling 3)]
+    ref[Referral destination<br/>TBD - OQ-3]
+    empi[EMPI / patient matching<br/>OQ-6]
+    siem[SIEM / audit archive]
+
+    coord -->|asks, reviews, chooses| cca
+    approver -->|approves / rejects writes| cca
+    comp -->|queries audit log| cca
+    eng -->|adds adapters| cca
+    cca -->|SSO, token validation| idp
+    cca -->|per-user tokens| vault
+    cca -->|messages + tool use| claude
+    cca -->|read patient summary| ehrA
+    cca -->|read patient summary| ehrB
+    cca -->|search slots / book| s1
+    cca -->|search slots / book| s2
+    cca -->|search slots / book| s3
+    cca -->|send referral| ref
+    cca -->|match patient ids| empi
+    cca -->|stream audit events| siem

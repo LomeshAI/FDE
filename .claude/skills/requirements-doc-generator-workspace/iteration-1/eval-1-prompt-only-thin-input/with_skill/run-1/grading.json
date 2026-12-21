@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "Output is a single Markdown file",
+      "passed": true,
+      "evidence": "1 .md file(s)"
+    },
+    {
+      "text": "Functional requirements have unique IDs (>=5)",
+      "passed": true,
+      "evidence": "23 unique FR IDs"
+    },
+    {
+      "text": "Non-functional requirements have unique IDs (>=3)",
+      "passed": true,
+      "evidence": "9 unique NFR IDs"
+    },
+    {
+      "text": "Every user story has its own >=2 Given/When/Then criteria",
+      "passed": true,
+      "evidence": "6 story blocks; given-counts [3, 4, 4, 3, 2, 2]"
+    },
+    {
+      "text": "MoSCoW priorities used (Must and Should present)",
+      "passed": true,
+      "evidence": "checked Must/Should tokens"
+    },
+    {
+      "text": "Has an Open Questions section with content",
+      "passed": true,
+      "evidence": "1560 chars"
+    },
+    {
+      "text": "Has an Assumptions section with content",
+      "passed": true,
+      "evidence": "720 chars"
+    },
+    {
+      "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+      "passed": true,
+      "evidence": "Source column + inferred/derived tags"
+    },
+    {
+      "text": "Price-drop threshold/frequency raised in Open Questions or Assumptions",
+      "passed": true,
+      "evidence": "searched 'price' in OQ+Assumptions"
+    },
+    {
+      "text": "Guest sign-up nudge captured as a requirement",
+      "passed": true,
+      "evidence": "guest + signup"
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  }
+}

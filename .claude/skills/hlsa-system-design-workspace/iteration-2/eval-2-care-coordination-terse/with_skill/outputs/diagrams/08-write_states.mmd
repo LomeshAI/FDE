@@ -1,0 +1,28 @@
+%% Write Action Lifecycle
+stateDiagram-v2
+    direction LR
+    state "Proposed" as proposed
+    state "Blocked by policy" as blocked
+    state "Awaiting approval" as awaiting
+    state "Rejected" as rejected
+    state "Expired" as expired
+    state "Executing" as executing
+    state "Retrying (same key)" as retrying
+    state "Succeeded" as succeeded
+    state "Failed" as failed
+    [*] --> proposed : tool_use received
+    proposed --> blocked : cap or policy check fails
+    proposed --> awaiting : policy ok, key issued
+    awaiting --> executing : approved
+    awaiting --> rejected : rejected
+    awaiting --> expired : approval timeout
+    executing --> succeeded : confirmed
+    executing --> retrying : timeout / 429 / 5xx
+    retrying --> succeeded : confirmed or deduped
+    retrying --> failed : 3 attempts used
+    executing --> failed : validation or auth error
+    blocked --> [*]
+    rejected --> [*]
+    expired --> [*]
+    succeeded --> [*]
+    failed --> [*]

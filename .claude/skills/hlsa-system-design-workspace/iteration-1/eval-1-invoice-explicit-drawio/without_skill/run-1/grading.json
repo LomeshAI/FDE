@@ -1,0 +1,86 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['invoice-extraction-service-hlsa.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "9 pages ['01 System Context', '02 Container / Logical Architecture', '03 Component View - Extraction Pipeline', '04 Sequence - Extract, Validate, Retry, Route', '05 Sequence - Batch Mode (stretch)', '06 Invoice Processing State Lifecycle', '07 Data Model', '08 Deployment View', '09 Security and Trust Boundaries']"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "9 drawio pages vs 9 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": false,
+      "evidence": "2 sequence, 0 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": false,
+      "evidence": "0 decision ids: []"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": false,
+      "evidence": "17/20 Must FRs referenced; missing ['FR-010', 'FR-011', 'FR-015']"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": false,
+      "evidence": "heading found=False"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": false,
+      "evidence": "1 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show retry-once and needs_review routing",
+      "passed": true,
+      "evidence": "searched diagrams for retry + needs_review"
+    },
+    {
+      "text": "Diagrams show per-invoice token/cost logging",
+      "passed": true,
+      "evidence": "searched diagrams for cost + token"
+    },
+    {
+      "text": "Diagrams show the forced tool call (record_invoice / tool_choice)",
+      "passed": true,
+      "evidence": "searched diagrams"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 5,
+    "total": 14,
+    "pass_rate": 0.64
+  },
+  "timing": {
+    "total_tokens": 79675,
+    "duration_ms": 26119,
+    "total_duration_seconds": 26.1,
+    "note": "resumed segment only; run was interrupted by a usage limit, so first-segment cost is not captured"
+  }
+}

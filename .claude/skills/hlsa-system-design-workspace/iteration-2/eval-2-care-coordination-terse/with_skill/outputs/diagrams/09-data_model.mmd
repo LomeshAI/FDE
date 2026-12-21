@@ -1,0 +1,63 @@
+%% Logical Data Model
+erDiagram
+    APP_USER {
+        uuid user_id PK
+        string idp_subject UK
+        enum role "coordinator, approver, compliance"
+    }
+    TASK {
+        uuid task_id PK
+        uuid user_id FK
+        string patient_ref "PHI: EHR id, matching rule OQ-6"
+        int tool_call_count "checked against cap"
+        enum status
+    }
+    TOOL_CALL {
+        uuid call_id PK
+        uuid task_id FK
+        string tool_name
+        string mcp_server
+        enum access_type "read or write"
+        int attempts
+        enum status
+    }
+    WRITE_ACTION {
+        uuid idempotency_key PK
+        uuid call_id FK
+        json action_details "PHI: shown on approval prompt"
+        enum state "see lifecycle page"
+        string external_ref "booking or referral id"
+    }
+    APPROVAL {
+        uuid approval_id PK
+        uuid idempotency_key FK
+        uuid approver_id FK
+        enum decision
+        timestamp expires_at
+        timestamp decided_at
+    }
+    AUDIT_EVENT {
+        uuid event_id PK
+        uuid call_id FK
+        uuid user_id
+        string patient_ref "PHI"
+        string tool_name
+        json inputs "PHI, secrets scrubbed"
+        uuid approver_id
+        string result_status
+        timestamp occurred_at
+        string prev_hash "hash chain, tamper evidence"
+    }
+    SKILL_VERSION {
+        string skill_id PK
+        string version PK
+        string owner "OQ-8"
+        timestamp approved_at
+    }
+    APP_USER ||--o{ TASK : "starts"
+    TASK ||--o{ TOOL_CALL : "makes"
+    TOOL_CALL ||--o| WRITE_ACTION : "is a write"
+    WRITE_ACTION ||--o| APPROVAL : "decided by"
+    APP_USER ||--o{ APPROVAL : "approves"
+    TOOL_CALL ||--|{ AUDIT_EVENT : "recorded in"
+    SKILL_VERSION |o--o{ TASK : "used by"

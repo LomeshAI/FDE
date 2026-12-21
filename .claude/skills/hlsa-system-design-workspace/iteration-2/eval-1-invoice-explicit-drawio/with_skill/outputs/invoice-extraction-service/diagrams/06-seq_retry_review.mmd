@@ -1,0 +1,25 @@
+%% Sequence: retry once, then route to review
+sequenceDiagram
+    autonumber
+    participant RC as Run controller
+    participant EX as Extraction client
+    participant CL as Claude Messages API
+    participant VA as Invoice validator
+    participant RR as Retry / route policy
+    participant VS as Valid output
+    participant RQ as needs_review output
+    EX->>VA: validate attempt 1
+    VA-->>RR: errors (totals mismatch / missing PO)
+    RR->>EX: retry allowed (attempt 1 of 2)
+    EX->>CL: tool_result is_error=true + all errors
+    CL-->>EX: corrected tool_use
+    EX->>VA: validate attempt 2
+    alt passes
+        VA-->>RR: valid
+        RR->>VS: write valid record
+    else still fails
+        VA-->>RR: errors
+        Note over RR: No third attempt (BR-006, NFR-003)
+        RR->>RQ: file, errors, attempts=2, raw response
+    end
+    RR-->>RC: outcome

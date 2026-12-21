@@ -1,0 +1,14 @@
+kickoff call - field service app - 3 Dec
+attendees: ops lead, 2 techs, IT
+
+- techs currently get jobs by whatsapp from dispatcher, its chaos
+- want mobile app (android first, most techs have cheap samsung phones) to see todays jobs
+- job has customer name, address, problem desc, photos maybe
+- tech should be able to mark job started / done, add notes + take photos of finished work
+- customer signature on completion!! ops lead says this is the #1 thing, disputes cost us a lot
+- connectivity is bad in basements, needs to work offline and sync later
+- dispatcher uses a web screen to assign jobs, drag drop would be nice
+- IT: must integrate with our existing SAP for customer master data, nightly is ok
+- maybe later: route optimisation, parts inventory
+- around 120 techs, 6 dispatchers
+- go live before end of Q2

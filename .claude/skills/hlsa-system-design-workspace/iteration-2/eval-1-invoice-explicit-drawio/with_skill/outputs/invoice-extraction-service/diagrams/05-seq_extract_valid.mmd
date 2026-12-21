@@ -1,0 +1,26 @@
+%% Sequence: extract a valid invoice
+sequenceDiagram
+    autonumber
+    actor Op as Operator
+    participant RC as Run controller
+    participant CB as Content builder
+    participant EX as Extraction client
+    participant CL as Claude Messages API
+    participant VA as Invoice validator
+    participant CT as Cost tracker
+    participant VS as Valid output
+    Op->>RC: run input folder
+    RC->>CB: build content(file)
+    alt PDF
+        CB->>CB: document block
+    else PNG / JPEG scan
+        CB->>CB: base64 image block
+    end
+    CB->>EX: content block
+    EX->>CL: messages.create(tool_choice=record_invoice)
+    CL-->>EX: tool_use + usage
+    EX-)CT: log tokens, model, cost (attempt 1)
+    Note over EX: Find tool_use block by type, stop_reason max_tokens = failure
+    EX->>VA: Invoice.model_validate(input)
+    VA-->>RC: valid
+    RC->>VS: write record JSON + source ref

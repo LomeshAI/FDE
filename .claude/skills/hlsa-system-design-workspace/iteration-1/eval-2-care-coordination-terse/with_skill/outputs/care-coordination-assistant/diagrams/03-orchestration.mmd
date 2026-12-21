@@ -1,0 +1,38 @@
+%% Tool-Use Orchestration and Approval Gates: Single-agent tool-use loop; tool gateway enforces cap, policy, approval and sanitisation (FR-012, FR-018, FR-019, FR-022)
+flowchart LR
+    request(["Coordinator request"]):::human
+    skill_loader["Skill loader"]:::component
+    agent_loop["Claude tool-use loop<br/><i>[host_backend]</i>"]:::ai
+    cap_gate{"Call cap reached?"}:::gate
+    policy_gate{"Allowlisted and in user scope?"}:::gate
+    rw_gate{"Read or write?"}:::gate
+    approval_q(["Approval prompt"]):::human
+    approved_gate{"Approved before timeout?"}:::gate
+    executor["Executor"]:::component
+    sanitiser["Output sanitiser"]:::component
+    audit_svc["Audit service"]:::container
+    stop_msg>"Stop with clear message"]:::note
+    err_result>"tool_result is_error: true"]:::note
+    request --> skill_loader
+    skill_loader -->|"system prompt + Skill"| agent_loop
+    agent_loop -->|"tool_use"| cap_gate
+    cap_gate -->|"yes"| stop_msg
+    cap_gate -->|"no"| policy_gate
+    policy_gate -->|"denied"| err_result
+    policy_gate -->|"allowed"| rw_gate
+    rw_gate -->|"read"| executor
+    rw_gate -->|"write"| approval_q
+    approval_q --> approved_gate
+    approved_gate -->|"yes, with idempotency key"| executor
+    approved_gate -->|"rejected / expired"| err_result
+    executor -->|"MCP result"| sanitiser
+    sanitiser -.->|"tool_result"| agent_loop
+    err_result -.-> agent_loop
+    executor -.->|"every call"| audit_svc
+    policy_gate -.->|"denials"| audit_svc
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef note fill:#FFF2CC,stroke:#D6B656,color:#000

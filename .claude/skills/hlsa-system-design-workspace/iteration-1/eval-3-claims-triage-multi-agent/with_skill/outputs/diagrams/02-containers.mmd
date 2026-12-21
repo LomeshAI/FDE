@@ -1,0 +1,42 @@
+%% Container Architecture: Deployable building blocks of the triage platform
+flowchart LR
+    subgraph plat["Commercial Claims Triage platform"]
+        adapter["Legacy Adapter<br/><i>[Python service (proposed)]</i>"]:::container
+        intake_q[/"Intake / Retry Queue<br/><i>[Managed queue (proposed)]</i>"/]:::queue
+        triage_engine["Triage Engine<br/><i>[LangGraph (PRD)]</i>"]:::ai
+        tool_svc["Read-only Tool Service<br/><i>[Python API (proposed)]</i>"]:::container
+        approval_svc["Approval Service<br/><i>[REST API (proposed)]</i>"]:::container
+        approval_ui["Adjuster Workspace<br/><i>[Web app (proposed)]</i>"]:::ui
+        reporting["Reporting and Alerting Job<br/><i>[Scheduled job (proposed)]</i>"]:::container
+        checkpoint_db[("Checkpoint Store<br/><i>[PostgreSQL (PRD example)]</i>")]:::database
+        triage_db[("Triage Records DB<br/><i>[PostgreSQL (proposed)]</i>")]:::database
+        trace_store[("Trace and Audit Store<br/><i>[Append-only (proposed)]</i>")]:::database
+    end
+    subgraph ext["External systems"]
+        legacy[["Legacy Claims System"]]:::external
+        policy_admin[["Policy Admin System"]]:::external
+        fraud_data[["Fraud Data Sources"]]:::external
+        claude["Claude API<br/><i>[Messages API]</i>"]:::ai
+    end
+    legacy -.->|"new claims [legacy API / DB view (TBD)]"| adapter
+    adapter -.->|"claim-received event"| intake_q
+    intake_q -.->|"start run (thread_id = claim_id)"| triage_engine
+    triage_engine -->|"model calls [HTTPS / API key]"| claude
+    triage_engine -->|"read tools [REST / mTLS]"| tool_svc
+    tool_svc -->|"coverages"| policy_admin
+    tool_svc -->|"documents"| legacy
+    tool_svc -->|"fraud history"| fraud_data
+    triage_engine ==>|"checkpoint every node"| checkpoint_db
+    triage_engine ==>|"routing, results, fallbacks"| triage_db
+    triage_engine ==>|"traces, tokens, cost"| trace_store
+    triage_engine -.->|"approval task on interrupt"| approval_svc
+    approval_ui -->|"approve / edit / reject [HTTPS / OIDC]"| approval_svc
+    approval_svc -.->|"resume run with decision"| triage_engine
+    approval_svc -.->|"approved outcome event"| adapter
+    reporting -->|"aggregate metrics"| triage_db
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef queue fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

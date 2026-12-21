@@ -1,0 +1,546 @@
+{
+  "system": "Commercial Claims Triage",
+  "diagrams": [
+    {
+      "id": "context",
+      "type": "graph",
+      "title": "System Context",
+      "caption": "Users, systems of record and the AI service the triage system depends on",
+      "direction": "LR",
+      "nodes": [
+        {"id": "adjuster", "kind": "person", "label": "Claims Adjuster", "desc": "Reviews triage, approves / edits / rejects outcomes"},
+        {"id": "ops_mgr", "kind": "person", "label": "Claims Ops Manager", "desc": "Throughput, cost and routing reports"},
+        {"id": "siu", "kind": "person", "label": "SIU Investigator", "desc": "Reviews fraud-signal referrals"},
+        {"id": "compliance", "kind": "person", "label": "Compliance Reviewer", "desc": "Reads traces and approval records"},
+        {"id": "cct", "kind": "system", "label": "Commercial Claims Triage", "desc": "Routes claims, runs workflow or multi-agent triage, gates outcomes on adjuster approval"},
+        {"id": "legacy", "kind": "external", "label": "Legacy Claims System", "desc": "System of record for claims and documents"},
+        {"id": "policy_admin", "kind": "external", "label": "Policy Admin System", "desc": "Policy terms and coverages"},
+        {"id": "fraud_data", "kind": "external", "label": "Fraud Data Sources", "desc": "Internal history, industry DBs (TBD, OQ-7)"},
+        {"id": "claude", "kind": "external", "label": "Claude API", "tech": "Anthropic Messages API"},
+        {"id": "idp", "kind": "external", "label": "Corporate IdP", "tech": "SSO (proposed)"}
+      ],
+      "edges": [
+        {"from": "adjuster", "to": "cct", "label": "Approve / edit / reject outcomes"},
+        {"from": "ops_mgr", "to": "cct", "label": "Cost and routing reports"},
+        {"from": "siu", "to": "cct", "label": "Fraud-signal referrals"},
+        {"from": "compliance", "to": "cct", "label": "Traces and approval records"},
+        {"from": "legacy", "to": "cct", "label": "New claims + documents", "kind": "async"},
+        {"from": "cct", "to": "legacy", "label": "Approved outcome (method TBD, OQ-4)", "kind": "async"},
+        {"from": "cct", "to": "policy_admin", "label": "Read coverages"},
+        {"from": "cct", "to": "fraud_data", "label": "Read fraud indicators"},
+        {"from": "cct", "to": "claude", "label": "Route, extract, analyse, draft", "tech": "HTTPS"},
+        {"from": "cct", "to": "idp", "label": "Authenticate users", "tech": "OIDC"}
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "graph",
+      "title": "Container Architecture",
+      "caption": "Deployable building blocks of the triage platform",
+      "direction": "LR",
+      "groups": [
+        {"id": "plat", "label": "Commercial Claims Triage platform", "style": "boundary"},
+        {"id": "ext", "label": "External systems", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "adapter", "kind": "container", "label": "Legacy Adapter", "tech": "Python service (proposed)", "desc": "Polls/receives new claims; retries with backoff; writes back approved outcomes", "group": "plat", "layer": 1},
+        {"id": "intake_q", "kind": "queue", "label": "Intake / Retry Queue", "tech": "Managed queue (proposed)", "group": "plat", "layer": 2},
+        {"id": "triage_engine", "kind": "ai", "label": "Triage Engine", "tech": "LangGraph (PRD)", "desc": "Router, simple workflow, orchestrator + 4 workers, approval interrupt", "group": "plat", "layer": 3},
+        {"id": "tool_svc", "kind": "container", "label": "Read-only Tool Service", "tech": "Python API (proposed)", "desc": "Policy, document and fraud-data lookups", "group": "plat", "layer": 4},
+        {"id": "approval_svc", "kind": "container", "label": "Approval Service", "tech": "REST API (proposed)", "desc": "Approval tasks, decisions, resume run", "group": "plat", "layer": 4},
+        {"id": "approval_ui", "kind": "ui", "label": "Adjuster Workspace", "tech": "Web app (proposed)", "group": "plat", "layer": 5},
+        {"id": "reporting", "kind": "container", "label": "Reporting and Alerting Job", "tech": "Scheduled job (proposed)", "group": "plat", "layer": 5},
+        {"id": "checkpoint_db", "kind": "database", "label": "Checkpoint Store", "tech": "PostgreSQL (PRD example)", "group": "plat", "layer": 4},
+        {"id": "triage_db", "kind": "database", "label": "Triage Records DB", "tech": "PostgreSQL (proposed)", "group": "plat", "layer": 4},
+        {"id": "trace_store", "kind": "database", "label": "Trace and Audit Store", "tech": "Append-only (proposed)", "group": "plat", "layer": 4},
+        {"id": "legacy", "kind": "external", "label": "Legacy Claims System", "group": "ext", "layer": 0},
+        {"id": "policy_admin", "kind": "external", "label": "Policy Admin System", "group": "ext"},
+        {"id": "fraud_data", "kind": "external", "label": "Fraud Data Sources", "group": "ext"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "tech": "Messages API", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "legacy", "to": "adapter", "label": "new claims", "tech": "legacy API / DB view (TBD)", "kind": "async"},
+        {"from": "adapter", "to": "intake_q", "label": "claim-received event", "kind": "async"},
+        {"from": "intake_q", "to": "triage_engine", "label": "start run (thread_id = claim_id)", "kind": "async"},
+        {"from": "triage_engine", "to": "claude", "label": "model calls", "tech": "HTTPS / API key"},
+        {"from": "triage_engine", "to": "tool_svc", "label": "read tools", "tech": "REST / mTLS"},
+        {"from": "tool_svc", "to": "policy_admin", "label": "coverages"},
+        {"from": "tool_svc", "to": "legacy", "label": "documents"},
+        {"from": "tool_svc", "to": "fraud_data", "label": "fraud history"},
+        {"from": "triage_engine", "to": "checkpoint_db", "label": "checkpoint every node", "kind": "data"},
+        {"from": "triage_engine", "to": "triage_db", "label": "routing, results, fallbacks", "kind": "data"},
+        {"from": "triage_engine", "to": "trace_store", "label": "traces, tokens, cost", "kind": "data"},
+        {"from": "triage_engine", "to": "approval_svc", "label": "approval task on interrupt", "kind": "async"},
+        {"from": "approval_ui", "to": "approval_svc", "label": "approve / edit / reject", "tech": "HTTPS / OIDC"},
+        {"from": "approval_svc", "to": "triage_engine", "label": "resume run with decision", "kind": "return"},
+        {"from": "approval_svc", "to": "adapter", "label": "approved outcome event", "kind": "async"},
+        {"from": "reporting", "to": "triage_db", "label": "aggregate metrics"}
+      ]
+    },
+    {
+      "id": "orchestration",
+      "type": "graph",
+      "title": "Triage Engine: Agent and Workflow Orchestration",
+      "caption": "Inside the Triage Engine: router, fixed simple workflow, orchestrator-workers path and the shared approval gate. Every node checkpoints; caps and API failures go to the manual queue.",
+      "direction": "LR",
+      "groups": [
+        {"id": "simple", "label": "Simple path: fixed workflow", "style": "zone"},
+        {"id": "complex", "label": "Complex path: orchestrator-workers", "style": "zone"},
+        {"id": "hitl", "label": "Human in the loop", "style": "boundary"}
+      ],
+      "nodes": [
+        {"id": "router", "kind": "ai", "label": "Router", "tech": "rules + small Claude model (proposed)", "desc": "Decision, reason, confidence", "layer": 0},
+        {"id": "route_gate", "kind": "gate", "label": "Simple and confident?", "layer": 1},
+        {"id": "extract", "kind": "ai", "label": "Extract claim fields", "group": "simple", "layer": 2},
+        {"id": "val_gate", "kind": "gate", "label": "Extraction valid?", "group": "simple", "layer": 3},
+        {"id": "coverage_chk", "kind": "ai", "label": "Check coverage (cite sections)", "group": "simple", "layer": 4},
+        {"id": "draft_simple", "kind": "ai", "label": "Draft outcome", "group": "simple", "layer": 5},
+        {"id": "orchestrator", "kind": "ai", "label": "Orchestrator", "desc": "Structured handoffs: task, inputs, return format", "group": "complex", "layer": 2},
+        {"id": "w_docs", "kind": "ai", "label": "Documents Worker", "desc": "state key: docs", "group": "complex", "layer": 3},
+        {"id": "w_cov", "kind": "ai", "label": "Coverage Worker", "desc": "state key: coverage", "group": "complex", "layer": 3},
+        {"id": "w_fraud", "kind": "ai", "label": "Fraud-signal Worker", "desc": "state key: fraud", "group": "complex", "layer": 3},
+        {"id": "merge", "kind": "component", "label": "Orchestrator Merge", "desc": "Only writer of merged state; marks gaps incomplete", "group": "complex", "layer": 4},
+        {"id": "w_draft", "kind": "ai", "label": "Drafting Worker", "group": "complex", "layer": 5},
+        {"id": "approval_gate", "kind": "gate", "label": "Approval Gate (interrupt + checkpoint)", "group": "hitl", "layer": 6},
+        {"id": "adjuster_review", "kind": "human", "label": "Adjuster Review", "group": "hitl", "layer": 7},
+        {"id": "manual_q", "kind": "human", "label": "Manual Queue (reason + last step)", "group": "hitl", "layer": 7}
+      ],
+      "edges": [
+        {"from": "router", "to": "route_gate"},
+        {"from": "route_gate", "to": "extract", "label": "yes"},
+        {"from": "route_gate", "to": "orchestrator", "label": "complex or low confidence"},
+        {"from": "extract", "to": "val_gate"},
+        {"from": "val_gate", "to": "coverage_chk", "label": "yes"},
+        {"from": "val_gate", "to": "manual_q", "label": "no", "kind": "async"},
+        {"from": "coverage_chk", "to": "draft_simple"},
+        {"from": "orchestrator", "to": "w_docs", "label": "parallel"},
+        {"from": "orchestrator", "to": "w_cov", "label": "parallel"},
+        {"from": "orchestrator", "to": "w_fraud", "label": "parallel"},
+        {"from": "w_docs", "to": "merge"},
+        {"from": "w_cov", "to": "merge"},
+        {"from": "w_fraud", "to": "merge"},
+        {"from": "merge", "to": "w_draft"},
+        {"from": "draft_simple", "to": "approval_gate"},
+        {"from": "w_draft", "to": "approval_gate"},
+        {"from": "approval_gate", "to": "adjuster_review", "label": "pause"},
+        {"from": "orchestrator", "to": "manual_q", "label": "cap / budget / API failure", "kind": "async"}
+      ]
+    },
+    {
+      "id": "seq_intake",
+      "type": "sequence",
+      "title": "Sequence: ingest and route a new claim",
+      "caption": "US-001, US-002 / FR-001 to FR-004, FR-015, FR-018",
+      "participants": [
+        {"id": "Leg", "label": "Legacy Claims System", "kind": "external"},
+        {"id": "Ad", "label": "Legacy Adapter"},
+        {"id": "Q", "label": "Intake / Retry Queue", "kind": "database"},
+        {"id": "Eng", "label": "Triage Engine", "kind": "ai"},
+        {"id": "LLM", "label": "Claude API", "kind": "ai"},
+        {"id": "CP", "label": "Checkpoint Store", "kind": "database"},
+        {"id": "Ops", "label": "Ops alerting", "kind": "external"}
+      ],
+      "steps": [
+        {"from": "Ad", "to": "Leg", "msg": "poll new claims since watermark"},
+        {"block": "alt", "branches": [
+          {"label": "legacy available", "steps": [
+            {"from": "Leg", "to": "Ad", "msg": "claim, policy ref, loss details, doc refs", "kind": "return"},
+            {"from": "Ad", "to": "Q", "msg": "claim-received (idempotency key = claim_id)", "kind": "async"}
+          ]},
+          {"label": "unavailable after backoff retries", "steps": [
+            {"from": "Ad", "to": "Q", "msg": "re-queue claim for retry", "kind": "async"},
+            {"from": "Ad", "to": "Ops", "msg": "operations alert", "kind": "async"}
+          ]}
+        ]},
+        {"from": "Q", "to": "Eng", "msg": "start run, thread_id = claim_id", "kind": "async"},
+        {"from": "Eng", "to": "Eng", "msg": "apply deterministic routing rules"},
+        {"from": "Eng", "to": "LLM", "msg": "classify ambiguous claim (structured output)"},
+        {"from": "LLM", "to": "Eng", "msg": "route, reason, confidence", "kind": "return"},
+        {"note": "confidence below threshold => complex, never simple (FR-004)", "over": ["Eng"]},
+        {"from": "Eng", "to": "CP", "msg": "checkpoint routing decision"}
+      ]
+    },
+    {
+      "id": "seq_simple",
+      "type": "sequence",
+      "title": "Sequence: simple-claim workflow",
+      "caption": "US-003 / FR-005, FR-006, FR-011, FR-015, FR-019",
+      "participants": [
+        {"id": "Eng", "label": "Triage Engine", "kind": "ai"},
+        {"id": "LLM", "label": "Claude API", "kind": "ai"},
+        {"id": "Tools", "label": "Read-only Tool Service"},
+        {"id": "CP", "label": "Checkpoint Store", "kind": "database"},
+        {"id": "DB", "label": "Triage Records DB", "kind": "database"},
+        {"id": "Appr", "label": "Approval Service"}
+      ],
+      "steps": [
+        {"from": "Eng", "to": "Tools", "msg": "get claim documents"},
+        {"from": "Tools", "to": "Eng", "msg": "documents", "kind": "return"},
+        {"from": "Eng", "to": "LLM", "msg": "extract fields (forced tool schema)"},
+        {"from": "LLM", "to": "Eng", "msg": "extracted fields", "kind": "return"},
+        {"from": "Eng", "to": "CP", "msg": "checkpoint after extract"},
+        {"block": "alt", "branches": [
+          {"label": "validation fails after one retry", "steps": [
+            {"from": "Eng", "to": "DB", "msg": "fallback: reason + last step"},
+            {"from": "Eng", "to": "Appr", "msg": "manual-queue task", "kind": "async"}
+          ]},
+          {"label": "valid", "steps": [
+            {"from": "Eng", "to": "Tools", "msg": "get policy coverages"},
+            {"from": "Tools", "to": "Eng", "msg": "coverage sections", "kind": "return"},
+            {"from": "Eng", "to": "LLM", "msg": "coverage check with section citations"},
+            {"from": "Eng", "to": "LLM", "msg": "draft recommendation"},
+            {"from": "Eng", "to": "CP", "msg": "checkpoint, interrupt at approval gate"},
+            {"from": "Eng", "to": "Appr", "msg": "approval task", "kind": "async"}
+          ]}
+        ]}
+      ]
+    },
+    {
+      "id": "seq_complex",
+      "type": "sequence",
+      "title": "Sequence: complex claim with specialist workers",
+      "caption": "US-004, US-006, US-007 / FR-007 to FR-010, FR-016, FR-017, FR-019",
+      "participants": [
+        {"id": "Orc", "label": "Orchestrator", "kind": "ai"},
+        {"id": "Doc", "label": "Documents Worker", "kind": "ai"},
+        {"id": "Cov", "label": "Coverage Worker", "kind": "ai"},
+        {"id": "Fr", "label": "Fraud-signal Worker", "kind": "ai"},
+        {"id": "Dr", "label": "Drafting Worker", "kind": "ai"},
+        {"id": "Tools", "label": "Read-only Tool Service"},
+        {"id": "CP", "label": "Checkpoint Store", "kind": "database"}
+      ],
+      "steps": [
+        {"note": "iteration cap + token budget per worker and per run", "over": ["Orc"]},
+        {"block": "par", "branches": [
+          {"label": "documents", "steps": [
+            {"from": "Orc", "to": "Doc", "msg": "handoff: task, inputs, return format"},
+            {"from": "Doc", "to": "Tools", "msg": "read documents"},
+            {"from": "Doc", "to": "CP", "msg": "write state key docs"}
+          ]},
+          {"label": "coverage", "steps": [
+            {"from": "Orc", "to": "Cov", "msg": "handoff: task, inputs, return format"},
+            {"from": "Cov", "to": "Tools", "msg": "read policy coverages"},
+            {"from": "Cov", "to": "CP", "msg": "write state key coverage"}
+          ]},
+          {"label": "fraud signals", "steps": [
+            {"from": "Orc", "to": "Fr", "msg": "handoff: task, inputs, return format"},
+            {"from": "Fr", "to": "Tools", "msg": "read fraud history"},
+            {"from": "Fr", "to": "CP", "msg": "write state key fraud (indicators + evidence)"}
+          ]}
+        ]},
+        {"from": "Orc", "to": "CP", "msg": "merge worker keys"},
+        {"block": "alt", "branches": [
+          {"label": "a worker failed after retries", "steps": [
+            {"note": "analysis marked incomplete, claim flagged for adjuster", "over": ["Orc"]}
+          ]},
+          {"label": "cap, budget or API failure on the run", "steps": [
+            {"from": "Orc", "to": "CP", "msg": "fallback to manual queue with reason"}
+          ]}
+        ]},
+        {"from": "Orc", "to": "Dr", "msg": "handoff merged findings + SIU flag"},
+        {"from": "Dr", "to": "Orc", "msg": "draft outcome", "kind": "return"},
+        {"from": "Orc", "to": "CP", "msg": "checkpoint, interrupt at approval gate"}
+      ]
+    },
+    {
+      "id": "seq_approval",
+      "type": "sequence",
+      "title": "Sequence: adjuster approval and resume",
+      "caption": "US-005, US-007, US-008 / FR-011 to FR-015, FR-018, FR-022",
+      "participants": [
+        {"id": "Adj", "label": "Claims Adjuster", "kind": "actor"},
+        {"id": "UI", "label": "Adjuster Workspace"},
+        {"id": "Appr", "label": "Approval Service"},
+        {"id": "Eng", "label": "Triage Engine", "kind": "ai"},
+        {"id": "CP", "label": "Checkpoint Store", "kind": "database"},
+        {"id": "DB", "label": "Triage Records DB", "kind": "database"},
+        {"id": "Ad", "label": "Legacy Adapter"}
+      ],
+      "steps": [
+        {"from": "Adj", "to": "UI", "msg": "open approval task (SSO)"},
+        {"from": "UI", "to": "Appr", "msg": "get recommendation, evidence, signals, draft"},
+        {"from": "Adj", "to": "UI", "msg": "approve, edit or reject (+ route correction)"},
+        {"from": "UI", "to": "Appr", "msg": "submit decision"},
+        {"from": "Appr", "to": "DB", "msg": "record decision, identity, edits, reason"},
+        {"from": "Appr", "to": "Eng", "msg": "resume thread_id with decision"},
+        {"from": "Eng", "to": "CP", "msg": "load last checkpoint"},
+        {"block": "alt", "branches": [
+          {"label": "approved or edited", "steps": [
+            {"from": "Eng", "to": "DB", "msg": "final outcome = adjuster version"},
+            {"from": "Eng", "to": "Ad", "msg": "approved outcome event", "kind": "async"}
+          ]},
+          {"label": "rejected", "steps": [
+            {"from": "Eng", "to": "DB", "msg": "no outcome issued, back to adjuster queue"}
+          ]}
+        ]},
+        {"note": "engine crash at any point: restart resumes same thread_id from last checkpoint", "over": ["Eng", "CP"]}
+      ]
+    },
+    {
+      "id": "claim_states",
+      "type": "state",
+      "title": "Triage Run Lifecycle",
+      "caption": "Status of a claim's triage run (TRIAGE_RUN.status)",
+      "direction": "LR",
+      "nodes": [
+        {"id": "s0", "kind": "start"},
+        {"id": "received", "label": "Received"},
+        {"id": "ingest_retry", "label": "Ingest Retry"},
+        {"id": "routing", "label": "Routing"},
+        {"id": "simple_triage", "label": "Simple Triage"},
+        {"id": "complex_triage", "label": "Complex Triage"},
+        {"id": "awaiting_approval", "label": "Awaiting Approval"},
+        {"id": "manual", "label": "Manual Queue"},
+        {"id": "approved", "label": "Approved"},
+        {"id": "rejected", "label": "Rejected"},
+        {"id": "outcome_sent", "label": "Outcome Sent"},
+        {"id": "s1", "kind": "end"}
+      ],
+      "edges": [
+        {"from": "s0", "to": "received", "label": "adapter ingests"},
+        {"from": "received", "to": "ingest_retry", "label": "legacy read fails"},
+        {"from": "ingest_retry", "to": "received", "label": "retry succeeds"},
+        {"from": "received", "to": "routing", "label": "run starts"},
+        {"from": "routing", "to": "simple_triage", "label": "simple + confident"},
+        {"from": "routing", "to": "complex_triage", "label": "complex or low confidence"},
+        {"from": "simple_triage", "to": "awaiting_approval", "label": "draft ready"},
+        {"from": "complex_triage", "to": "awaiting_approval", "label": "draft ready"},
+        {"from": "simple_triage", "to": "manual", "label": "validation fails"},
+        {"from": "complex_triage", "to": "manual", "label": "cap / budget / API failure"},
+        {"from": "awaiting_approval", "to": "approved", "label": "approve or edit"},
+        {"from": "awaiting_approval", "to": "rejected", "label": "reject"},
+        {"from": "approved", "to": "outcome_sent", "label": "event to adapter"},
+        {"from": "outcome_sent", "to": "s1"},
+        {"from": "rejected", "to": "s1", "label": "adjuster handles"},
+        {"from": "manual", "to": "s1", "label": "adjuster handles"}
+      ]
+    },
+    {
+      "id": "data_model",
+      "type": "er",
+      "title": "Logical Data Model",
+      "caption": "Logical entities owned by the triage platform; claims and policies stay in the systems of record",
+      "nodes": [
+        {"id": "CLAIM_REF", "fields": [
+          {"name": "claim_id", "type": "string", "key": "PK", "note": "legacy claim ID"},
+          {"name": "policy_ref", "type": "string"},
+          {"name": "loss_summary", "type": "string", "note": "PII"},
+          {"name": "received_at", "type": "timestamp"},
+          {"name": "regulatory_due_at", "type": "timestamp", "note": "OQ-5"}
+        ]},
+        {"id": "TRIAGE_RUN", "fields": [
+          {"name": "run_id", "type": "uuid", "key": "PK"},
+          {"name": "claim_id", "type": "string", "key": "FK"},
+          {"name": "thread_id", "type": "string", "key": "UK"},
+          {"name": "route", "type": "enum"},
+          {"name": "status", "type": "enum"},
+          {"name": "total_cost", "type": "decimal"}
+        ]},
+        {"id": "ROUTING_DECISION", "fields": [
+          {"name": "decision_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "route", "type": "enum"},
+          {"name": "reason", "type": "string"},
+          {"name": "confidence", "type": "decimal"},
+          {"name": "router_version", "type": "string"}
+        ]},
+        {"id": "ROUTING_LABEL", "fields": [
+          {"name": "label_id", "type": "uuid", "key": "PK"},
+          {"name": "decision_id", "type": "uuid", "key": "FK"},
+          {"name": "corrected_route", "type": "enum"},
+          {"name": "adjuster_id", "type": "string"}
+        ]},
+        {"id": "WORKER_RESULT", "fields": [
+          {"name": "result_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "state_key", "type": "enum", "note": "docs, coverage, fraud, draft"},
+          {"name": "status", "type": "enum", "note": "complete or incomplete"},
+          {"name": "payload", "type": "json", "note": "may hold PII"}
+        ]},
+        {"id": "FRAUD_SIGNAL", "fields": [
+          {"name": "signal_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "indicator", "type": "string"},
+          {"name": "evidence_ref", "type": "string"},
+          {"name": "score", "type": "decimal"}
+        ]},
+        {"id": "RECOMMENDATION", "fields": [
+          {"name": "rec_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "outcome", "type": "enum", "note": "pay, deny, refer"},
+          {"name": "amount", "type": "decimal"},
+          {"name": "cited_sections", "type": "json"},
+          {"name": "siu_flag", "type": "boolean"}
+        ]},
+        {"id": "APPROVAL", "fields": [
+          {"name": "approval_id", "type": "uuid", "key": "PK"},
+          {"name": "rec_id", "type": "uuid", "key": "FK"},
+          {"name": "adjuster_id", "type": "string"},
+          {"name": "decision", "type": "enum"},
+          {"name": "edited_amount", "type": "decimal"},
+          {"name": "reason", "type": "string"},
+          {"name": "decided_at", "type": "timestamp"}
+        ]},
+        {"id": "FALLBACK", "fields": [
+          {"name": "fallback_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "reason", "type": "string"},
+          {"name": "last_step", "type": "string"}
+        ]},
+        {"id": "TRACE_EVENT", "fields": [
+          {"name": "event_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "node", "type": "string"},
+          {"name": "model_id", "type": "string"},
+          {"name": "tokens", "type": "int"},
+          {"name": "cost", "type": "decimal"},
+          {"name": "ts", "type": "timestamp"}
+        ]},
+        {"id": "CHECKPOINT", "fields": [
+          {"name": "thread_id", "type": "string", "key": "PK"},
+          {"name": "checkpoint_id", "type": "string", "key": "PK"},
+          {"name": "state", "type": "json", "note": "LangGraph-managed"}
+        ]}
+      ],
+      "edges": [
+        {"from": "CLAIM_REF", "to": "TRIAGE_RUN", "card": "1:1..N", "label": "triaged by"},
+        {"from": "TRIAGE_RUN", "to": "ROUTING_DECISION", "card": "1:1", "label": "routed by"},
+        {"from": "ROUTING_DECISION", "to": "ROUTING_LABEL", "card": "1:0..N", "label": "corrected by"},
+        {"from": "TRIAGE_RUN", "to": "WORKER_RESULT", "card": "1:0..N", "label": "produces"},
+        {"from": "TRIAGE_RUN", "to": "FRAUD_SIGNAL", "card": "1:0..N", "label": "raises"},
+        {"from": "TRIAGE_RUN", "to": "RECOMMENDATION", "card": "1:0..1", "label": "drafts"},
+        {"from": "RECOMMENDATION", "to": "APPROVAL", "card": "1:0..1", "label": "decided by"},
+        {"from": "TRIAGE_RUN", "to": "FALLBACK", "card": "1:0..N", "label": "falls back"},
+        {"from": "TRIAGE_RUN", "to": "TRACE_EVENT", "card": "1:1..N", "label": "traced by"},
+        {"from": "TRIAGE_RUN", "to": "CHECKPOINT", "card": "1:1..N", "label": "checkpointed as"}
+      ]
+    },
+    {
+      "id": "integration",
+      "type": "graph",
+      "title": "Integration View",
+      "caption": "One edge per interface, labelled with protocol and authentication (proposed unless the PRD names it)",
+      "direction": "LR",
+      "groups": [
+        {"id": "plat", "label": "Commercial Claims Triage platform", "style": "boundary"},
+        {"id": "carrier", "label": "Carrier systems", "style": "external"},
+        {"id": "third", "label": "Third parties", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "adapter", "kind": "container", "label": "Legacy Adapter", "group": "plat"},
+        {"id": "tool_svc", "kind": "container", "label": "Read-only Tool Service", "group": "plat"},
+        {"id": "triage_engine", "kind": "ai", "label": "Triage Engine", "group": "plat"},
+        {"id": "approval_svc", "kind": "container", "label": "Approval Service", "group": "plat"},
+        {"id": "reporting", "kind": "container", "label": "Reporting and Alerting Job", "group": "plat"},
+        {"id": "legacy", "kind": "external", "label": "Legacy Claims System", "group": "carrier"},
+        {"id": "policy_admin", "kind": "external", "label": "Policy Admin System", "group": "carrier"},
+        {"id": "fraud_data", "kind": "external", "label": "Fraud Data Sources", "group": "carrier"},
+        {"id": "idp", "kind": "external", "label": "Corporate IdP", "group": "carrier"},
+        {"id": "ops_alert", "kind": "external", "label": "Ops Alerting / Work-queue Tool", "group": "carrier"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "third"}
+      ],
+      "edges": [
+        {"from": "adapter", "to": "legacy", "label": "INT-001 read claims + docs", "tech": "legacy API or DB view / service account", "kind": "sync"},
+        {"from": "adapter", "to": "legacy", "label": "INT-002 write approved outcome", "tech": "TBD OQ-4", "kind": "async"},
+        {"from": "tool_svc", "to": "policy_admin", "label": "INT-003 coverages", "tech": "REST / OAuth2 client creds"},
+        {"from": "tool_svc", "to": "fraud_data", "label": "INT-004 fraud history", "tech": "REST or SQL read replica / TBD OQ-7"},
+        {"from": "triage_engine", "to": "claude", "label": "INT-005 model calls", "tech": "HTTPS / API key from vault"},
+        {"from": "approval_svc", "to": "idp", "label": "INT-006 user auth", "tech": "OIDC / SAML SSO"},
+        {"from": "approval_svc", "to": "ops_alert", "label": "INT-007 tasks mirror (optional)", "tech": "REST / webhook", "kind": "async"},
+        {"from": "reporting", "to": "ops_alert", "label": "INT-008 cost and SLA alerts", "tech": "webhook / email", "kind": "async"}
+      ]
+    },
+    {
+      "id": "deployment",
+      "type": "graph",
+      "title": "Deployment View",
+      "caption": "Proposed cloud-neutral production topology; dev and test mirror it with synthetic or masked data",
+      "direction": "LR",
+      "groups": [
+        {"id": "onprem", "label": "Carrier data centre / network", "style": "zone"},
+        {"id": "web", "label": "Cloud account (prod) / DMZ subnet", "style": "zone"},
+        {"id": "app", "label": "Cloud account (prod) / private app subnet: container platform", "style": "zone"},
+        {"id": "data", "label": "Cloud account (prod) / private data subnet", "style": "zone"},
+        {"id": "shared", "label": "Shared services", "style": "zone"},
+        {"id": "third", "label": "Third-party SaaS", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "legacy", "kind": "external", "label": "Legacy Claims System", "group": "onprem"},
+        {"id": "policy_admin", "kind": "external", "label": "Policy Admin System", "group": "onprem"},
+        {"id": "api_gw", "kind": "infra", "label": "API Gateway / WAF", "group": "web"},
+        {"id": "approval_ui", "kind": "ui", "label": "Adjuster Workspace", "group": "web"},
+        {"id": "adapter", "kind": "container", "label": "Legacy Adapter", "tech": "1-2 replicas", "group": "app"},
+        {"id": "intake_q", "kind": "queue", "label": "Intake / Retry Queue", "group": "app"},
+        {"id": "triage_engine", "kind": "ai", "label": "Triage Engine", "tech": "N workers, autoscale on queue depth", "group": "app"},
+        {"id": "tool_svc", "kind": "container", "label": "Read-only Tool Service", "group": "app"},
+        {"id": "approval_svc", "kind": "container", "label": "Approval Service", "group": "app"},
+        {"id": "reporting", "kind": "container", "label": "Reporting and Alerting Job", "tech": "daily schedule", "group": "app"},
+        {"id": "checkpoint_db", "kind": "database", "label": "Checkpoint Store", "tech": "managed PostgreSQL, HA", "group": "data"},
+        {"id": "triage_db", "kind": "database", "label": "Triage Records DB", "tech": "managed PostgreSQL, HA", "group": "data"},
+        {"id": "trace_store", "kind": "database", "label": "Trace and Audit Store", "tech": "WORM / append-only", "group": "data"},
+        {"id": "idp", "kind": "external", "label": "Corporate IdP", "group": "shared"},
+        {"id": "vault", "kind": "infra", "label": "Secrets Vault", "group": "shared"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "third"}
+      ],
+      "edges": [
+        {"from": "approval_ui", "to": "api_gw", "tech": "HTTPS"},
+        {"from": "api_gw", "to": "approval_svc", "tech": "HTTPS / JWT"},
+        {"from": "adapter", "to": "legacy", "label": "private link / VPN", "tech": "TLS"},
+        {"from": "tool_svc", "to": "policy_admin", "label": "private link / VPN", "tech": "TLS"},
+        {"from": "adapter", "to": "intake_q", "kind": "async"},
+        {"from": "intake_q", "to": "triage_engine", "kind": "async"},
+        {"from": "triage_engine", "to": "tool_svc", "tech": "mTLS"},
+        {"from": "triage_engine", "to": "checkpoint_db", "kind": "data"},
+        {"from": "triage_engine", "to": "trace_store", "kind": "data"},
+        {"from": "approval_svc", "to": "triage_db", "kind": "data"},
+        {"from": "reporting", "to": "triage_db"},
+        {"from": "triage_engine", "to": "claude", "label": "egress proxy", "tech": "HTTPS"},
+        {"from": "vault", "to": "triage_engine", "label": "secrets at runtime", "kind": "async"},
+        {"from": "api_gw", "to": "idp", "label": "token validation", "tech": "OIDC"}
+      ]
+    },
+    {
+      "id": "security",
+      "type": "graph",
+      "title": "Security and Trust Boundaries",
+      "caption": "Where claimant PII crosses trust boundaries and what protects each crossing",
+      "direction": "LR",
+      "groups": [
+        {"id": "users", "label": "Corporate users (SSO)", "style": "trust"},
+        {"id": "platform", "label": "Triage platform trust zone", "style": "trust"},
+        {"id": "restricted", "label": "Restricted data zone (PII, encrypted AES-256)", "style": "trust"},
+        {"id": "carrier", "label": "Carrier systems of record", "style": "trust"},
+        {"id": "third", "label": "Untrusted / third-party: model provider", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "adjuster", "kind": "person", "label": "Claims Adjuster", "group": "users"},
+        {"id": "idp", "kind": "external", "label": "Corporate IdP", "group": "users"},
+        {"id": "api_gw", "kind": "infra", "label": "API Gateway / WAF", "group": "platform"},
+        {"id": "approval_svc", "kind": "container", "label": "Approval Service", "desc": "RBAC: adjuster, SIU, compliance, ops", "group": "platform"},
+        {"id": "triage_engine", "kind": "ai", "label": "Triage Engine", "desc": "Output validation; tool output treated as untrusted", "group": "platform"},
+        {"id": "tool_svc", "kind": "container", "label": "Read-only Tool Service", "desc": "Read scopes only, field minimisation", "group": "platform"},
+        {"id": "adapter", "kind": "container", "label": "Legacy Adapter", "desc": "Only writer to legacy, only after approval", "group": "platform"},
+        {"id": "vault", "kind": "infra", "label": "Secrets Vault", "group": "platform"},
+        {"id": "checkpoint_db", "kind": "database", "label": "Checkpoint Store", "group": "restricted"},
+        {"id": "triage_db", "kind": "database", "label": "Triage Records DB", "group": "restricted"},
+        {"id": "trace_store", "kind": "database", "label": "Trace and Audit Store", "group": "restricted"},
+        {"id": "legacy", "kind": "external", "label": "Legacy Claims System", "group": "carrier"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "third"}
+      ],
+      "edges": [
+        {"from": "adjuster", "to": "idp", "label": "SSO + MFA"},
+        {"from": "adjuster", "to": "api_gw", "label": "bearer token", "tech": "TLS 1.2+"},
+        {"from": "api_gw", "to": "approval_svc", "label": "authz: role + claim assignment", "tech": "JWT"},
+        {"from": "approval_svc", "to": "triage_engine", "label": "resume (service identity)", "tech": "mTLS"},
+        {"from": "triage_engine", "to": "tool_svc", "label": "read-only tool calls", "tech": "mTLS"},
+        {"from": "triage_engine", "to": "claude", "label": "minimum-necessary claim data, no retention terms (OQ-9)", "tech": "TLS 1.2+"},
+        {"from": "tool_svc", "to": "legacy", "label": "read service account", "tech": "TLS"},
+        {"from": "adapter", "to": "legacy", "label": "write after recorded approval only", "tech": "TLS"},
+        {"from": "triage_engine", "to": "checkpoint_db", "label": "encrypted at rest", "kind": "data"},
+        {"from": "approval_svc", "to": "triage_db", "label": "decision + identity", "kind": "data"},
+        {"from": "triage_engine", "to": "trace_store", "label": "audit events", "kind": "data"},
+        {"from": "vault", "to": "triage_engine", "label": "API key, DB creds", "kind": "async"}
+      ]
+    }
+  ]
+}

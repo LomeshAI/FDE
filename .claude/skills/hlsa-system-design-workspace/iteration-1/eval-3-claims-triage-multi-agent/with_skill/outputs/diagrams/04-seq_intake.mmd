@@ -1,0 +1,24 @@
+%% Sequence: ingest and route a new claim
+sequenceDiagram
+    autonumber
+    participant Leg as Legacy Claims System
+    participant Ad as Legacy Adapter
+    participant Q as Intake / Retry Queue
+    participant Eng as Triage Engine
+    participant LLM as Claude API
+    participant CP as Checkpoint Store
+    participant Ops as Ops alerting
+    Ad->>Leg: poll new claims since watermark
+    alt legacy available
+        Leg-->>Ad: claim, policy ref, loss details, doc refs
+        Ad-)Q: claim-received (idempotency key = claim_id)
+    else unavailable after backoff retries
+        Ad-)Q: re-queue claim for retry
+        Ad-)Ops: operations alert
+    end
+    Q-)Eng: start run, thread_id = claim_id
+    Eng->>Eng: apply deterministic routing rules
+    Eng->>LLM: classify ambiguous claim (structured output)
+    LLM-->>Eng: route, reason, confidence
+    Note over Eng: confidence below threshold => complex, never simple (FR-004)
+    Eng->>CP: checkpoint routing decision

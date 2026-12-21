@@ -1,0 +1,21 @@
+{
+  "eval_id": 3,
+  "eval_name": "default-folder-jira-export",
+  "prompt": "generate the requirements doc from whatever's in our requirements input folder",
+  "assertions": [
+    "Document saved under requirements/output/ in the project folder",
+    "Functional requirements have unique IDs (FR-xxx), at least 8",
+    "Every functional requirement carries a priority",
+    "Acceptance criteria in Given/When/Then form (>=5)",
+    "Non-functional requirements with IDs (>=5)",
+    "Has a traceability matrix section",
+    "Open Questions section lists >=3 questions",
+    "Assumptions section lists >=2 assumptions",
+    "Uses the corrected $2,500 auto-approve threshold",
+    "Flags the $5,000 vs $2,500 conflict from comments",
+    "Vendor portal marked out of scope / not MVP",
+    "FIN-482 referenced as source",
+    "NetSuite export of approved invoices",
+    "Duplicate invoice detection requirement"
+  ]
+}

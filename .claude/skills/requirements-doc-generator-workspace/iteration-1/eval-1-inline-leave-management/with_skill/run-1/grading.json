@@ -1,0 +1,68 @@
+{
+  "expectations": [
+    {
+      "text": "Document saved under requirements/output/ in the project folder",
+      "passed": true,
+      "evidence": "Found: ['hr-portal-leave-management-requirements.md']"
+    },
+    {
+      "text": "Functional requirements have unique IDs (FR-xxx), at least 8",
+      "passed": true,
+      "evidence": "38 distinct FR IDs"
+    },
+    {
+      "text": "Every functional requirement carries a priority",
+      "passed": true,
+      "evidence": "38/38 FR definitions have a priority"
+    },
+    {
+      "text": "Acceptance criteria in Given/When/Then form (>=5)",
+      "passed": true,
+      "evidence": "41 Given/When clauses"
+    },
+    {
+      "text": "Non-functional requirements with IDs (>=5)",
+      "passed": true,
+      "evidence": "16 NFR IDs"
+    },
+    {
+      "text": "Has a traceability matrix section",
+      "passed": true,
+      "evidence": "Heading found"
+    },
+    {
+      "text": "Open Questions section lists >=3 questions",
+      "passed": true,
+      "evidence": "18 items in Open Questions"
+    },
+    {
+      "text": "Assumptions section lists >=2 assumptions",
+      "passed": true,
+      "evidence": "10 items in Assumptions"
+    },
+    {
+      "text": "Medical certificate required for sick leave over 2 days",
+      "passed": true,
+      "evidence": "Matched: 'Medical certificate upload, mandatory for sick leave longer than 2 days'"
+    },
+    {
+      "text": "Payroll integration for unpaid leave deductions",
+      "passed": true,
+      "evidence": "Matched: 'unpaid leave to payroll'"
+    },
+    {
+      "text": "Accrual rate flagged as an open question or proposed value",
+      "passed": true,
+      "evidence": "Matched: 'accrual for employees who join mid-month (proposed \u2014 confirm'"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "output_chars": 34818
+  }
+}

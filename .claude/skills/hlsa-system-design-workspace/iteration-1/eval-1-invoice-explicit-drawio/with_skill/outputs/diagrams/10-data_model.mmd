@@ -1,0 +1,61 @@
+%% Logical Data Model
+erDiagram
+    RUN {
+        uuid run_id PK
+        timestamp started_at
+        enum mode "sync or batch"
+        string model_id
+        int invoice_count
+        decimal total_cost
+    }
+    SOURCE_FILE {
+        uuid file_id PK
+        uuid run_id FK
+        string file_name
+        string media_type
+        string sha256
+        enum status "valid or needs_review"
+    }
+    INVOICE {
+        uuid invoice_id PK
+        uuid file_id FK
+        string vendor_name
+        string invoice_number
+        date invoice_date
+        string po_number "required by BR-003"
+        string currency
+        decimal subtotal
+        decimal tax
+        decimal total
+    }
+    LINE_ITEM {
+        uuid line_id PK
+        uuid invoice_id FK
+        string description
+        decimal quantity
+        decimal unit_price
+        decimal amount
+    }
+    REVIEW_ITEM {
+        uuid review_id PK
+        uuid file_id FK
+        json errors
+        int attempts
+        json raw_response "Confidential"
+    }
+    API_CALL {
+        uuid call_id PK
+        uuid file_id FK
+        int attempt
+        string model_id
+        int input_tokens
+        int output_tokens
+        int cache_read_tokens
+        decimal cost
+        enum outcome
+    }
+    RUN ||--|{ SOURCE_FILE : "processes"
+    SOURCE_FILE ||--o| INVOICE : "yields valid"
+    SOURCE_FILE ||--o| REVIEW_ITEM : "flagged as"
+    INVOICE ||--|{ LINE_ITEM : "contains"
+    SOURCE_FILE ||--o{ API_CALL : "costed by"

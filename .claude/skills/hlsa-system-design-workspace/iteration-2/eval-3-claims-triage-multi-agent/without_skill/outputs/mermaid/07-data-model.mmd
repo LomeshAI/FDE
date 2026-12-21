@@ -1,0 +1,98 @@
+erDiagram
+    CLAIM_INTAKE ||--o{ TRIAGE_RUN : "triaged by"
+    TRIAGE_RUN ||--|| ROUTING_DECISION : has
+    TRIAGE_RUN ||--o{ WORKER_RESULT : produces
+    WORKER_RESULT ||--o{ FRAUD_INDICATOR : contains
+    TRIAGE_RUN ||--o| DRAFT_OUTCOME : produces
+    DRAFT_OUTCOME ||--o| ADJUSTER_DECISION : "decided by"
+    ADJUSTER_DECISION ||--o| OUTBOX_EVENT : emits
+    TRIAGE_RUN ||--o{ MANUAL_QUEUE_ITEM : "falls back to"
+    TRIAGE_RUN ||--o{ COST_LEDGER : meters
+    ROUTING_DECISION ||--o| ROUTING_LABEL : "corrected by"
+
+    CLAIM_INTAKE {
+        string claim_id PK
+        string policy_ref
+        json loss_details
+        json document_refs
+        timestamp received_at
+        timestamp regulatory_due_at
+    }
+    TRIAGE_RUN {
+        uuid run_id PK
+        string claim_id FK
+        string thread_id
+        string path
+        string status
+        int iteration_count
+        int tokens_used
+        decimal cost_usd
+        string trace_id
+    }
+    ROUTING_DECISION {
+        uuid run_id PK
+        string route
+        float confidence
+        string reason
+        string rules_version
+        string model_version
+    }
+    WORKER_RESULT {
+        uuid id PK
+        uuid run_id FK
+        string worker
+        string status
+        json payload
+        string model_version
+    }
+    FRAUD_INDICATOR {
+        uuid id PK
+        uuid worker_result_id FK
+        string indicator
+        float score
+        json evidence_ref
+    }
+    DRAFT_OUTCOME {
+        uuid id PK
+        uuid run_id FK
+        string recommendation
+        decimal amount
+        text draft_text
+        json cited_sections
+        boolean siu_flag
+    }
+    ADJUSTER_DECISION {
+        uuid id PK
+        uuid draft_id FK
+        string adjuster_id
+        string decision
+        json edits
+        string reason
+        timestamp decided_at
+    }
+    OUTBOX_EVENT {
+        uuid id PK
+        uuid decision_id FK
+        string status
+        int attempts
+    }
+    MANUAL_QUEUE_ITEM {
+        uuid id PK
+        uuid run_id FK
+        string reason
+        string last_step
+    }
+    COST_LEDGER {
+        uuid id PK
+        uuid run_id FK
+        string node
+        string model
+        int input_tokens
+        int output_tokens
+        decimal cost_usd
+    }
+    ROUTING_LABEL {
+        uuid run_id PK
+        string corrected_route
+        string adjuster_id
+    }

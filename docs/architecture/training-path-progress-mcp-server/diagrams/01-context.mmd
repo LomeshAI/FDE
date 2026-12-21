@@ -1,0 +1,20 @@
+%% System Context: Who uses the server and what it connects to
+flowchart LR
+    learner(["Learner"]):::person
+    trainer(["Trainer"]):::person
+    maintainer(["Maintainer"]):::person
+    client[["AI client<br/><i>[Claude Code]</i>"]]:::external
+    tps["Training Path Progress MCP Server"]:::system
+    repo[["Training repo<br/><i>[git]</i>"]]:::external
+    beads[["Beads tracker<br/><i>[bd CLI + Dolt]</i>"]]:::external
+    jira[["Jira<br/><i>[future]</i>"]]:::external
+    learner -->|"asks questions"| client
+    trainer -->|"asks questions"| client
+    maintainer -->|"authors modules"| repo
+    client -->|"tool calls [MCP / stdio]"| tps
+    tps ==>|"reads module files"| repo
+    tps -->|"create bead [CLI subprocess]"| beads
+    tps -.->|"create issue (not built)"| jira
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

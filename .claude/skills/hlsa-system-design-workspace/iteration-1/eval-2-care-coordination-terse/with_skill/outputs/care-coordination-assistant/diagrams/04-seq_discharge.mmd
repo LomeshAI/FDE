@@ -1,0 +1,30 @@
+%% Sequence: discharge summary from both EHRs
+sequenceDiagram
+    autonumber
+    actor C as Coordinator
+    participant H as Host service
+    participant LLM as Claude API
+    participant G as Tool gateway
+    participant E as EHR MCP server
+    participant V as Token vault
+    participant EHR as EHR A / EHR B
+    participant A as Audit service
+    C->>H: Prepare discharge summary for patient X
+    H->>H: Load discharge-summary Skill
+    H->>G: read patient-summary resource
+    G->>E: resources/read (user access token)
+    E->>V: get user's EHR tokens
+    par EHR A
+        E->>EHR: GET summary as user (EHR A)
+    and EHR B
+        E->>EHR: GET summary as user (EHR B)
+    end
+    opt patient in both EHRs and data differs
+        Note over E: Deterministic diff, both sources kept, differences flagged
+    end
+    E-->>G: summaries with source EHR
+    G->>G: trim to needed fields, mark untrusted
+    G-)A: audit: user, resource, patient, result
+    H->>LLM: Skill + untrusted summaries
+    LLM-->>H: summary, gaps = not available in EHR
+    H-->>C: Discharge summary with sources

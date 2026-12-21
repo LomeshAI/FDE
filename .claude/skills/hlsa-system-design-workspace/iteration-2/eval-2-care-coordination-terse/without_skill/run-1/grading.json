@@ -1,0 +1,101 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['care-coordination-assistant-architecture.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "9 pages ['1 System Context', '2 Containers', '3 Agent Orchestration', '4 Seq - Discharge and Slots', '5 Seq - Approved Booking', '6 Write Action States', '7 Data Model', '8 Deployment', '9 Security Boundaries']"
+    },
+    {
+      "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+      "passed": false,
+      "evidence": "editor-link files: []; geometries with routed points: 0"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "9 drawio pages vs 9 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": true,
+      "evidence": "2 sequence, 1 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": false,
+      "evidence": "0 decision ids: []"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": true,
+      "evidence": "21/21 Must FRs referenced; missing []"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": true,
+      "evidence": "heading found=True"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": true,
+      "evidence": "13 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show EHR access as read-only",
+      "passed": true,
+      "evidence": "searched diagrams for read-only"
+    },
+    {
+      "text": "Diagrams show human approval before write tools",
+      "passed": true,
+      "evidence": "approval + book/referral"
+    },
+    {
+      "text": "Diagrams show per-user OAuth and a secrets vault",
+      "passed": true,
+      "evidence": "oauth + vault"
+    },
+    {
+      "text": "Diagrams show an audit log",
+      "passed": true,
+      "evidence": "audit"
+    },
+    {
+      "text": "Document records the BAA dependency for PHI",
+      "passed": true,
+      "evidence": "BAA in doc"
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 2,
+    "total": 17,
+    "pass_rate": 0.88
+  },
+  "timing": {
+    "total_tokens": 83338,
+    "duration_ms": 23046,
+    "total_duration_seconds": 23.0,
+    "note": "resumed segment only; run was interrupted by a usage limit, so first-segment cost is not captured"
+  }
+}

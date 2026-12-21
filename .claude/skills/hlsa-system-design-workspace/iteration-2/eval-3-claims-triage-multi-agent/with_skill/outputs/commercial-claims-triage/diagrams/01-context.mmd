@@ -1,0 +1,25 @@
+%% System Context: Users, existing carrier systems and outside services around Commercial Claims Triage
+flowchart LR
+    adjuster(["Claims Adjuster"]):::person
+    ops_manager(["Claims Ops Manager"]):::person
+    siu(["SIU Investigator"]):::person
+    compliance(["Compliance Reviewer"]):::person
+    cct["Commercial Claims Triage"]:::system
+    legacy_claims[["Legacy Claims System"]]:::external
+    policy_admin[["Policy Admin System"]]:::external
+    fraud_sources[["Fraud Data Sources"]]:::external
+    work_queue[["Adjuster Work Queue"]]:::external
+    claude[["Claude API<br/><i>[Anthropic Messages API]</i>"]]:::external
+    legacy_claims -->|"New claims + documents [via adapter]"| cct
+    cct -->|"Read coverages"| policy_admin
+    cct -->|"Read fraud indicators"| fraud_sources
+    cct -->|"Routing, extraction, worker reasoning [HTTPS]"| claude
+    cct -.->|"Approval + manual-queue tasks"| work_queue
+    adjuster -->|"Approve / edit / reject"| cct
+    siu -->|"Review fraud signals"| cct
+    ops_manager -->|"Cost + routing reports"| cct
+    compliance -->|"Read traces + approvals"| cct
+    cct -.->|"Approved outcome (OQ-4)"| legacy_claims
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

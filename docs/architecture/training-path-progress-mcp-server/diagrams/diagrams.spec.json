@@ -1,0 +1,318 @@
+{
+  "system": "Training Path Progress MCP Server",
+  "diagrams": [
+    {
+      "id": "context",
+      "type": "graph",
+      "title": "System Context",
+      "caption": "Who uses the server and what it connects to",
+      "direction": "LR",
+      "nodes": [
+        {"id": "learner", "kind": "person", "label": "Learner", "desc": "Studies modules, records own progress"},
+        {"id": "trainer", "kind": "person", "label": "Trainer", "desc": "Tracks learners, raises follow-ups"},
+        {"id": "maintainer", "kind": "person", "label": "Maintainer", "desc": "Authors modules, registers server"},
+        {"id": "client", "kind": "external", "label": "AI client", "tech": "Claude Code", "desc": "Starts the server, calls tools"},
+        {"id": "tps", "kind": "system", "label": "Training Path Progress MCP Server", "desc": "Modules, progress and follow-ups as MCP tools"},
+        {"id": "repo", "kind": "external", "label": "Training repo", "tech": "git", "desc": "Module Markdown, mcp.json"},
+        {"id": "beads", "kind": "external", "label": "Beads tracker", "tech": "bd CLI + Dolt", "desc": "Optional follow-up target"},
+        {"id": "jira", "kind": "external", "label": "Jira", "tech": "future", "desc": "Possible follow-up target (OQ-4)"}
+      ],
+      "edges": [
+        {"from": "learner", "to": "client", "label": "asks questions"},
+        {"from": "trainer", "to": "client", "label": "asks questions"},
+        {"from": "maintainer", "to": "repo", "label": "authors modules"},
+        {"from": "client", "to": "tps", "label": "tool calls", "tech": "MCP / stdio"},
+        {"from": "tps", "to": "repo", "label": "reads module files", "kind": "data"},
+        {"from": "tps", "to": "beads", "label": "create bead", "tech": "CLI subprocess"},
+        {"from": "tps", "to": "jira", "label": "create issue (not built)", "kind": "async"}
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "graph",
+      "title": "Logical Architecture",
+      "caption": "Building blocks on the user's workstation",
+      "direction": "LR",
+      "groups": [
+        {"id": "host", "label": "Developer workstation", "style": "boundary"},
+        {"id": "ext", "label": "External", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "client", "kind": "external", "label": "AI client", "tech": "Claude Code", "group": "host"},
+        {"id": "server", "kind": "container", "label": "MCP server process", "tech": "Python 3 / MCP SDK 2.x MCPServer", "desc": "server.py, 6 tools", "group": "host"},
+        {"id": "modules_store", "kind": "storage", "label": "Module files", "tech": "Markdown + front matter", "desc": "data/modules/*.md", "group": "host"},
+        {"id": "progress_store", "kind": "database", "label": "Progress store", "tech": "JSON file", "desc": "data/progress.json", "group": "host"},
+        {"id": "env", "kind": "infra", "label": "Environment variables", "desc": "Config and any secrets", "group": "host"},
+        {"id": "bd_cli", "kind": "external", "label": "bd CLI", "tech": "beads + Dolt", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "client", "to": "server", "label": "JSON-RPC tool calls", "tech": "MCP / stdio"},
+        {"from": "server", "to": "modules_store", "label": "read", "kind": "data"},
+        {"from": "server", "to": "progress_store", "label": "read / atomic write"},
+        {"from": "env", "to": "server", "label": "config at start"},
+        {"from": "server", "to": "bd_cli", "label": "bd create", "tech": "subprocess"}
+      ]
+    },
+    {
+      "id": "components",
+      "type": "graph",
+      "title": "Component View: MCP Server",
+      "caption": "Inside server.py",
+      "direction": "LR",
+      "groups": [
+        {"id": "srv", "label": "MCP server process", "style": "boundary"}
+      ],
+      "nodes": [
+        {"id": "client", "kind": "external", "label": "AI client", "tech": "Claude Code"},
+        {"id": "transport", "kind": "component", "label": "stdio transport + schema validation", "tech": "MCP SDK", "group": "srv"},
+        {"id": "read_tools", "kind": "component", "label": "Read tools", "desc": "list_modules, get_module, get_progress, search_content", "group": "srv"},
+        {"id": "write_tools", "kind": "component", "label": "Write tools", "desc": "record_progress, create_followup", "group": "srv"},
+        {"id": "confirm_gate", "kind": "gate", "label": "confirm=true?", "group": "srv"},
+        {"id": "rules", "kind": "component", "label": "Business rules", "desc": "Prerequisites, idempotency key, pagination", "group": "srv"},
+        {"id": "loader", "kind": "component", "label": "Module loader", "desc": "Parses front matter and sections", "group": "srv"},
+        {"id": "repo_store", "kind": "component", "label": "Progress repository", "desc": "Lock + atomic file write", "group": "srv"},
+        {"id": "followup_adapter", "kind": "component", "label": "Follow-up adapter", "desc": "local or beads", "group": "srv"},
+        {"id": "redactor", "kind": "component", "label": "Redactor", "desc": "Masks secret env values in output", "group": "srv"},
+        {"id": "modules_store", "kind": "storage", "label": "Module files"},
+        {"id": "progress_store", "kind": "database", "label": "Progress store"},
+        {"id": "bd_cli", "kind": "external", "label": "bd CLI"}
+      ],
+      "edges": [
+        {"from": "client", "to": "transport", "label": "tools/call"},
+        {"from": "transport", "to": "read_tools"},
+        {"from": "transport", "to": "write_tools"},
+        {"from": "write_tools", "to": "confirm_gate"},
+        {"from": "confirm_gate", "to": "rules", "label": "yes"},
+        {"from": "read_tools", "to": "loader"},
+        {"from": "read_tools", "to": "repo_store"},
+        {"from": "rules", "to": "repo_store"},
+        {"from": "rules", "to": "followup_adapter"},
+        {"from": "loader", "to": "modules_store", "kind": "data"},
+        {"from": "repo_store", "to": "progress_store"},
+        {"from": "followup_adapter", "to": "bd_cli", "label": "subprocess"},
+        {"from": "read_tools", "to": "redactor", "label": "result"},
+        {"from": "write_tools", "to": "redactor", "label": "result / preview"}
+      ]
+    },
+    {
+      "id": "seq_browse",
+      "type": "sequence",
+      "title": "Sequence: find and study a module",
+      "caption": "US-001, US-002, US-004 / FR-001 to FR-006, FR-010",
+      "participants": [
+        {"id": "L", "label": "Learner", "kind": "actor"},
+        {"id": "C", "label": "AI client", "kind": "ai"},
+        {"id": "S", "label": "MCP server"},
+        {"id": "M", "label": "Module files", "kind": "database"},
+        {"id": "P", "label": "Progress store", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "L", "to": "C", "msg": "What covers prompt caching?"},
+        {"from": "C", "to": "S", "msg": "search_content(query)"},
+        {"from": "S", "to": "M", "msg": "load and parse modules"},
+        {"from": "S", "to": "C", "msg": "ranked hits + snippets (paged)", "kind": "return"},
+        {"from": "C", "to": "S", "msg": "list_modules(learner, limit, cursor)"},
+        {"from": "S", "to": "P", "msg": "read learner status"},
+        {"from": "S", "to": "C", "msg": "modules + status + prerequisites_met", "kind": "return"},
+        {"from": "C", "to": "S", "msg": "get_module(id)"},
+        {"block": "alt", "branches": [
+          {"label": "id found", "steps": [{"from": "S", "to": "C", "msg": "content, exercises, criteria", "kind": "return"}]},
+          {"label": "unknown id", "steps": [{"from": "S", "to": "C", "msg": "error: not found, call list_modules", "kind": "return"}]}
+        ]},
+        {"note": "Every result passes the redactor", "over": ["S"]},
+        {"from": "C", "to": "L", "msg": "answer", "kind": "return"}
+      ]
+    },
+    {
+      "id": "seq_record",
+      "type": "sequence",
+      "title": "Sequence: record progress with confirmation",
+      "caption": "US-005 / FR-007, FR-009, FR-017, BR-001, BR-002",
+      "participants": [
+        {"id": "L", "label": "Learner", "kind": "actor"},
+        {"id": "C", "label": "AI client", "kind": "ai"},
+        {"id": "S", "label": "MCP server"},
+        {"id": "P", "label": "Progress store", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "L", "to": "C", "msg": "I finished M02"},
+        {"from": "C", "to": "S", "msg": "record_progress(alice, M02, completed)"},
+        {"from": "S", "to": "P", "msg": "read learner record"},
+        {"block": "alt", "branches": [
+          {"label": "prerequisites not completed", "steps": [{"from": "S", "to": "C", "msg": "error: names missing modules", "kind": "return"}]},
+          {"label": "prerequisites met", "steps": [
+            {"from": "S", "to": "C", "msg": "preview, nothing written", "kind": "return"},
+            {"from": "C", "to": "L", "msg": "confirm the change?", "kind": "return"},
+            {"from": "L", "to": "C", "msg": "yes"},
+            {"from": "C", "to": "S", "msg": "record_progress(..., confirm=true)"},
+            {"note": "Lock, then write temp file and replace", "over": ["S", "P"]},
+            {"from": "S", "to": "P", "msg": "atomic write"},
+            {"from": "S", "to": "C", "msg": "written, from and to status", "kind": "return"}
+          ]}
+        ]}
+      ]
+    },
+    {
+      "id": "seq_followup",
+      "type": "sequence",
+      "title": "Sequence: create a follow-up",
+      "caption": "US-006 / FR-008, FR-009, FR-018",
+      "participants": [
+        {"id": "T", "label": "Trainer", "kind": "actor"},
+        {"id": "C", "label": "AI client", "kind": "ai"},
+        {"id": "S", "label": "MCP server"},
+        {"id": "P", "label": "Progress store", "kind": "database"},
+        {"id": "B", "label": "bd CLI", "kind": "external"}
+      ],
+      "steps": [
+        {"from": "T", "to": "C", "msg": "Raise a task to get Bob an API key"},
+        {"from": "C", "to": "S", "msg": "create_followup(title, ..., confirm=true)"},
+        {"from": "S", "to": "P", "msg": "look up idempotency key"},
+        {"block": "alt", "branches": [
+          {"label": "key exists", "steps": [{"from": "S", "to": "C", "msg": "existing item, duplicate=true", "kind": "return"}]},
+          {"label": "new, target=local", "steps": [
+            {"from": "S", "to": "P", "msg": "append follow-up FU-nnn"},
+            {"from": "S", "to": "C", "msg": "created item", "kind": "return"}
+          ]},
+          {"label": "new, target=beads", "steps": [
+            {"from": "S", "to": "B", "msg": "bd create --json (timeout 60 s)"},
+            {"block": "alt", "branches": [
+              {"label": "success", "steps": [
+                {"from": "B", "to": "S", "msg": "bead id", "kind": "return"},
+                {"from": "S", "to": "P", "msg": "store item with bead id"},
+                {"from": "S", "to": "C", "msg": "created item", "kind": "return"}
+              ]},
+              {"label": "failure", "steps": [{"from": "S", "to": "C", "msg": "actionable error, nothing stored", "kind": "return"}]}
+            ]}
+          ]}
+        ]}
+      ]
+    },
+    {
+      "id": "module_status",
+      "type": "state",
+      "title": "Module Status Lifecycle (per learner)",
+      "direction": "LR",
+      "nodes": [
+        {"id": "s0", "kind": "start"},
+        {"id": "not_started", "label": "Not started"},
+        {"id": "in_progress", "label": "In progress"},
+        {"id": "blocked", "label": "Blocked"},
+        {"id": "completed", "label": "Completed"},
+        {"id": "s1", "kind": "end"}
+      ],
+      "edges": [
+        {"from": "s0", "to": "not_started"},
+        {"from": "not_started", "to": "in_progress", "label": "record_progress"},
+        {"from": "in_progress", "to": "blocked", "label": "record_progress + note"},
+        {"from": "blocked", "to": "in_progress", "label": "unblocked"},
+        {"from": "in_progress", "to": "completed", "label": "prerequisites completed"},
+        {"from": "completed", "to": "in_progress", "label": "reopened"},
+        {"from": "completed", "to": "s1"}
+      ]
+    },
+    {
+      "id": "data_model",
+      "type": "er",
+      "title": "Logical Data Model",
+      "nodes": [
+        {"id": "MODULE", "fields": [
+          {"name": "id", "type": "string", "key": "PK", "note": "e.g. M02"},
+          {"name": "title", "type": "string"},
+          {"name": "order", "type": "int"},
+          {"name": "level", "type": "string"},
+          {"name": "duration_hours", "type": "decimal"},
+          {"name": "content", "type": "text", "note": "plus exercises and criteria"}
+        ]},
+        {"id": "PREREQUISITE", "fields": [
+          {"name": "module_id", "type": "string", "key": "FK"},
+          {"name": "requires_module_id", "type": "string", "key": "FK"}
+        ]},
+        {"id": "LEARNER", "fields": [
+          {"name": "learner_id", "type": "string", "key": "PK", "note": "e.g. alice"},
+          {"name": "name", "type": "string", "note": "personal data"},
+          {"name": "role", "type": "enum", "note": "learner or trainer"}
+        ]},
+        {"id": "MODULE_PROGRESS", "fields": [
+          {"name": "learner_id", "type": "string", "key": "PK,FK"},
+          {"name": "module_id", "type": "string", "key": "PK,FK"},
+          {"name": "status", "type": "enum"},
+          {"name": "updated", "type": "date"},
+          {"name": "note", "type": "string", "note": "free text, redacted on output"}
+        ]},
+        {"id": "FOLLOWUP", "fields": [
+          {"name": "key", "type": "string", "key": "PK", "note": "idempotency hash"},
+          {"name": "id", "type": "string", "key": "UK", "note": "FU-nnn or bead id"},
+          {"name": "title", "type": "string"},
+          {"name": "target", "type": "enum", "note": "local or beads"},
+          {"name": "learner_id", "type": "string", "key": "FK"},
+          {"name": "module_id", "type": "string", "key": "FK"},
+          {"name": "created", "type": "date"}
+        ]}
+      ],
+      "edges": [
+        {"from": "MODULE", "to": "PREREQUISITE", "card": "1:0..N", "label": "requires"},
+        {"from": "LEARNER", "to": "MODULE_PROGRESS", "card": "1:0..N", "label": "has"},
+        {"from": "MODULE", "to": "MODULE_PROGRESS", "card": "1:0..N", "label": "tracked in"},
+        {"from": "LEARNER", "to": "FOLLOWUP", "card": "0..1:0..N", "label": "about"},
+        {"from": "MODULE", "to": "FOLLOWUP", "card": "0..1:0..N", "label": "about"}
+      ]
+    },
+    {
+      "id": "deployment",
+      "type": "graph",
+      "title": "Deployment View",
+      "caption": "Local, single user, started by the client over stdio",
+      "direction": "LR",
+      "groups": [
+        {"id": "ws", "label": "Windows 11 workstation / repo checkout", "style": "zone"},
+        {"id": "gh", "label": "GitHub (source only)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "client", "kind": "external", "label": "AI client", "tech": "Claude Code", "group": "ws"},
+        {"id": "venv", "kind": "infra", "label": "Python venv", "tech": "mcp-server/.venv", "group": "ws"},
+        {"id": "server", "kind": "container", "label": "MCP server process", "tech": "server.py", "group": "ws"},
+        {"id": "mcp_config", "kind": "storage", "label": "mcp.json / .mcp.json", "group": "ws"},
+        {"id": "data_dir", "kind": "storage", "label": "data/ folder", "desc": "modules + progress.json (gitignored)", "group": "ws"},
+        {"id": "bd_cli", "kind": "external", "label": "bd CLI", "tech": "beads + Dolt", "group": "ws"},
+        {"id": "remote", "kind": "external", "label": "Git remote", "group": "gh"}
+      ],
+      "edges": [
+        {"from": "mcp_config", "to": "client", "label": "server command"},
+        {"from": "client", "to": "server", "label": "spawn, stdio pipes"},
+        {"from": "venv", "to": "server", "label": "runtime + MCP SDK"},
+        {"from": "server", "to": "data_dir", "label": "read / write"},
+        {"from": "server", "to": "bd_cli", "label": "subprocess"},
+        {"from": "data_dir", "to": "remote", "label": "modules + sample only", "kind": "async"}
+      ]
+    },
+    {
+      "id": "security",
+      "type": "graph",
+      "title": "Security and Trust Boundaries",
+      "direction": "LR",
+      "groups": [
+        {"id": "model_zone", "label": "Model context (untrusted output)", "style": "trust"},
+        {"id": "server_zone", "label": "Server process (trusted)", "style": "trust"},
+        {"id": "local_zone", "label": "Local file system", "style": "zone"}
+      ],
+      "nodes": [
+        {"id": "client", "kind": "ai", "label": "AI client + model", "group": "model_zone"},
+        {"id": "transport", "kind": "component", "label": "Schema validation", "group": "server_zone"},
+        {"id": "confirm_gate", "kind": "gate", "label": "confirm=true?", "group": "server_zone"},
+        {"id": "redactor", "kind": "component", "label": "Redactor", "group": "server_zone"},
+        {"id": "env", "kind": "infra", "label": "Environment variables", "group": "server_zone"},
+        {"id": "data_dir", "kind": "storage", "label": "data/ folder", "group": "local_zone"},
+        {"id": "dotenv", "kind": "storage", "label": ".env (gitignored)", "group": "local_zone"}
+      ],
+      "edges": [
+        {"from": "client", "to": "transport", "label": "tool args (untrusted)", "tech": "stdio"},
+        {"from": "transport", "to": "confirm_gate", "label": "write tools only"},
+        {"from": "confirm_gate", "to": "data_dir", "label": "write after confirm"},
+        {"from": "dotenv", "to": "env", "label": "loaded by shell or client"},
+        {"from": "env", "to": "redactor", "label": "secret values to mask"},
+        {"from": "redactor", "to": "client", "label": "redacted results", "kind": "return"}
+      ]
+    }
+  ]
+}

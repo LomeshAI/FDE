@@ -1,0 +1,21 @@
+{
+  "eval_id": 1,
+  "eval_name": "invoice-explicit-drawio",
+  "prompt": "Create the HLSA / system design for docs/usecase/PRD-invoice-extraction-service.md. I need one draw.io file with a separate page for each diagram, and the same diagrams in Mermaid so the devs can keep them in the repo.",
+  "assertions": [
+    "Exactly one .drawio file produced",
+    "draw.io file is valid XML with >= 6 pages (one per diagram)",
+    "At least 6 Mermaid diagrams provided",
+    "All Mermaid diagrams parse without syntax errors",
+    "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+    "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+    "Architecture decisions recorded with ids (>= 3)",
+    ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+    "Has Security and Deployment sections",
+    "Has an Open Questions section",
+    "Unspecified technology choices labelled proposed/assumption",
+    "Diagrams show retry-once and needs_review routing",
+    "Diagrams show per-invoice token/cost logging",
+    "Diagrams show the forced tool call (record_invoice / tool_choice)"
+  ]
+}

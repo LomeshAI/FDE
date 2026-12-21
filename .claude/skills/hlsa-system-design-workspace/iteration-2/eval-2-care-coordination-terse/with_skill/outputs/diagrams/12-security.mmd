@@ -1,0 +1,41 @@
+%% Security and Trust Boundaries: Where PHI and credentials cross trust boundaries (NFR-001 to NFR-006, BR-002, BR-004, BR-005)
+flowchart LR
+    subgraph tb_user["Untrusted: user device"]
+        coord_ui["Coordinator web app"]:::ui
+    end
+    subgraph tb_app["Trusted: app zone (no credentials held by model loop)"]
+        host["MCP host service"]:::container
+        executor["Tool executor"]:::container
+        mcp_servers["EHR / Scheduling / Write-tools MCP servers"]:::container
+    end
+    subgraph tb_secret["Restricted: secrets and audit"]
+        vault["Secrets vault"]:::infra
+        audit[("Audit log store")]:::database
+        idp[["Enterprise IdP"]]:::external
+    end
+    subgraph tb_vendor["External vendor under BAA"]
+        claude["Claude API"]:::ai
+    end
+    subgraph tb_src["Source systems (enforce user permissions)"]
+        sources[["EHRs, scheduling, referral"]]:::external
+    end
+    coord_ui -->|"OIDC sign-in, MFA"| idp
+    coord_ui -->|"session token, TLS 1.2+, approvals"| host
+    host -->|"minimum-necessary PHI, tool output marked untrusted, TLS"| claude
+    host -->|"tool_use only, no tokens, mTLS"| executor
+    vault -->|"per-user OAuth token at call time"| executor
+    idp -->|"token issue / refresh / revoke"| vault
+    executor -->|"allowlist + scope checked, bearer user token"| mcp_servers
+    mcp_servers -->|"acts as user, no admin keys"| sources
+    executor ==>|"every call, secrets scrubbed, hash-chained"| audit
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff
+    style tb_user stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style tb_app stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style tb_secret stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style tb_vendor stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style tb_src stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none

@@ -1,0 +1,40 @@
+%% Logical Data Model
+erDiagram
+    MODULE {
+        string id PK "e.g. M02"
+        string title
+        int order
+        string level
+        decimal duration_hours
+        text content "plus exercises and criteria"
+    }
+    PREREQUISITE {
+        string module_id FK
+        string requires_module_id FK
+    }
+    LEARNER {
+        string learner_id PK "e.g. alice"
+        string name "personal data"
+        enum role "learner or trainer"
+    }
+    MODULE_PROGRESS {
+        string learner_id PK,FK
+        string module_id PK,FK
+        enum status
+        date updated
+        string note "free text, redacted on output"
+    }
+    FOLLOWUP {
+        string key PK "idempotency hash"
+        string id UK "FU-nnn or bead id"
+        string title
+        enum target "local or beads"
+        string learner_id FK
+        string module_id FK
+        date created
+    }
+    MODULE ||--o{ PREREQUISITE : "requires"
+    LEARNER ||--o{ MODULE_PROGRESS : "has"
+    MODULE ||--o{ MODULE_PROGRESS : "tracked in"
+    LEARNER |o--o{ FOLLOWUP : "about"
+    MODULE |o--o{ FOLLOWUP : "about"

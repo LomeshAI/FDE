@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "ai_training_path",
+  "project_id": "d9ac04e5-7b1b-4f6e-9afb-33ae360ad4f0"
+}

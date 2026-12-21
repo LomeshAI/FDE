@@ -1,0 +1,23 @@
+{
+  "skill_name": "requirements-doc-generator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Can you write up the requirements for this? We're a chain of 12 gyms. We want a mobile app where members can book classes, see their membership status, get reminders before class, and join a waitlist when a class is full. Front-desk staff need to manage the class schedule and see who's booked. Launch target is in 4 months.",
+      "expected_output": "A combined PRD+SRS Markdown file following the template: personas, user stories, FRs grouped by area with IDs/MoSCoW/acceptance criteria, measurable NFRs, assumptions, open questions.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "client brief from today's call, need a spec doc: they're a mid-size clinic network and want patients to upload lab reports (pdf/images) through a portal, doctors review and add notes, patient gets notified when reviewed. must integrate with their existing EHR somehow. thats all we have",
+      "expected_output": "Requirements doc that flags HIPAA/privacy compliance, records many assumptions for the vague EHR integration, and lists high-impact open questions.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Spec this out for the eng team: add Stripe-based subscription billing to our B2B SaaS analytics product. Three plans (Starter, Growth, Enterprise), monthly/annual, 14-day free trial, seat-based pricing on Growth, invoices emailed, admins can upgrade/downgrade with proration, dunning for failed payments.",
+      "expected_output": "Feature-level requirements doc with Stripe as a mandated constraint, PCI DSS considerations, billing business rules, proration and dunning acceptance criteria including error cases.",
+      "files": []
+    }
+  ]
+}

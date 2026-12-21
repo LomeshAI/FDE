@@ -1,0 +1,462 @@
+{
+  "system": "Invoice Extraction Service",
+  "diagrams": [
+    {
+      "id": "context",
+      "type": "graph",
+      "title": "System Context",
+      "caption": "Users, upstream invoice source and external services. ERP posting and payment are out of scope (PRD Non-Goals).",
+      "direction": "LR",
+      "nodes": [
+        {"id": "supplier_docs", "kind": "external", "label": "Supplier invoices", "desc": "PDF and scanned images dropped into the input location"},
+        {"id": "fde", "kind": "person", "label": "FDE / Operator", "desc": "Runs and operates the service"},
+        {"id": "ap_clerk", "kind": "person", "label": "AP Clerk", "desc": "Resolves needs_review invoices"},
+        {"id": "finance_owner", "kind": "person", "label": "Finance Owner", "desc": "Reads cost summary"},
+        {"id": "ies", "kind": "system", "label": "Invoice Extraction Service", "desc": "Extracts, validates and routes supplier invoices"},
+        {"id": "claude_api", "kind": "external", "label": "Claude Messages API", "tech": "Anthropic"},
+        {"id": "batches_api", "kind": "external", "label": "Claude Batches API", "tech": "Anthropic, Could"},
+        {"id": "erp", "kind": "external", "label": "Downstream ERP / workflow", "desc": "Future consumer of valid records (not integrated)"}
+      ],
+      "edges": [
+        {"from": "supplier_docs", "to": "ies", "label": "invoice files", "kind": "data"},
+        {"from": "fde", "to": "ies", "label": "runs batch / configures", "tech": "CLI"},
+        {"from": "ies", "to": "claude_api", "label": "forced record_invoice call", "tech": "HTTPS"},
+        {"from": "ies", "to": "batches_api", "label": "bulk extraction (stretch)", "tech": "HTTPS", "kind": "async"},
+        {"from": "ies", "to": "ap_clerk", "label": "needs_review entries", "kind": "async"},
+        {"from": "ies", "to": "finance_owner", "label": "run cost summary", "kind": "async"},
+        {"from": "ies", "to": "erp", "label": "valid JSON records (future)", "kind": "async"}
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "graph",
+      "title": "Container Architecture",
+      "caption": "One Python codebase: a shared extraction pipeline library driven by a CLI runner (Must) and an optional FastAPI endpoint (Could).",
+      "direction": "LR",
+      "groups": [
+        {"id": "svc", "label": "Invoice Extraction Service", "style": "boundary"},
+        {"id": "ext", "label": "Anthropic (external)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "fde", "kind": "person", "label": "FDE / Operator"},
+        {"id": "client_sys", "kind": "external", "label": "Calling system", "desc": "Any service using the HTTP API (Could)"},
+        {"id": "input_store", "kind": "storage", "label": "Input folder", "tech": "local / access-controlled FS", "group": "svc", "layer": 1},
+        {"id": "config", "kind": "storage", "label": "Config", "tech": "YAML + env", "desc": "Model IDs, prices, tolerance", "group": "svc", "layer": 1},
+        {"id": "cli_runner", "kind": "container", "label": "CLI batch runner", "tech": "Python", "desc": "Iterates input folder, prints cost summary", "group": "svc", "layer": 1},
+        {"id": "http_api", "kind": "container", "label": "Extraction HTTP API", "tech": "FastAPI, Could", "group": "svc", "layer": 1},
+        {"id": "pipeline", "kind": "container", "label": "Extraction pipeline", "tech": "Python lib, anthropic SDK, Pydantic", "desc": "Extract, validate, retry once, route", "group": "svc", "layer": 2},
+        {"id": "valid_out", "kind": "storage", "label": "Valid output", "tech": "JSON files", "group": "svc", "layer": 3},
+        {"id": "review_out", "kind": "human", "label": "needs_review output", "tech": "JSON files", "group": "svc", "layer": 3},
+        {"id": "cost_log", "kind": "database", "label": "Cost log", "tech": "JSONL", "group": "svc", "layer": 3},
+        {"id": "audit_log", "kind": "storage", "label": "Raw call log", "tech": "JSONL", "group": "svc", "layer": 3},
+        {"id": "claude_api", "kind": "ai", "label": "Claude Messages API", "tech": "Anthropic", "group": "ext"},
+        {"id": "batches_api", "kind": "ai", "label": "Claude Batches API", "tech": "Anthropic, Could", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "fde", "to": "cli_runner", "label": "run", "tech": "shell"},
+        {"from": "client_sys", "to": "http_api", "label": "POST invoice", "tech": "HTTPS multipart"},
+        {"from": "input_store", "to": "cli_runner", "label": "PDF / PNG / JPEG", "kind": "data"},
+        {"from": "config", "to": "pipeline", "label": "models, prices, TOL"},
+        {"from": "cli_runner", "to": "pipeline", "label": "process(file)", "tech": "in-process"},
+        {"from": "http_api", "to": "pipeline", "label": "process(file)", "tech": "in-process"},
+        {"from": "pipeline", "to": "claude_api", "label": "messages.create", "tech": "HTTPS / API key"},
+        {"from": "pipeline", "to": "batches_api", "label": "batch submit / poll", "tech": "HTTPS / API key", "kind": "async"},
+        {"from": "pipeline", "to": "valid_out", "label": "validated Invoice", "kind": "data"},
+        {"from": "pipeline", "to": "review_out", "label": "errors + raw response", "kind": "data"},
+        {"from": "pipeline", "to": "cost_log", "label": "tokens + cost per call", "kind": "data"},
+        {"from": "pipeline", "to": "audit_log", "label": "request meta + raw response", "kind": "data"}
+      ]
+    },
+    {
+      "id": "components",
+      "type": "graph",
+      "title": "Component View: Extraction Pipeline",
+      "caption": "Inside the pipeline container. Each component has one responsibility; only claude_client talks to Anthropic.",
+      "direction": "LR",
+      "groups": [
+        {"id": "pipe", "label": "Extraction pipeline (Python)", "style": "boundary"},
+        {"id": "ext", "label": "Anthropic (external)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "loader", "kind": "component", "label": "File loader", "desc": "Detects type, rejects unsupported/unreadable", "group": "pipe", "layer": 0},
+        {"id": "config_loader", "kind": "component", "label": "Config loader", "desc": "Model IDs, prices, TOL", "group": "pipe", "layer": 0},
+        {"id": "block_builder", "kind": "component", "label": "Request builder", "desc": "Document / base64 image block + record_invoice tool, forced tool_choice", "group": "pipe", "layer": 1},
+        {"id": "claude_client", "kind": "component", "label": "Claude client", "tech": "anthropic SDK", "desc": "Timeouts, SDK retries on 429/5xx", "group": "pipe", "layer": 2},
+        {"id": "response_parser", "kind": "component", "label": "Response parser", "desc": "Finds tool_use block, max_tokens = failure", "group": "pipe", "layer": 3},
+        {"id": "validator", "kind": "component", "label": "Invoice validator", "tech": "Pydantic", "desc": "Types + BR-001..BR-004", "group": "pipe", "layer": 4},
+        {"id": "retry_ctrl", "kind": "component", "label": "Retry controller", "desc": "Max 1 retry, tool_result is_error", "group": "pipe", "layer": 5},
+        {"id": "router", "kind": "component", "label": "Outcome router", "desc": "valid vs needs_review", "group": "pipe", "layer": 6},
+        {"id": "cost_tracker", "kind": "component", "label": "Cost tracker", "desc": "Per-call cost (BR-008), run summary", "group": "pipe", "layer": 3},
+        {"id": "claude_api", "kind": "ai", "label": "Claude Messages API", "tech": "Anthropic", "group": "ext"},
+        {"id": "valid_out", "kind": "storage", "label": "Valid output", "tech": "JSON files", "layer": 7},
+        {"id": "review_out", "kind": "human", "label": "needs_review output", "tech": "JSON files", "layer": 7},
+        {"id": "cost_log", "kind": "database", "label": "Cost log", "tech": "JSONL", "layer": 7}
+      ],
+      "edges": [
+        {"from": "loader", "to": "block_builder", "label": "bytes + media type"},
+        {"from": "loader", "to": "router", "label": "unreadable / unsupported", "kind": "async"},
+        {"from": "config_loader", "to": "claude_client", "label": "model id"},
+        {"from": "config_loader", "to": "cost_tracker", "label": "prices"},
+        {"from": "block_builder", "to": "claude_client", "label": "request"},
+        {"from": "claude_client", "to": "claude_api", "label": "messages.create", "tech": "HTTPS"},
+        {"from": "claude_client", "to": "response_parser", "label": "response"},
+        {"from": "claude_client", "to": "cost_tracker", "label": "usage", "kind": "async"},
+        {"from": "response_parser", "to": "validator", "label": "tool_use input"},
+        {"from": "validator", "to": "retry_ctrl", "label": "errors (attempt 1)"},
+        {"from": "retry_ctrl", "to": "claude_client", "label": "tool_result is_error", "kind": "return"},
+        {"from": "validator", "to": "router", "label": "result"},
+        {"from": "router", "to": "valid_out", "kind": "data"},
+        {"from": "router", "to": "review_out", "kind": "data"},
+        {"from": "cost_tracker", "to": "cost_log", "kind": "data"}
+      ]
+    },
+    {
+      "id": "workflow",
+      "type": "graph",
+      "title": "Extraction Workflow and Human Review",
+      "caption": "Control flow per invoice: deterministic gates around one LLM step; humans review anything that is not proven valid (FR-005, FR-008, FR-013, FR-014, BR-006).",
+      "direction": "LR",
+      "nodes": [
+        {"id": "wf_file", "kind": "storage", "label": "Invoice file"},
+        {"id": "wf_type", "kind": "gate", "label": "Supported and readable?"},
+        {"id": "wf_extract", "kind": "ai", "label": "Claude extract", "tech": "forced record_invoice"},
+        {"id": "wf_stop", "kind": "gate", "label": "tool_use present and not max_tokens?"},
+        {"id": "wf_validate", "kind": "component", "label": "Invoice validator", "tech": "Pydantic + BR-001..BR-004"},
+        {"id": "wf_valid", "kind": "gate", "label": "Valid?"},
+        {"id": "wf_attempt", "kind": "gate", "label": "Attempt 1?"},
+        {"id": "wf_feedback", "kind": "component", "label": "Send errors as tool_result is_error"},
+        {"id": "valid_out", "kind": "storage", "label": "Valid output", "tech": "JSON files"},
+        {"id": "review_out", "kind": "human", "label": "needs_review output", "tech": "JSON files"},
+        {"id": "wf_clerk", "kind": "human", "label": "AP Clerk resolves (manual)"}
+      ],
+      "edges": [
+        {"from": "wf_file", "to": "wf_type"},
+        {"from": "wf_type", "to": "wf_extract", "label": "yes"},
+        {"from": "wf_type", "to": "review_out", "label": "no"},
+        {"from": "wf_extract", "to": "wf_stop"},
+        {"from": "wf_stop", "to": "wf_validate", "label": "yes"},
+        {"from": "wf_stop", "to": "wf_attempt", "label": "no"},
+        {"from": "wf_validate", "to": "wf_valid"},
+        {"from": "wf_valid", "to": "valid_out", "label": "yes"},
+        {"from": "wf_valid", "to": "wf_attempt", "label": "no"},
+        {"from": "wf_attempt", "to": "wf_feedback", "label": "yes"},
+        {"from": "wf_feedback", "to": "wf_extract", "label": "retry once", "kind": "return"},
+        {"from": "wf_attempt", "to": "review_out", "label": "no, attempt 2"},
+        {"from": "review_out", "to": "wf_clerk", "kind": "async"}
+      ]
+    },
+    {
+      "id": "seq_extract",
+      "type": "sequence",
+      "title": "Sequence: extract and validate one invoice with one retry",
+      "caption": "US-001, US-003, US-004, US-005 / FR-002, FR-005, FR-007, FR-009 to FR-013, FR-016, FR-018",
+      "participants": [
+        {"id": "Run", "label": "CLI batch runner"},
+        {"id": "Pipe", "label": "Extraction pipeline"},
+        {"id": "Claude", "label": "Claude Messages API", "kind": "ai"},
+        {"id": "Val", "label": "Invoice validator"},
+        {"id": "Cost", "label": "Cost log", "kind": "database"},
+        {"id": "Out", "label": "Valid output", "kind": "database"},
+        {"id": "Rev", "label": "needs_review output", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "Run", "to": "Pipe", "msg": "process(invoice.pdf)"},
+        {"from": "Pipe", "to": "Claude", "msg": "messages.create(document block, tool_choice=record_invoice)"},
+        {"from": "Claude", "to": "Pipe", "msg": "tool_use input + usage", "kind": "return"},
+        {"from": "Pipe", "to": "Cost", "msg": "log attempt 1 tokens + cost", "kind": "async"},
+        {"from": "Pipe", "to": "Val", "msg": "Invoice.model_validate(input)"},
+        {"block": "alt", "branches": [
+          {"label": "valid on attempt 1", "steps": [
+            {"from": "Val", "to": "Pipe", "msg": "ok", "kind": "return"},
+            {"from": "Pipe", "to": "Out", "msg": "write invoice JSON", "kind": "async"}
+          ]},
+          {"label": "invalid on attempt 1", "steps": [
+            {"from": "Val", "to": "Pipe", "msg": "errors (e.g. subtotal + tax != total)", "kind": "return"},
+            {"from": "Pipe", "to": "Claude", "msg": "tool_result is_error=true with all errors"},
+            {"from": "Claude", "to": "Pipe", "msg": "corrected tool_use + usage", "kind": "return"},
+            {"from": "Pipe", "to": "Cost", "msg": "log attempt 2 tokens + cost", "kind": "async"},
+            {"from": "Pipe", "to": "Val", "msg": "validate again"},
+            {"block": "alt", "branches": [
+              {"label": "valid on attempt 2", "steps": [
+                {"from": "Pipe", "to": "Out", "msg": "write invoice JSON", "kind": "async"}
+              ]},
+              {"label": "still invalid", "steps": [
+                {"from": "Pipe", "to": "Rev", "msg": "file, errors, attempts=2, raw response", "kind": "async"}
+              ]}
+            ]}
+          ]}
+        ]},
+        {"note": "Never a third call (NFR-003, BR-006)", "over": ["Pipe", "Claude"]},
+        {"from": "Pipe", "to": "Run", "msg": "outcome", "kind": "return"}
+      ]
+    },
+    {
+      "id": "seq_scan_failure",
+      "type": "sequence",
+      "title": "Sequence: scanned invoice and processing failures",
+      "caption": "US-002, US-006 / FR-001, FR-002, FR-008, FR-014, FR-015, FR-017",
+      "participants": [
+        {"id": "Run", "label": "CLI batch runner"},
+        {"id": "Load", "label": "File loader"},
+        {"id": "Pipe", "label": "Extraction pipeline"},
+        {"id": "Claude", "label": "Claude Messages API", "kind": "ai"},
+        {"id": "Rev", "label": "needs_review output", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "Run", "to": "Load", "msg": "load(scan.jpg)"},
+        {"block": "alt", "branches": [
+          {"label": "unsupported type or unreadable file", "steps": [
+            {"from": "Load", "to": "Rev", "msg": "reason, attempts=0, no model call", "kind": "async"}
+          ]},
+          {"label": "readable image", "steps": [
+            {"from": "Load", "to": "Pipe", "msg": "bytes + image/jpeg"},
+            {"from": "Pipe", "to": "Claude", "msg": "messages.create(base64 image block)"},
+            {"block": "alt", "branches": [
+              {"label": "API error after SDK retries", "steps": [
+                {"from": "Claude", "to": "Pipe", "msg": "429 / 5xx / timeout", "kind": "return"},
+                {"from": "Pipe", "to": "Rev", "msg": "reason=api_failure, error logged", "kind": "async"}
+              ]},
+              {"label": "stop_reason=max_tokens or no tool_use", "steps": [
+                {"from": "Claude", "to": "Pipe", "msg": "truncated response", "kind": "return"},
+                {"note": "Counts as failed attempt, uses the one retry", "over": ["Pipe"]}
+              ]},
+              {"label": "blank scan, all fields null", "steps": [
+                {"from": "Claude", "to": "Pipe", "msg": "tool_use with nulls", "kind": "return"},
+                {"from": "Pipe", "to": "Rev", "msg": "validation errors after retry", "kind": "async"}
+              ]}
+            ]}
+          ]}
+        ]},
+        {"from": "Run", "to": "Run", "msg": "continue with next invoice"}
+      ]
+    },
+    {
+      "id": "seq_cost_summary",
+      "type": "sequence",
+      "title": "Sequence: batch run and cost summary",
+      "caption": "US-007 / FR-018, FR-019, FR-020, NFR-005",
+      "participants": [
+        {"id": "Op", "label": "FDE / Operator", "kind": "actor"},
+        {"id": "Run", "label": "CLI batch runner"},
+        {"id": "Cfg", "label": "Config", "kind": "database"},
+        {"id": "Pipe", "label": "Extraction pipeline"},
+        {"id": "Cost", "label": "Cost log", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "Op", "to": "Run", "msg": "run --input ./invoices"},
+        {"from": "Run", "to": "Cfg", "msg": "load model IDs, prices, TOL"},
+        {"from": "Cfg", "to": "Run", "msg": "config (no API key in file)", "kind": "return"},
+        {"block": "loop", "branches": [
+          {"label": "each invoice file", "steps": [
+            {"from": "Run", "to": "Pipe", "msg": "process(file)"},
+            {"from": "Pipe", "to": "Cost", "msg": "1-2 call records", "kind": "async"},
+            {"from": "Pipe", "to": "Run", "msg": "valid or needs_review", "kind": "return"}
+          ]}
+        ]},
+        {"from": "Run", "to": "Cost", "msg": "aggregate this run"},
+        {"from": "Cost", "to": "Run", "msg": "tokens, cost per call", "kind": "return"},
+        {"from": "Run", "to": "Op", "msg": "print summary: counts, tokens, total and avg cost", "kind": "return"},
+        {"note": "Summary total = sum of call records, 4 dp", "over": ["Run", "Cost"]}
+      ]
+    },
+    {
+      "id": "seq_batch",
+      "type": "sequence",
+      "title": "Sequence: bulk mode via Batches API (Could)",
+      "caption": "US-009 / FR-023, FR-024, NFR-010",
+      "participants": [
+        {"id": "Run", "label": "CLI batch runner"},
+        {"id": "Pipe", "label": "Extraction pipeline"},
+        {"id": "Batch", "label": "Claude Batches API", "kind": "ai"},
+        {"id": "Claude", "label": "Claude Messages API", "kind": "ai"},
+        {"id": "Val", "label": "Invoice validator"}
+      ],
+      "steps": [
+        {"from": "Run", "to": "Pipe", "msg": "process_batch(files)"},
+        {"from": "Pipe", "to": "Batch", "msg": "create batch (cached system prompt, custom_id=file)", "kind": "async"},
+        {"block": "loop", "branches": [
+          {"label": "until batch ended", "steps": [
+            {"from": "Pipe", "to": "Batch", "msg": "poll status"}
+          ]}
+        ]},
+        {"from": "Batch", "to": "Pipe", "msg": "results per custom_id + usage", "kind": "return"},
+        {"block": "loop", "branches": [
+          {"label": "each result", "steps": [
+            {"from": "Pipe", "to": "Val", "msg": "same validation as sync path"},
+            {"block": "opt", "branches": [
+              {"label": "invalid on attempt 1", "steps": [
+                {"from": "Pipe", "to": "Claude", "msg": "synchronous retry with tool_result is_error"}
+              ]}
+            ]}
+          ]}
+        ]},
+        {"note": "Retries reuse the sync path so validation logic is unchanged", "over": ["Pipe", "Claude"]}
+      ]
+    },
+    {
+      "id": "invoice_states",
+      "type": "state",
+      "title": "Invoice Processing Lifecycle",
+      "caption": "Per-invoice status within one run (FR-013, FR-014, BR-006)",
+      "direction": "LR",
+      "nodes": [
+        {"id": "s0", "kind": "start"},
+        {"id": "received", "label": "Received"},
+        {"id": "extracting", "label": "Extracting (attempt 1)"},
+        {"id": "validating", "label": "Validating"},
+        {"id": "retrying", "label": "Retrying (attempt 2)"},
+        {"id": "valid", "label": "Valid"},
+        {"id": "needs_review", "label": "Needs review"},
+        {"id": "s1", "kind": "end"}
+      ],
+      "edges": [
+        {"from": "s0", "to": "received"},
+        {"from": "received", "to": "extracting", "label": "supported and readable"},
+        {"from": "received", "to": "needs_review", "label": "unsupported / unreadable"},
+        {"from": "extracting", "to": "validating", "label": "tool_use returned"},
+        {"from": "extracting", "to": "retrying", "label": "max_tokens / no tool_use"},
+        {"from": "validating", "to": "valid", "label": "passes"},
+        {"from": "validating", "to": "retrying", "label": "fails on attempt 1"},
+        {"from": "retrying", "to": "validating", "label": "corrected tool_use"},
+        {"from": "validating", "to": "needs_review", "label": "fails on attempt 2"},
+        {"from": "retrying", "to": "needs_review", "label": "API failure"},
+        {"from": "valid", "to": "s1"},
+        {"from": "needs_review", "to": "s1", "label": "handed to AP Clerk"}
+      ]
+    },
+    {
+      "id": "data_model",
+      "type": "er",
+      "title": "Logical Data Model",
+      "caption": "Logical entities persisted as JSON / JSONL files in the core release; banking and commercial data treated as Confidential",
+      "nodes": [
+        {"id": "RUN", "fields": [
+          {"name": "run_id", "type": "uuid", "key": "PK"},
+          {"name": "started_at", "type": "timestamp"},
+          {"name": "mode", "type": "enum", "note": "sync or batch"},
+          {"name": "model_id", "type": "string"},
+          {"name": "invoice_count", "type": "int"},
+          {"name": "total_cost", "type": "decimal"}
+        ]},
+        {"id": "SOURCE_FILE", "fields": [
+          {"name": "file_id", "type": "uuid", "key": "PK"},
+          {"name": "run_id", "type": "uuid", "key": "FK"},
+          {"name": "file_name", "type": "string"},
+          {"name": "media_type", "type": "string"},
+          {"name": "sha256", "type": "string"},
+          {"name": "status", "type": "enum", "note": "valid or needs_review"}
+        ]},
+        {"id": "INVOICE", "fields": [
+          {"name": "invoice_id", "type": "uuid", "key": "PK"},
+          {"name": "file_id", "type": "uuid", "key": "FK"},
+          {"name": "vendor_name", "type": "string"},
+          {"name": "invoice_number", "type": "string"},
+          {"name": "invoice_date", "type": "date"},
+          {"name": "po_number", "type": "string", "note": "required by BR-003"},
+          {"name": "currency", "type": "string"},
+          {"name": "subtotal", "type": "decimal"},
+          {"name": "tax", "type": "decimal"},
+          {"name": "total", "type": "decimal"}
+        ]},
+        {"id": "LINE_ITEM", "fields": [
+          {"name": "line_id", "type": "uuid", "key": "PK"},
+          {"name": "invoice_id", "type": "uuid", "key": "FK"},
+          {"name": "description", "type": "string"},
+          {"name": "quantity", "type": "decimal"},
+          {"name": "unit_price", "type": "decimal"},
+          {"name": "amount", "type": "decimal"}
+        ]},
+        {"id": "REVIEW_ITEM", "fields": [
+          {"name": "review_id", "type": "uuid", "key": "PK"},
+          {"name": "file_id", "type": "uuid", "key": "FK"},
+          {"name": "errors", "type": "json"},
+          {"name": "attempts", "type": "int"},
+          {"name": "raw_response", "type": "json", "note": "Confidential"}
+        ]},
+        {"id": "API_CALL", "fields": [
+          {"name": "call_id", "type": "uuid", "key": "PK"},
+          {"name": "file_id", "type": "uuid", "key": "FK"},
+          {"name": "attempt", "type": "int"},
+          {"name": "model_id", "type": "string"},
+          {"name": "input_tokens", "type": "int"},
+          {"name": "output_tokens", "type": "int"},
+          {"name": "cache_read_tokens", "type": "int"},
+          {"name": "cost", "type": "decimal"},
+          {"name": "outcome", "type": "enum"}
+        ]}
+      ],
+      "edges": [
+        {"from": "RUN", "to": "SOURCE_FILE", "card": "1:1..N", "label": "processes"},
+        {"from": "SOURCE_FILE", "to": "INVOICE", "card": "1:0..1", "label": "yields valid"},
+        {"from": "SOURCE_FILE", "to": "REVIEW_ITEM", "card": "1:0..1", "label": "flagged as"},
+        {"from": "INVOICE", "to": "LINE_ITEM", "card": "1:1..N", "label": "contains"},
+        {"from": "SOURCE_FILE", "to": "API_CALL", "card": "1:N", "label": "costed by"}
+      ]
+    },
+    {
+      "id": "deployment",
+      "type": "graph",
+      "title": "Deployment View",
+      "caption": "Core release runs as a CLI job on one host or container; the FastAPI service is an optional second process on the same image (proposed).",
+      "direction": "LR",
+      "groups": [
+        {"id": "env", "label": "Company environment / private network (proposed)", "style": "zone"},
+        {"id": "saas", "label": "Anthropic (external SaaS)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "fde", "kind": "person", "label": "FDE / Operator"},
+        {"id": "host", "kind": "infra", "label": "Batch host", "tech": "Linux VM or container, Python 3.x", "group": "env"},
+        {"id": "cli_runner", "kind": "container", "label": "CLI batch runner", "tech": "Python", "group": "env"},
+        {"id": "http_api", "kind": "container", "label": "Extraction HTTP API", "tech": "FastAPI, Could", "group": "env"},
+        {"id": "secrets", "kind": "infra", "label": "Secrets store", "tech": "env var / vault", "group": "env"},
+        {"id": "fileshare", "kind": "storage", "label": "Access-controlled file store", "desc": "input, valid, needs_review, logs", "group": "env"},
+        {"id": "egress", "kind": "infra", "label": "Egress proxy / firewall", "tech": "allow api.anthropic.com", "group": "env"},
+        {"id": "claude_api", "kind": "ai", "label": "Claude Messages API", "tech": "Anthropic", "group": "saas"},
+        {"id": "batches_api", "kind": "ai", "label": "Claude Batches API", "tech": "Anthropic, Could", "group": "saas"}
+      ],
+      "edges": [
+        {"from": "fde", "to": "host", "label": "SSH / CI job", "tech": "SSO"},
+        {"from": "host", "to": "cli_runner", "label": "runs"},
+        {"from": "host", "to": "http_api", "label": "runs (optional)"},
+        {"from": "secrets", "to": "host", "label": "ANTHROPIC_API_KEY at runtime"},
+        {"from": "fileshare", "to": "cli_runner", "label": "read / write", "tech": "mounted volume", "kind": "data"},
+        {"from": "cli_runner", "to": "egress", "label": "HTTPS"},
+        {"from": "http_api", "to": "egress", "label": "HTTPS"},
+        {"from": "egress", "to": "claude_api", "label": "TLS 1.2+"},
+        {"from": "egress", "to": "batches_api", "label": "TLS 1.2+", "kind": "async"}
+      ]
+    },
+    {
+      "id": "security",
+      "type": "graph",
+      "title": "Security and Trust Boundaries",
+      "caption": "Invoice content and model output cross trust boundaries; the validator is the control that stops untrusted output reaching the valid store (NFR-002, NFR-007 to NFR-009).",
+      "direction": "LR",
+      "groups": [
+        {"id": "untrusted_in", "label": "Untrusted input (supplier documents)", "style": "trust"},
+        {"id": "trusted", "label": "Trusted processing zone", "style": "trust"},
+        {"id": "saas", "label": "Third-party AI service (Anthropic)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "supplier_docs", "kind": "external", "label": "Supplier invoices", "group": "untrusted_in"},
+        {"id": "pipeline", "kind": "container", "label": "Extraction pipeline", "tech": "Python lib, anthropic SDK, Pydantic", "group": "trusted"},
+        {"id": "validator", "kind": "gate", "label": "Invoice validator", "tech": "Pydantic", "group": "trusted"},
+        {"id": "secrets", "kind": "infra", "label": "Secrets store", "tech": "env var / vault", "group": "trusted"},
+        {"id": "valid_out", "kind": "storage", "label": "Valid output", "tech": "JSON files", "group": "trusted"},
+        {"id": "review_out", "kind": "human", "label": "needs_review output", "tech": "JSON files", "group": "trusted"},
+        {"id": "audit_log", "kind": "storage", "label": "Raw call log", "tech": "JSONL", "group": "trusted"},
+        {"id": "claude_api", "kind": "ai", "label": "Claude Messages API", "tech": "Anthropic", "group": "saas"}
+      ],
+      "edges": [
+        {"from": "supplier_docs", "to": "pipeline", "label": "file type + size checks", "kind": "data"},
+        {"from": "secrets", "to": "pipeline", "label": "API key, never logged"},
+        {"from": "pipeline", "to": "claude_api", "label": "invoice content", "tech": "TLS, x-api-key"},
+        {"from": "claude_api", "to": "pipeline", "label": "untrusted tool_use output", "kind": "return"},
+        {"from": "pipeline", "to": "validator", "label": "schema + BR checks"},
+        {"from": "validator", "to": "valid_out", "label": "only if valid", "kind": "data"},
+        {"from": "validator", "to": "review_out", "label": "otherwise", "kind": "data"},
+        {"from": "pipeline", "to": "audit_log", "label": "redacted request meta + raw response", "kind": "data"}
+      ]
+    }
+  ]
+}

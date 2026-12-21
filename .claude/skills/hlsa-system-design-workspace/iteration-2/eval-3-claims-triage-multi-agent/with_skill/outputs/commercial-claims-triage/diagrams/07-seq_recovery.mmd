@@ -1,0 +1,24 @@
+%% Sequence: crash recovery and manual fallback
+sequenceDiagram
+    autonumber
+    participant Q as Intake & Retry Queue
+    participant ENG as Triage Engine
+    participant CP as Checkpoint Store
+    participant EXT as Downstream API
+    participant TR as Trace Store
+    participant WQ as Adjuster Work Queue
+    Note over ENG: Worker pod crashes mid-run, message not acknowledged
+    Q-)ENG: redeliver run (thread_id)
+    ENG->>CP: load latest checkpoint
+    CP-->>ENG: typed state + next node
+    loop retry with exponential backoff, max N
+        ENG->>EXT: tool / API call (idempotency key)
+    end
+    alt call succeeds
+        EXT-->>ENG: result
+        ENG->>CP: checkpoint and continue
+    else retries exhausted or cap reached
+        ENG-)TR: fallback reason + last step
+        ENG-)WQ: manual-queue task
+    end
+    ENG-->>Q: ack message

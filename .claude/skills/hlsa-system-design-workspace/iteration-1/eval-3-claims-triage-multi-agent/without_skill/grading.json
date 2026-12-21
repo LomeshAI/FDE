@@ -1,0 +1,91 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['commercial-claims-triage-hlsa.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "9 pages ['1 System Context', '2 Containers', '3 Agent Graph', '4 Seq Simple', '5 Seq Complex', '6 Run Lifecycle', '7 Data Model', '8 Deployment', '9 Trust Boundaries']"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "9 drawio pages vs 9 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": true,
+      "evidence": "2 sequence, 1 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": true,
+      "evidence": "13 decision ids: ['ADR-01', 'ADR-02', 'ADR-03', 'ADR-04', 'ADR-05', 'ADR-06', 'ADR-07', 'ADR-08']"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": true,
+      "evidence": "19/19 Must FRs referenced; missing []"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": true,
+      "evidence": "heading found=True"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": true,
+      "evidence": "6 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show router, orchestrator and the 4 specialist workers",
+      "passed": true,
+      "evidence": "workers found ['document', 'coverage', 'fraud', 'draft']"
+    },
+    {
+      "text": "Diagrams show the adjuster approval gate",
+      "passed": true,
+      "evidence": "adjuster + approval"
+    },
+    {
+      "text": "Diagrams show checkpointing and manual-queue fallback",
+      "passed": true,
+      "evidence": "checkpoint + manual"
+    },
+    {
+      "text": "Includes a claim lifecycle state diagram",
+      "passed": true,
+      "evidence": "stateDiagram present"
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 84929,
+    "duration_ms": 31992,
+    "total_duration_seconds": 32.0,
+    "note": "resumed segment only; run was interrupted by a usage limit, so first-segment cost is not captured"
+  }
+}

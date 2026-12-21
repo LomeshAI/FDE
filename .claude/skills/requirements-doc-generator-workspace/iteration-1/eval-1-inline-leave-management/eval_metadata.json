@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "inline-leave-management",
+  "prompt": "We need a leave management feature in our HR portal. Employees apply for leave (annual, sick, unpaid), managers approve or reject, HR can see everyone's balances. Sick leave over 2 days needs a medical certificate upload. Annual leave accrues monthly. Should integrate with payroll for unpaid leave deductions. Can you write up a proper requirements doc for this?",
+  "assertions": [
+    "Document saved under requirements/output/ in the project folder",
+    "Functional requirements have unique IDs (FR-xxx), at least 8",
+    "Every functional requirement carries a priority",
+    "Acceptance criteria in Given/When/Then form (>=5)",
+    "Non-functional requirements with IDs (>=5)",
+    "Has a traceability matrix section",
+    "Open Questions section lists >=3 questions",
+    "Assumptions section lists >=2 assumptions",
+    "Medical certificate required for sick leave over 2 days",
+    "Payroll integration for unpaid leave deductions",
+    "Accrual rate flagged as an open question or proposed value"
+  ]
+}

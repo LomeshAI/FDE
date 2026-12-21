@@ -1,0 +1,20 @@
+%% Invoice Processing States
+stateDiagram-v2
+    direction LR
+    state "Received" as received
+    state "Extracting (attempt 1)" as extracting
+    state "Validating" as validating
+    state "Retrying (attempt 2)" as retrying
+    state "Valid" as valid
+    state "Needs review" as needs_review
+    [*] --> received : file found
+    received --> extracting : supported file
+    received --> needs_review : unsupported / unreadable
+    extracting --> validating : tool_use returned
+    extracting --> needs_review : API failure after SDK retries
+    validating --> valid : passes
+    validating --> retrying : fails, attempt 1
+    retrying --> validating : corrected tool_use
+    validating --> needs_review : fails, attempt 2
+    valid --> [*]
+    needs_review --> [*]

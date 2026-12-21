@@ -1,0 +1,33 @@
+%% Integration View: One edge per interface; label = purpose, brackets = protocol / auth (INT-001 to INT-009)
+flowchart LR
+    subgraph cct_b["Commercial Claims Triage"]
+        legacy_adapter["Legacy Adapter"]:::container
+        triage_engine["Triage Engine"]:::container
+        llm_gateway["Model Gateway"]:::component
+        triage_api["Triage API"]:::container
+        reporting["Reporting & Cost Monitor"]:::container
+    end
+    subgraph core["Carrier core systems"]
+        legacy_claims[["Legacy Claims System"]]:::external
+        policy_admin[["Policy Admin System"]]:::external
+        fraud_sources[["Fraud Data Sources"]]:::external
+        work_queue[["Adjuster Work Queue"]]:::external
+        idp["Corporate IdP"]:::infra
+    end
+    subgraph saas["Third-party SaaS"]
+        claude["Claude API"]:::ai
+    end
+    legacy_adapter -->|"INT-001 read claims + docs [poll API or CDC / service account]"| legacy_claims
+    legacy_adapter -->|"INT-002 write back outcome [API, idempotent / service account (OQ-4)]"| legacy_claims
+    triage_engine -->|"INT-003 coverages [REST / OAuth2 client creds]"| policy_admin
+    triage_engine -->|"INT-004 indicators [REST / OAuth2 (OQ-7)]"| fraud_sources
+    llm_gateway -->|"INT-005 model calls [HTTPS / API key from vault]"| claude
+    triage_engine -->|"INT-006 tasks [REST or event / service account]"| work_queue
+    triage_api -->|"INT-007 adjuster SSO [OIDC]"| idp
+    triage_engine -->|"in-process"| llm_gateway
+    reporting -.->|"INT-008 alerts (cost, ops) [event / webhook]"| work_queue
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333

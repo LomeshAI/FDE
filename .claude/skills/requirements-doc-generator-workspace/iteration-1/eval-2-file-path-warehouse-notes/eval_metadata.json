@@ -1,0 +1,21 @@
+{
+  "eval_id": 2,
+  "eval_name": "file-path-warehouse-notes",
+  "prompt": "Write a detailed requirements document from the kickoff notes at D:/AI_EDYODA/Lomesh/FDE/.claude/skills/requirements-doc-generator-workspace/inputs/eval-file-path/warehouse_meeting_notes.txt",
+  "assertions": [
+    "Document saved under requirements/output/ in the project folder",
+    "Functional requirements have unique IDs (FR-xxx), at least 8",
+    "Every functional requirement carries a priority",
+    "Acceptance criteria in Given/When/Then form (>=5)",
+    "Non-functional requirements with IDs (>=5)",
+    "Has a traceability matrix section",
+    "Open Questions section lists >=3 questions",
+    "Assumptions section lists >=2 assumptions",
+    "Offline operation with later sync is a requirement",
+    "Azure AD SSO captured as mandatory",
+    "7-year audit trail retention captured",
+    "Supervisor approval for discrepancies over 5%",
+    "Label printing deferred (out of scope / phase 2 / Won't)",
+    "Real-time goods receipt posting to SAP"
+  ]
+}

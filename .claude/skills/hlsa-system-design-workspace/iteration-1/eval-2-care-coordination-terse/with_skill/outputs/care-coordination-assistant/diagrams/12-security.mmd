@@ -1,0 +1,48 @@
+%% Security and Trust Boundaries: PHI crossings, identity propagation, secrets and audit (US-006, US-007, US-009, NFR-001 to NFR-006)
+flowchart LR
+    subgraph untrusted["Untrusted: user device and tool-output content"]
+        browser["Browser"]:::ui
+        record_text>"Record / slot free text = data, never instructions"]:::note
+    end
+    subgraph trusted["Trusted app zone (PHI in memory, encrypted at rest)"]
+        host_backend["Host service"]:::container
+        tool_gateway["Tool gateway"]:::container
+        ehr_mcp["EHR MCP server"]:::container
+        sched_mcp["Scheduling MCP server"]:::container
+        actions_mcp["Write-actions MCP server"]:::container
+    end
+    subgraph secrets["Secrets and audit zone"]
+        idp["Identity provider"]:::infra
+        vault["Token vault"]:::infra
+        audit_svc["Audit service"]:::container
+    end
+    subgraph phi_systems["Clinical systems of record (PHI)"]
+        ehr_sys[["EHR A / EHR B"]]:::external
+        sched_sys[["Scheduling systems 1-3"]]:::external
+    end
+    subgraph vendor["AI vendor under BAA"]
+        claude["Claude API"]:::ai
+    end
+    browser -->|"OIDC session [TLS 1.2+]"| host_backend
+    browser -->|"SSO + MFA"| idp
+    host_backend -->|"minimum-necessary PHI, no secrets [TLS, BAA]"| claude
+    host_backend -->|"tool_use"| tool_gateway
+    tool_gateway -->|"user token, read-only [OAuth 2.1 + mTLS]"| ehr_mcp
+    tool_gateway -->|"user token, read [OAuth 2.1 + mTLS]"| sched_mcp
+    tool_gateway -->|"approved write + idempotency key [OAuth 2.1 + mTLS]"| actions_mcp
+    vault -->|"per-user token at call time"| ehr_mcp
+    vault -->|"per-user token at call time"| actions_mcp
+    ehr_mcp -->|"acts as signed-in user [TLS]"| ehr_sys
+    actions_mcp -->|"acts as signed-in user [TLS]"| sched_sys
+    record_text -.->|"sanitised, marked untrusted"| tool_gateway
+    tool_gateway -.->|"every call, secrets stripped"| audit_svc
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef note fill:#FFF2CC,stroke:#D6B656,color:#000
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff
+    style untrusted stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style trusted stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style secrets stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style phi_systems stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none

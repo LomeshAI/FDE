@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> Received
+    Received --> Loaded: supported type
+    Received --> NeedsReview: unsupported, unreadable or blank
+    Loaded --> Extracting1
+    Extracting1 --> Validating1: tool_use returned
+    Extracting1 --> Retrying2: API error after SDK retries or max_tokens
+    Validating1 --> Valid: passes all rules
+    Validating1 --> Retrying2: schema or business-rule errors
+    Retrying2 --> Validating2: tool_use returned
+    Retrying2 --> NeedsReview: API error or max_tokens
+    Validating2 --> Valid: passes
+    Validating2 --> NeedsReview: still failing, BR-006
+    Valid --> [*]
+    NeedsReview --> [*]
+
+    Extracting1: Extracting (attempt 1)
+    Retrying2: Retrying (attempt 2, tool_result is_error)
+    Valid: VALID - written to valid/
+    NeedsReview: NEEDS_REVIEW - written to needs_review/

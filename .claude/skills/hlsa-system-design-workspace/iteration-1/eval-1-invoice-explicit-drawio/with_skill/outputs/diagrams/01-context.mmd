@@ -1,0 +1,20 @@
+%% System Context: Users, upstream invoice source and external services. ERP posting and payment are out of scope (PRD Non-Goals).
+flowchart LR
+    supplier_docs[["Supplier invoices"]]:::external
+    fde(["FDE / Operator"]):::person
+    ap_clerk(["AP Clerk"]):::person
+    finance_owner(["Finance Owner"]):::person
+    ies["Invoice Extraction Service"]:::system
+    claude_api[["Claude Messages API<br/><i>[Anthropic]</i>"]]:::external
+    batches_api[["Claude Batches API<br/><i>[Anthropic, Could]</i>"]]:::external
+    erp[["Downstream ERP / workflow"]]:::external
+    supplier_docs ==>|"invoice files"| ies
+    fde -->|"runs batch / configures [CLI]"| ies
+    ies -->|"forced record_invoice call [HTTPS]"| claude_api
+    ies -.->|"bulk extraction (stretch) [HTTPS]"| batches_api
+    ies -.->|"needs_review entries"| ap_clerk
+    ies -.->|"run cost summary"| finance_owner
+    ies -.->|"valid JSON records (future)"| erp
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

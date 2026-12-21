@@ -1,0 +1,86 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['HLSA-invoice-extraction-service.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Component View: Extraction Pipeline', '4. Extraction Workflow and Human Review', '5. Sequence: extract and validate one invoice with one retry', '6. Sequence: scanned invoice and processing failures', '7. Sequence: batch run and cost summary', '8. Sequence: bulk mode via Batches API (Could)', '9. Invoice Processing Lifecycle', '10. Logical Data Model', '11. Deployment View', '12. Security and Trust Boundaries']"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "12 drawio pages vs 12 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": true,
+      "evidence": "4 sequence, 1 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": true,
+      "evidence": "8 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": true,
+      "evidence": "20/20 Must FRs referenced; missing []"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": true,
+      "evidence": "heading found=True"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": true,
+      "evidence": "34 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show retry-once and needs_review routing",
+      "passed": true,
+      "evidence": "searched diagrams for retry + needs_review"
+    },
+    {
+      "text": "Diagrams show per-invoice token/cost logging",
+      "passed": true,
+      "evidence": "searched diagrams for cost + token"
+    },
+    {
+      "text": "Diagrams show the forced tool call (record_invoice / tool_choice)",
+      "passed": true,
+      "evidence": "searched diagrams"
+    }
+  ],
+  "summary": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 93625,
+    "duration_ms": 11676,
+    "total_duration_seconds": 11.7,
+    "note": "resumed segment only; run was interrupted by a usage limit, so first-segment cost is not captured"
+  }
+}

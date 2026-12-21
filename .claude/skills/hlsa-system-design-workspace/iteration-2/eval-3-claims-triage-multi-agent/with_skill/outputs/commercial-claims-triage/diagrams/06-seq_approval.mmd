@@ -1,0 +1,28 @@
+%% Sequence: adjuster approves, edits or rejects
+sequenceDiagram
+    autonumber
+    actor ADJ as Claims Adjuster
+    participant UI as Adjuster Review Console
+    participant API as Triage API
+    participant DB as Triage Records DB
+    participant ENG as Triage Engine
+    participant ADP as Legacy Adapter
+    participant LCS as Legacy Claims System
+    ADJ->>UI: open approval task (SSO)
+    UI->>API: GET recommendation
+    API->>DB: load draft, evidence, fraud signals
+    DB-->>API: recommendation package
+    API-->>UI: evidence-first view
+    ADJ->>UI: approve, edit or reject
+    UI->>API: POST decision
+    API->>DB: record decision, identity, edits, reason
+    API->>ENG: resume(thread_id, decision)
+    alt approved or edited
+        ENG-)ADP: approved outcome (approval_id)
+        ADP->>LCS: write back outcome (idempotent, OQ-4)
+    else rejected
+        Note over ENG: No payout or denial issued, claim back to adjuster queue
+    end
+    opt adjuster corrects the route
+        API->>DB: store routing label
+    end

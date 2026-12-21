@@ -1,0 +1,18 @@
+%% System Context: Users, the system in scope and the external systems it depends on
+flowchart LR
+    ap_clerk(["AP Clerk"]):::person
+    engineer(["FDE / Operator"]):::person
+    finance_owner(["Finance Owner"]):::person
+    ies["Invoice Extraction Service"]:::system
+    claude_api[["Claude Messages API<br/><i>[Anthropic]</i>"]]:::external
+    batches_api[["Claude Batches API<br/><i>[Anthropic, Could]</i>"]]:::external
+    downstream[["ERP / AP workflow"]]:::external
+    engineer -->|"Starts run, sets config [CLI]"| ies
+    ies -->|"Extract fields (forced tool call) [HTTPS]"| claude_api
+    ies -.->|"Bulk extraction (stretch) [HTTPS]"| batches_api
+    ies -.->|"needs_review entries + reasons"| ap_clerk
+    ies -.->|"Run cost summary"| finance_owner
+    ies ==>|"Valid invoice JSON (pull)"| downstream
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

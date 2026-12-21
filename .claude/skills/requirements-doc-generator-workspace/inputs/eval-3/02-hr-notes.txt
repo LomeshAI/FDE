@@ -1,0 +1,5 @@
+HR input on expense tool:
+- contractors should NOT be able to submit expenses, employees only
+- managers sometimes are on leave -> need a delegate approver
+- per diem rates differ per country, we have a table
+- second approval threshold should be 1000 EUR (CFO email said 500 but that was the old policy, agreed with finance on 1 Dec)

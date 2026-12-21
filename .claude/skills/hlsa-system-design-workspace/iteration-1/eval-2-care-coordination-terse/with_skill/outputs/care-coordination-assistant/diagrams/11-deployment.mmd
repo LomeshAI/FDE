@@ -1,0 +1,52 @@
+%% Deployment View: Proposed cloud-neutral deployment in the client's HIPAA-eligible environment
+flowchart LR
+    subgraph workstation["Coordinator workstation"]
+        browser["Browser"]:::ui
+    end
+    subgraph dmz["Client cloud / edge subnet"]
+        waf["WAF + API gateway"]:::infra
+        coord_ui["Coordinator web app<br/><i>[static hosting]</i>"]:::ui
+    end
+    subgraph app_zone["Client cloud / private app subnet (prod)"]
+        k8s["Container runtime<br/><i>[proposed: Kubernetes]</i>"]:::infra
+        host_backend["Host service"]:::container
+        tool_gateway["Tool gateway"]:::container
+        ehr_mcp["EHR MCP server"]:::container
+        sched_mcp["Scheduling MCP server"]:::container
+        actions_mcp["Write-actions MCP server"]:::container
+        audit_svc["Audit service"]:::container
+    end
+    subgraph data_zone["Client cloud / private data subnet"]
+        app_db[("Session and approval store")]:::database
+        audit_store[("Audit store")]:::database
+        vault["Token vault"]:::infra
+        obs["Observability<br/><i>[proposed: OpenTelemetry]</i>"]:::infra
+    end
+    subgraph clinical["Client network / clinical systems"]
+        ehr_sys[["EHR A / EHR B"]]:::external
+        sched_sys[["Scheduling systems 1-3"]]:::external
+    end
+    subgraph vendor["AI vendor (BAA)"]
+        claude["Claude API"]:::ai
+    end
+    browser -->|"[HTTPS]"| waf
+    waf --> coord_ui
+    waf -->|"[HTTPS]"| host_backend
+    host_backend --> tool_gateway
+    tool_gateway -->|"[mTLS]"| ehr_mcp
+    tool_gateway -->|"[mTLS]"| sched_mcp
+    tool_gateway -->|"[mTLS]"| actions_mcp
+    tool_gateway -.-> audit_svc
+    tool_gateway -->|"[TLS]"| app_db
+    audit_svc ==> audit_store
+    ehr_mcp --> vault
+    ehr_mcp -->|"[private link / VPN]"| ehr_sys
+    sched_mcp -->|"[private link / VPN]"| sched_sys
+    host_backend -->|"[egress proxy / TLS 1.2+]"| claude
+    k8s -.->|"logs, traces, metrics"| obs
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

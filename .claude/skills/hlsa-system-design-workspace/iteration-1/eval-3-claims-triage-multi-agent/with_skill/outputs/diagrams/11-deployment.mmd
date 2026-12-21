@@ -1,0 +1,51 @@
+%% Deployment View: Proposed cloud-neutral production topology; dev and test mirror it with synthetic or masked data
+flowchart LR
+    subgraph onprem["Carrier data centre / network"]
+        legacy[["Legacy Claims System"]]:::external
+        policy_admin[["Policy Admin System"]]:::external
+    end
+    subgraph web["Cloud account (prod) / DMZ subnet"]
+        api_gw["API Gateway / WAF"]:::infra
+        approval_ui["Adjuster Workspace"]:::ui
+    end
+    subgraph app["Cloud account (prod) / private app subnet: container platform"]
+        adapter["Legacy Adapter<br/><i>[1-2 replicas]</i>"]:::container
+        intake_q[/"Intake / Retry Queue"/]:::queue
+        triage_engine["Triage Engine<br/><i>[N workers, autoscale on queue depth]</i>"]:::ai
+        tool_svc["Read-only Tool Service"]:::container
+        approval_svc["Approval Service"]:::container
+        reporting["Reporting and Alerting Job<br/><i>[daily schedule]</i>"]:::container
+    end
+    subgraph data["Cloud account (prod) / private data subnet"]
+        checkpoint_db[("Checkpoint Store<br/><i>[managed PostgreSQL, HA]</i>")]:::database
+        triage_db[("Triage Records DB<br/><i>[managed PostgreSQL, HA]</i>")]:::database
+        trace_store[("Trace and Audit Store<br/><i>[WORM / append-only]</i>")]:::database
+    end
+    subgraph shared["Shared services"]
+        idp[["Corporate IdP"]]:::external
+        vault["Secrets Vault"]:::infra
+    end
+    subgraph third["Third-party SaaS"]
+        claude["Claude API"]:::ai
+    end
+    approval_ui -->|"[HTTPS]"| api_gw
+    api_gw -->|"[HTTPS / JWT]"| approval_svc
+    adapter -->|"private link / VPN [TLS]"| legacy
+    tool_svc -->|"private link / VPN [TLS]"| policy_admin
+    adapter -.-> intake_q
+    intake_q -.-> triage_engine
+    triage_engine -->|"[mTLS]"| tool_svc
+    triage_engine ==> checkpoint_db
+    triage_engine ==> trace_store
+    approval_svc ==> triage_db
+    reporting --> triage_db
+    triage_engine -->|"egress proxy [HTTPS]"| claude
+    vault -.->|"secrets at runtime"| triage_engine
+    api_gw -->|"token validation [OIDC]"| idp
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef queue fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

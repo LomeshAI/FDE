@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    participant G as Orchestrator node
+    participant D as Documents worker
+    participant V as Coverage worker
+    participant F as Fraud-signal worker
+    participant R as Drafting worker
+    participant C as Checkpointer
+    participant W as Adjuster Workbench
+    participant O as Operational DB + outbox
+    participant P as Outcome publisher
+    participant L as Legacy claims system
+
+    G->>C: checkpoint (plan: 3 handoffs)
+    par parallel fan-out (Send)
+        G->>D: Handoff(task, inputs, return schema)
+        D-->>G: state.documents
+    and
+        G->>V: Handoff(task, inputs, return schema)
+        V-->>G: state.coverage
+    and
+        G->>F: Handoff(task, inputs, return schema)
+        F-->>G: state.fraud (indicators + evidence)
+    end
+    G->>C: checkpoint (merge; missing results marked incomplete)
+    G->>R: Handoff(merged findings)
+    R-->>G: state.draft
+    G->>C: checkpoint (draft)
+    G->>W: approval task (recommendation, amount, evidence, fraud flags, SIU flag)
+    Note over G,C: interrupt() - run paused at checkpoint
+    W->>G: resume(thread_id, decision = approve with edits)
+    G->>O: insert decision + outbox row (one transaction)
+    G->>C: checkpoint (record_decision)
+    P->>O: poll outbox
+    P->>L: write approved outcome (via adapter, idempotent)
+    L-->>P: ack
+    P->>O: mark outbox row sent

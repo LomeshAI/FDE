@@ -1,0 +1,95 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['HLSA-commercial-claims-triage.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Agent Workflow Orchestration', '4. Sequence: ingest, route and triage a simple claim', '5. Sequence: complex claim with parallel workers', '6. Sequence: adjuster approves, edits or rejects', '7. Sequence: crash recovery and manual fallback', '8. Triage Run Lifecycle', '9. Logical Data Model', '10. Integration View', '11. Deployment View', '12. Security & Trust Boundaries']"
+    },
+    {
+      "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+      "passed": true,
+      "evidence": "editor-link files: ['HLSA-commercial-claims-triage.editor-link.txt']; geometries with routed points: 92"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "12 drawio pages vs 12 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": true,
+      "evidence": "4 sequence, 1 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": true,
+      "evidence": "11 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": true,
+      "evidence": "19/19 Must FRs referenced; missing []"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": true,
+      "evidence": "heading found=True"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": true,
+      "evidence": "38 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show router, orchestrator and the 4 specialist workers",
+      "passed": true,
+      "evidence": "workers found ['document', 'coverage', 'fraud', 'draft']"
+    },
+    {
+      "text": "Diagrams show the adjuster approval gate",
+      "passed": true,
+      "evidence": "adjuster + approval"
+    },
+    {
+      "text": "Diagrams show checkpointing and manual-queue fallback",
+      "passed": true,
+      "evidence": "checkpoint + manual"
+    },
+    {
+      "text": "Includes a claim lifecycle state diagram",
+      "passed": true,
+      "evidence": "stateDiagram present"
+    }
+  ],
+  "summary": {
+    "passed": 16,
+    "failed": 0,
+    "total": 16,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 102112,
+    "duration_ms": 309794,
+    "total_duration_seconds": 309.8
+  }
+}

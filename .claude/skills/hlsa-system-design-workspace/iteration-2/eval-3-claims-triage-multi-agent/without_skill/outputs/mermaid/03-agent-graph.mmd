@@ -1,0 +1,32 @@
+flowchart TD
+    START((start)) --> load["load_claim<br/>normalize intake payload"]
+    load --> route{"router<br/>rules then classifier"}
+    route -- "simple, confidence >= threshold" --> ex["simple.extract"]
+    route -- "complex OR low confidence" --> orch["complex.orchestrator<br/>plan handoffs"]
+    route -- "cannot classify / invalid" --> manual
+
+    ex --> v1{"validate extraction"}
+    v1 -- "fail" --> manual
+    v1 -- "pass" --> cov["simple.check_coverage<br/>cite policy sections"]
+    cov --> v2{"validate coverage"}
+    v2 -- "fail" --> manual
+    v2 -- "pass" --> dr["simple.draft"]
+    dr --> gate
+
+    orch -- "Send" --> wd["worker.documents<br/>writes state.documents"]
+    orch -- "Send" --> wc["worker.coverage<br/>writes state.coverage"]
+    orch -- "Send" --> wf["worker.fraud_signals<br/>writes state.fraud"]
+    wd --> merge["complex.merge<br/>orchestrator only"]
+    wc --> merge
+    wf --> merge
+    merge --> wdr["worker.drafting<br/>writes state.draft"]
+    wdr --> gate
+
+    gate[["approval_gate<br/>interrupt and wait for adjuster"]]
+    gate -- "approve / edit" --> rec["record_decision<br/>+ enqueue outbox"]
+    gate -- "reject" --> back["return_to_adjuster_queue"]
+    rec --> END((end))
+    back --> END
+    manual["manual_queue<br/>reason + last step"] --> END
+
+    guard{{"guardrail check on every node:<br/>iteration cap, token budget,<br/>retries exhausted"}} -.->|breach| manual

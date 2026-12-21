@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph cloud[HIPAA-eligible cloud account - BAA]
+        subgraph edge[Edge]
+            waf[WAF + load balancer<br/>TLS 1.2+]
+        end
+        subgraph k8s[Kubernetes cluster - private subnets, 2+ AZs]
+            subgraph nsapp[namespace: host]
+                bff[BFF pods]
+                orch[Orchestrator pods]
+                appr[Approval Service pods]
+            end
+            subgraph nsmcp[namespace: mcp]
+                ehrsrv[EHR MCP server pods]
+                schsrv[Scheduling MCP server pods]
+                actsrv[Care-Actions MCP server pods]
+            end
+            subgraph nssec[namespace: security]
+                broker[Token Broker pods]
+                opa[Policy engine OPA]
+            end
+        end
+        subgraph data[Managed data - encrypted AES-256, KMS]
+            pg[(Postgres: approvals,<br/>idempotency, conversations)]
+            worm[(WORM object store:<br/>audit log)]
+            os[(Search index: audit)]
+        end
+        vault[(Secrets vault HA)]
+        obs[Observability: metrics, traces<br/>PHI-scrubbed logs]
+    end
+
+    onprem[Client data centre / vendor clouds<br/>EHR A, EHR B, Sched 1-3]
+    claude[Claude endpoint under BAA]
+    idp[Enterprise IdP]
+    users([Coordinators])
+
+    users --> waf --> bff
+    bff --> orch --> appr
+    orch --> claude
+    orch --> ehrsrv
+    orch --> schsrv
+    orch --> actsrv
+    ehrsrv --> broker
+    schsrv --> broker
+    actsrv --> broker
+    broker --> vault
+    ehrsrv -->|private link / VPN| onprem
+    schsrv -->|private link / VPN| onprem
+    actsrv -->|private link / VPN| onprem
+    appr --> pg
+    actsrv --> pg
+    orch --> worm
+    worm --> os
+    bff --> idp

@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> Received
+    Received --> Routing: run started
+    Received --> IntakeRetry: adapter failure
+    IntakeRetry --> Received: retry succeeds
+    IntakeRetry --> ManualQueue: retries exhausted
+    Routing --> SimpleTriage: simple and confident
+    Routing --> ComplexTriage: complex or low confidence
+    SimpleTriage --> AwaitingApproval: draft ready
+    ComplexTriage --> AwaitingApproval: draft ready
+    SimpleTriage --> ManualQueue: validation failed
+    ComplexTriage --> ManualQueue: cap, budget or API failure
+    AwaitingApproval --> Approved: approve or edit
+    AwaitingApproval --> Rejected: reject with reason
+    AwaitingApproval --> Escalated: regulatory deadline near
+    Escalated --> AwaitingApproval: reassigned
+    Approved --> WrittenBack: outbox delivered
+    Rejected --> [*]
+    ManualQueue --> [*]
+    WrittenBack --> [*]

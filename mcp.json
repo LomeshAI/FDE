@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json.schemastore.org/mcp-config.json",
+  "mcpServers": {
+    "drawio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@drawio/mcp"
+      ],
+      "env": {}
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "atlassian": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-atlassian"
+      ],
+      "env": {
+        "ATLASSIAN_EMAIL": "${env:ATLASSIAN_EMAIL}",
+        "ATLASSIAN_API_TOKEN": "${env:ATLASSIAN_API_TOKEN}",
+        "ATLASSIAN_BASE_URL": "${env:ATLASSIAN_BASE_URL}"
+      }
+    },
+    "google-search": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@adenot/mcp-google-search"
+      ],
+      "env": {
+        "GOOGLE_API_KEY": "${env:GOOGLE_API_KEY}",
+        "GOOGLE_SEARCH_ENGINE_ID": "${env:GOOGLE_SEARCH_ENGINE_ID}"
+      }
+    },
+    "training-path": {
+      "command": "mcp-server/.venv/Scripts/python.exe",
+      "args": [
+        "mcp-server/server.py"
+      ],
+      "env": {}
+    }
+  }
+}

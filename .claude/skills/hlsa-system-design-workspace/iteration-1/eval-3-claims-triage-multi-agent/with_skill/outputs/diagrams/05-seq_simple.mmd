@@ -1,0 +1,25 @@
+%% Sequence: simple-claim workflow
+sequenceDiagram
+    autonumber
+    participant Eng as Triage Engine
+    participant LLM as Claude API
+    participant Tools as Read-only Tool Service
+    participant CP as Checkpoint Store
+    participant DB as Triage Records DB
+    participant Appr as Approval Service
+    Eng->>Tools: get claim documents
+    Tools-->>Eng: documents
+    Eng->>LLM: extract fields (forced tool schema)
+    LLM-->>Eng: extracted fields
+    Eng->>CP: checkpoint after extract
+    alt validation fails after one retry
+        Eng->>DB: fallback: reason + last step
+        Eng-)Appr: manual-queue task
+    else valid
+        Eng->>Tools: get policy coverages
+        Tools-->>Eng: coverage sections
+        Eng->>LLM: coverage check with section citations
+        Eng->>LLM: draft recommendation
+        Eng->>CP: checkpoint, interrupt at approval gate
+        Eng-)Appr: approval task
+    end

@@ -1,0 +1,92 @@
+%% Logical Data Model
+erDiagram
+    CLAIM_REF {
+        string claim_id PK "legacy claim ID"
+        string policy_ref
+        string loss_summary "PII"
+        timestamp received_at
+        timestamp regulatory_due_at "OQ-5"
+    }
+    TRIAGE_RUN {
+        uuid run_id PK
+        string claim_id FK
+        string thread_id UK
+        enum route
+        enum status
+        decimal total_cost
+    }
+    ROUTING_DECISION {
+        uuid decision_id PK
+        uuid run_id FK
+        enum route
+        string reason
+        decimal confidence
+        string router_version
+    }
+    ROUTING_LABEL {
+        uuid label_id PK
+        uuid decision_id FK
+        enum corrected_route
+        string adjuster_id
+    }
+    WORKER_RESULT {
+        uuid result_id PK
+        uuid run_id FK
+        enum state_key "docs, coverage, fraud, draft"
+        enum status "complete or incomplete"
+        json payload "may hold PII"
+    }
+    FRAUD_SIGNAL {
+        uuid signal_id PK
+        uuid run_id FK
+        string indicator
+        string evidence_ref
+        decimal score
+    }
+    RECOMMENDATION {
+        uuid rec_id PK
+        uuid run_id FK
+        enum outcome "pay, deny, refer"
+        decimal amount
+        json cited_sections
+        boolean siu_flag
+    }
+    APPROVAL {
+        uuid approval_id PK
+        uuid rec_id FK
+        string adjuster_id
+        enum decision
+        decimal edited_amount
+        string reason
+        timestamp decided_at
+    }
+    FALLBACK {
+        uuid fallback_id PK
+        uuid run_id FK
+        string reason
+        string last_step
+    }
+    TRACE_EVENT {
+        uuid event_id PK
+        uuid run_id FK
+        string node
+        string model_id
+        int tokens
+        decimal cost
+        timestamp ts
+    }
+    CHECKPOINT {
+        string thread_id PK
+        string checkpoint_id PK
+        json state "LangGraph-managed"
+    }
+    CLAIM_REF ||--|{ TRIAGE_RUN : "triaged by"
+    TRIAGE_RUN ||--|| ROUTING_DECISION : "routed by"
+    ROUTING_DECISION ||--o{ ROUTING_LABEL : "corrected by"
+    TRIAGE_RUN ||--o{ WORKER_RESULT : "produces"
+    TRIAGE_RUN ||--o{ FRAUD_SIGNAL : "raises"
+    TRIAGE_RUN ||--o| RECOMMENDATION : "drafts"
+    RECOMMENDATION ||--o| APPROVAL : "decided by"
+    TRIAGE_RUN ||--o{ FALLBACK : "falls back"
+    TRIAGE_RUN ||--|{ TRACE_EVENT : "traced by"
+    TRIAGE_RUN ||--|{ CHECKPOINT : "checkpointed as"

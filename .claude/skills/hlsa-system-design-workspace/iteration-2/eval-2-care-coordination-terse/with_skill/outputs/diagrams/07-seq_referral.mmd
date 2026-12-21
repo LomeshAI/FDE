@@ -1,0 +1,29 @@
+%% Sequence: create referral with validation error
+sequenceDiagram
+    autonumber
+    actor C as Care coordinator
+    participant H as MCP host service
+    participant L as Claude API
+    participant X as Tool executor
+    participant W as Write-tools MCP server
+    participant F as Referral destination
+    participant A as Audit log store
+    L-->>H: tool_use create_referral(draft)
+    H->>X: execute create_referral
+    X->>C: approval prompt: full referral + recipient
+    C->>X: approve
+    X->>W: tools/call create_referral + idem key
+    W->>F: send referral as user
+    alt accepted
+        F-->>W: referral id
+        W-->>X: sent
+    else validation error (missing field)
+        F-->>W: 400 missing field
+        W-->>X: is_error: field X missing, ask user
+        Note over X: Validation errors are not retried (FR-016 covers only timeout, 429, 5xx)
+    end
+    X-)A: audit: write, approver, result
+    X-->>H: tool_result
+    H->>L: tool_result
+    L-->>H: explain what is missing, ask user
+    H-->>C: sent, or question about missing data

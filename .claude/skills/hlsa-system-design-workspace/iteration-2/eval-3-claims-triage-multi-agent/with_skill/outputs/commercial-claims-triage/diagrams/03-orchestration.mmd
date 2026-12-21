@@ -1,0 +1,48 @@
+%% Agent Workflow Orchestration: LangGraph graph inside the Triage Engine: route first, fixed simple workflow, orchestrator-workers for complex claims, one approval gate (FR-003 to FR-017)
+flowchart LR
+    router["Router<br/><i>[rules + Claude classifier]</i>"]:::ai
+    route_gate{"Simple and confident?"}:::gate
+    outcome_out["Record outcome + write back"]:::component
+    subgraph simple_path["Simple path: fixed workflow (target <= $0.40)"]
+        extract["Extract fields"]:::ai
+        valid_gate{"Valid?"}:::gate
+        coverage_check["Check coverage"]:::ai
+        draft_simple["Draft outcome"]:::ai
+    end
+    subgraph complex_path["Complex path: orchestrator-workers (target <= $3.00)"]
+        orchestrator["Orchestrator"]:::ai
+        docs_worker["Documents worker"]:::ai
+        coverage_worker["Coverage worker"]:::ai
+        fraud_worker["Fraud-signals worker"]:::ai
+        merge["Orchestrator merge"]:::component
+        drafting_worker["Drafting worker"]:::ai
+    end
+    subgraph hitl["Human in the loop"]
+        approval_gate{"Adjuster approval (interrupt + checkpoint)"}:::gate
+        adjuster_review(["Adjuster review"]):::human
+        manual_queue(["Manual queue"]):::human
+    end
+    router --> route_gate
+    route_gate -->|"simple"| extract
+    route_gate -->|"complex or low confidence"| orchestrator
+    extract --> valid_gate
+    valid_gate -->|"yes"| coverage_check
+    valid_gate -->|"no"| manual_queue
+    coverage_check --> draft_simple
+    draft_simple --> approval_gate
+    orchestrator -->|"parallel"| docs_worker
+    orchestrator -->|"parallel"| coverage_worker
+    orchestrator -->|"parallel"| fraud_worker
+    docs_worker --> merge
+    coverage_worker --> merge
+    fraud_worker --> merge
+    merge --> drafting_worker
+    drafting_worker --> approval_gate
+    orchestrator -.->|"cap / budget / API failure"| manual_queue
+    approval_gate -->|"pause"| adjuster_review
+    adjuster_review -->|"approve / edit"| outcome_out
+    adjuster_review -.->|"reject: back to adjuster"| manual_queue
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000

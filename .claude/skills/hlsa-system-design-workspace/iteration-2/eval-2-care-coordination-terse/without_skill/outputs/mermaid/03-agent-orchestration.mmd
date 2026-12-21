@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph orch[Agent Orchestrator]
+        ctx[Context builder<br/>system prompt, user role,<br/>untrusted-data rules]
+        loop[Tool-use loop<br/>stop_reason handling]
+        cap[Call-cap counter<br/>per task]
+        skl[Skill loader<br/>on-demand]
+    end
+
+    subgraph gw[Tool Gateway pipeline]
+        p1[1 Validate schema]
+        p2[2 Policy check<br/>allowlist + user scope]
+        p3{3 Write tool?}
+        p4[4 Approval hold]
+        p5[5 Execute via MCP client<br/>10 s timeout, 3 attempts]
+        p6[6 Shape result<br/>is_error + next step]
+        p7[7 Sanitize output<br/>trim fields + untrusted envelope]
+        p8[8 Audit record]
+    end
+
+    claude[Claude API]
+    appr[Approval Service]
+    mcpc[MCP Client Manager]
+
+    ctx --> loop
+    skl --> ctx
+    loop <-->|messages| claude
+    loop -->|tool_use| cap
+    cap -->|under cap| p1
+    p1 --> p2 --> p3
+    p3 -->|yes| p4
+    p4 <--> appr
+    p4 -->|approved + token| p5
+    p3 -->|no| p5
+    p5 <--> mcpc
+    p5 --> p6 --> p7 --> p8
+    p8 -->|tool_result| loop

@@ -1,0 +1,34 @@
+%% Security and Trust Boundaries: Supplier commercial and banking data leaves the trusted zone only to Anthropic over TLS
+flowchart LR
+    subgraph trusted["Trusted zone: operator host + access-controlled storage"]
+        env_secret["ANTHROPIC_API_KEY<br/><i>[env var, never logged]</i>"]:::infra
+        content_builder["Content builder"]:::component
+        extractor["Extraction client"]:::component
+        validator{"Invoice validator"}:::gate
+        valid_store[/"Valid output"\]:::storage
+        review_store(["needs_review output"]):::human
+        cost_log[("Call & cost log<br/><i>[key redacted]</i>")]:::database
+    end
+    subgraph untrusted_in["Untrusted input"]
+        supplier_doc[/"Supplier invoice file"\]:::storage
+    end
+    subgraph saas["Anthropic (external processor)"]
+        claude_api["Claude Messages API"]:::ai
+    end
+    supplier_doc ==>|"untrusted content"| content_builder
+    content_builder -->|"content block"| extractor
+    env_secret -->|"x-api-key header"| extractor
+    extractor -->|"invoice data [HTTPS TLS 1.2+]"| claude_api
+    claude_api -.->|"tool_use (untrusted)"| extractor
+    extractor -->|"schema + rules"| validator
+    validator ==>|"only valid"| valid_store
+    validator ==>|"failed + raw"| review_store
+    extractor ==>|"audit, no secrets"| cost_log
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    style trusted stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none

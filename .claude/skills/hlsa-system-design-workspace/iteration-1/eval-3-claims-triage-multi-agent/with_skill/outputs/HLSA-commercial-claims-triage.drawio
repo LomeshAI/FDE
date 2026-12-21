@@ -1,0 +1,1605 @@
+<mxfile host="app.diagrams.net" agent="hlsa-system-design build_diagrams.py" type="device" pages="12">
+  <diagram id="page-context" name="1. System Context">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="context_title" value="&lt;b&gt;System Context&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Users, systems of record and the AI service the triage system depends on&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="context_n_adjuster" value="&lt;b&gt;Claims Adjuster&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Reviews triage, approves / edits / rejects outcomes&lt;/font&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="40" height="60" />
+        </mxCell>
+        <mxCell id="context_n_ops_mgr" value="&lt;b&gt;Claims Ops Manager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Throughput, cost and routing reports&lt;/font&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="140" width="40" height="60" />
+        </mxCell>
+        <mxCell id="context_n_siu" value="&lt;b&gt;SIU Investigator&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Reviews fraud-signal referrals&lt;/font&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="240" width="40" height="60" />
+        </mxCell>
+        <mxCell id="context_n_compliance" value="&lt;b&gt;Compliance Reviewer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Reads traces and approval records&lt;/font&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="340" width="40" height="60" />
+        </mxCell>
+        <mxCell id="context_n_cct" value="&lt;b&gt;Commercial Claims Triage&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Routes claims, runs workflow or multi-agent triage, gates outcomes on adjuster approval&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="190" y="40" width="200" height="100" />
+        </mxCell>
+        <mxCell id="context_n_legacy" value="&lt;b&gt;Legacy Claims System&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;System of record for claims and documents&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="40" width="200" height="84" />
+        </mxCell>
+        <mxCell id="context_n_policy_admin" value="&lt;b&gt;Policy Admin System&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Policy terms and coverages&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="164" width="200" height="70" />
+        </mxCell>
+        <mxCell id="context_n_fraud_data" value="&lt;b&gt;Fraud Data Sources&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Internal history, industry DBs (TBD, OQ-7)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="274" width="200" height="84" />
+        </mxCell>
+        <mxCell id="context_n_claude" value="&lt;b&gt;Claude API&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Anthropic Messages API]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="398" width="200" height="70" />
+        </mxCell>
+        <mxCell id="context_n_idp" value="&lt;b&gt;Corporate IdP&lt;/b&gt;&lt;br&gt;&lt;i&gt;[SSO (proposed)]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="508" width="200" height="70" />
+        </mxCell>
+        <mxCell id="context_e0" value="Approve / edit / reject outcomes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_adjuster" target="context_n_cct">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e1" value="Cost and routing reports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_ops_mgr" target="context_n_cct">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e2" value="Fraud-signal referrals" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_siu" target="context_n_cct">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e3" value="Traces and approval records" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_compliance" target="context_n_cct">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e4" value="New claims + documents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_legacy" target="context_n_cct">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e5" value="Approved outcome (method TBD, OQ-4)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_cct" target="context_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e6" value="Read coverages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_cct" target="context_n_policy_admin">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e7" value="Read fraud indicators" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_cct" target="context_n_fraud_data">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e8" value="Route, extract, analyse, draft&lt;br&gt;&lt;i&gt;[HTTPS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_cct" target="context_n_claude">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_e9" value="Authenticate users&lt;br&gt;&lt;i&gt;[OIDC]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="context_n_cct" target="context_n_idp">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="context_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="740" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="context_lg0" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="740" y="74" width="20" height="30" />
+        </mxCell>
+        <mxCell id="context_lgt0" value="Person / actor" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="790" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="context_lg1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="740" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="context_lgt1" value="System in scope" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="790" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="context_lg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="740" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="context_lgt2" value="External system" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="790" y="154" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-containers" name="2. Container Architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="containers_title" value="&lt;b&gt;Container Architecture&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Deployable building blocks of the triage platform&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="containers_g_plat" value="Commercial Claims Triage platform" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#1168BD;fontColor=#1168BD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="300" y="40" width="1340" height="696" />
+        </mxCell>
+        <mxCell id="containers_g_ext" value="External systems" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;fontColor=#666666;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="806" width="1340" height="246" />
+        </mxCell>
+        <mxCell id="containers_n_adapter" value="&lt;b&gt;Legacy Adapter&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Python service (proposed)]&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Polls/receives new claims; retries with backoff; writes back approved outcomes&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="116" />
+        </mxCell>
+        <mxCell id="containers_n_intake_q" value="&lt;b&gt;Intake / Retry Queue&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Managed queue (proposed)]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;direction=south;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="90" />
+        </mxCell>
+        <mxCell id="containers_n_triage_engine" value="&lt;b&gt;Triage Engine&lt;/b&gt;&lt;br&gt;&lt;i&gt;[LangGraph (PRD)]&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Router, simple workflow, orchestrator + 4 workers, approval interrupt&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="116" />
+        </mxCell>
+        <mxCell id="containers_n_tool_svc" value="&lt;b&gt;Read-only Tool Service&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Python API (proposed)]&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Policy, document and fraud-data lookups&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="100" />
+        </mxCell>
+        <mxCell id="containers_n_approval_svc" value="&lt;b&gt;Approval Service&lt;/b&gt;&lt;br&gt;&lt;i&gt;[REST API (proposed)]&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Approval tasks, decisions, resume run&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="840" y="176" width="200" height="100" />
+        </mxCell>
+        <mxCell id="containers_n_approval_ui" value="&lt;b&gt;Adjuster Workspace&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Web app (proposed)]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=20;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="1110" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_n_reporting" value="&lt;b&gt;Reporting and Alerting Job&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Scheduled job (proposed)]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="1110" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_n_checkpoint_db" value="&lt;b&gt;Checkpoint Store&lt;/b&gt;&lt;br&gt;&lt;i&gt;[PostgreSQL (PRD example)]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="840" y="316" width="200" height="90" />
+        </mxCell>
+        <mxCell id="containers_n_triage_db" value="&lt;b&gt;Triage Records DB&lt;/b&gt;&lt;br&gt;&lt;i&gt;[PostgreSQL (proposed)]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="840" y="446" width="200" height="90" />
+        </mxCell>
+        <mxCell id="containers_n_trace_store" value="&lt;b&gt;Trace and Audit Store&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Append-only (proposed)]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="containers_g_plat">
+          <mxGeometry as="geometry" x="840" y="576" width="200" height="90" />
+        </mxCell>
+        <mxCell id="containers_n_legacy" value="&lt;b&gt;Legacy Claims System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_ext">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_n_policy_admin" value="&lt;b&gt;Policy Admin System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_ext">
+          <mxGeometry as="geometry" x="1110" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_n_fraud_data" value="&lt;b&gt;Fraud Data Sources&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_ext">
+          <mxGeometry as="geometry" x="1110" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_n_claude" value="&lt;b&gt;Claude API&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Messages API]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="containers_g_ext">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="containers_e0" value="new claims&lt;br&gt;&lt;i&gt;[legacy API / DB view (TBD)]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_legacy" target="containers_n_adapter">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e1" value="claim-received event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_adapter" target="containers_n_intake_q">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e2" value="start run (thread_id = claim_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_intake_q" target="containers_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e3" value="model calls&lt;br&gt;&lt;i&gt;[HTTPS / API key]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_claude">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e4" value="read tools&lt;br&gt;&lt;i&gt;[REST / mTLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_tool_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e5" value="coverages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_tool_svc" target="containers_n_policy_admin">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e6" value="documents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_tool_svc" target="containers_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e7" value="fraud history" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_tool_svc" target="containers_n_fraud_data">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e8" value="checkpoint every node" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_checkpoint_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e9" value="routing, results, fallbacks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_triage_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e10" value="traces, tokens, cost" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_trace_store">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e11" value="approval task on interrupt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_triage_engine" target="containers_n_approval_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e12" value="approve / edit / reject&lt;br&gt;&lt;i&gt;[HTTPS / OIDC]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_approval_ui" target="containers_n_approval_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e13" value="resume run with decision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#888888;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_approval_svc" target="containers_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e14" value="approved outcome event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_approval_svc" target="containers_n_adapter">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_e15" value="aggregate metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="containers_n_reporting" target="containers_n_triage_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="containers_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="74" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt0" value="Service / container" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg1" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;direction=south;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt1" value="Queue / topic" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt2" value="AI / LLM component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="154" width="150" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="194" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt3" value="User interface" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="194" width="150" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg4" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="234" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt4" value="Data store" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="234" width="150" height="24" />
+        </mxCell>
+        <mxCell id="containers_lg5" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="274" width="40" height="24" />
+        </mxCell>
+        <mxCell id="containers_lgt5" value="External system" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="274" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-orchestration" name="3. Triage Engine: Agent and Workflow Orchestration">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="orchestration_title" value="&lt;b&gt;Triage Engine: Agent and Workflow Orchestration&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Inside the Triage Engine: router, fixed simple workflow, orchestrator-workers path and the shared approval gate. Every node checkpoints; caps and API failures go to the manual queue.&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="orchestration_g_simple" value="Simple path: fixed workflow" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="530" y="200" width="1070" height="166" />
+        </mxCell>
+        <mxCell id="orchestration_g_complex" value="Complex path: orchestrator-workers" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="530" y="436" width="1070" height="356" />
+        </mxCell>
+        <mxCell id="orchestration_g_hitl" value="Human in the loop" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#1168BD;fontColor=#1168BD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1610" y="862" width="490" height="246" />
+        </mxCell>
+        <mxCell id="orchestration_n_router" value="&lt;b&gt;Router&lt;/b&gt;&lt;br&gt;&lt;i&gt;[rules + small Claude model (proposed)]&lt;/i&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Decision, reason, confidence&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="200" height="84" />
+        </mxCell>
+        <mxCell id="orchestration_n_route_gate" value="&lt;b&gt;Simple and confident?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#F5A623;strokeColor=#B57A14;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="330" y="40" width="160" height="100" />
+        </mxCell>
+        <mxCell id="orchestration_n_extract" value="&lt;b&gt;Extract claim fields&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_simple">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_val_gate" value="&lt;b&gt;Extraction valid?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#F5A623;strokeColor=#B57A14;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_simple">
+          <mxGeometry as="geometry" x="320" y="36" width="160" height="100" />
+        </mxCell>
+        <mxCell id="orchestration_n_coverage_chk" value="&lt;b&gt;Check coverage (cite sections)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_simple">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_draft_simple" value="&lt;b&gt;Draft outcome&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_simple">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_orchestrator" value="&lt;b&gt;Orchestrator&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Structured handoffs: task, inputs, return format&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="orchestration_n_w_docs" value="&lt;b&gt;Documents Worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;state key: docs&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_w_cov" value="&lt;b&gt;Coverage Worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;state key: coverage&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="300" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_w_fraud" value="&lt;b&gt;Fraud-signal Worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;state key: fraud&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="300" y="256" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_merge" value="&lt;b&gt;Orchestrator Merge&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Only writer of merged state; marks gaps incomplete&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#5D82A8;fontColor=#000000;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="orchestration_n_w_draft" value="&lt;b&gt;Drafting Worker&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_complex">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_approval_gate" value="&lt;b&gt;Approval Gate (interrupt + checkpoint)&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#F5A623;strokeColor=#B57A14;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_hitl">
+          <mxGeometry as="geometry" x="30" y="36" width="160" height="100" />
+        </mxCell>
+        <mxCell id="orchestration_n_adjuster_review" value="&lt;b&gt;Adjuster Review&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#000000;arcSize=30;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_hitl">
+          <mxGeometry as="geometry" x="260" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_n_manual_q" value="&lt;b&gt;Manual Queue (reason + last step)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#000000;arcSize=30;fontFamily=Helvetica;" vertex="1" parent="orchestration_g_hitl">
+          <mxGeometry as="geometry" x="260" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="orchestration_e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_router" target="orchestration_n_route_gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e1" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_route_gate" target="orchestration_n_extract">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e2" value="complex or low confidence" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_route_gate" target="orchestration_n_orchestrator">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_extract" target="orchestration_n_val_gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e4" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_val_gate" target="orchestration_n_coverage_chk">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e5" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_val_gate" target="orchestration_n_manual_q">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_coverage_chk" target="orchestration_n_draft_simple">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e7" value="parallel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_orchestrator" target="orchestration_n_w_docs">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e8" value="parallel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_orchestrator" target="orchestration_n_w_cov">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e9" value="parallel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_orchestrator" target="orchestration_n_w_fraud">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_w_docs" target="orchestration_n_merge">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_w_cov" target="orchestration_n_merge">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_w_fraud" target="orchestration_n_merge">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_merge" target="orchestration_n_w_draft">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_draft_simple" target="orchestration_n_approval_gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_w_draft" target="orchestration_n_approval_gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e16" value="pause" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_approval_gate" target="orchestration_n_adjuster_review">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_e17" value="cap / budget / API failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="orchestration_n_orchestrator" target="orchestration_n_manual_q">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="orchestration_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2180" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lg0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2180" y="74" width="40" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lgt0" value="AI / LLM component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2230" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lg1" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#F5A623;strokeColor=#B57A14;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2180" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lgt1" value="Decision / gate" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2230" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;strokeColor=#5D82A8;fontColor=#000000;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2180" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lgt2" value="Component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2230" y="154" width="150" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lg3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontColor=#000000;arcSize=30;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2180" y="194" width="40" height="24" />
+        </mxCell>
+        <mxCell id="orchestration_lgt3" value="Human step" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2230" y="194" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-seq_intake" name="4. Sequence: ingest and route a new claim">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_intake_title" value="&lt;b&gt;Sequence: ingest and route a new claim&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;US-001, US-002 / FR-001 to FR-004, FR-015, FR-018&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-30" width="900" height="40" />
+        </mxCell>
+        <mxCell id="seq_intake_p_Leg" value="Legacy Claims System" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#999999;fontColor=#ffffff;strokeColor=#6B6B6B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_Ad" value="Legacy Adapter" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_Q" value="Intake / Retry Queue" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_Eng" value="Triage Engine" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_LLM" value="Claude API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_CP" value="Checkpoint Store" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_p_Ops" value="Ops alerting" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#999999;fontColor=#ffffff;strokeColor=#6B6B6B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1380" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_intake_m1" value="1. poll new claims since watermark" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="164" as="sourcePoint" />
+            <mxPoint x="140" y="164" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m2" value="2. claim, policy ref, loss details, doc refs" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="238" as="sourcePoint" />
+            <mxPoint x="360" y="238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m3" value="3. claim-received (idempotency key = claim_id)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="282" as="sourcePoint" />
+            <mxPoint x="580" y="282" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m4" value="4. re-queue claim for retry" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="346" as="sourcePoint" />
+            <mxPoint x="580" y="346" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m5" value="5. operations alert" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="390" as="sourcePoint" />
+            <mxPoint x="1460" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_b6" value="alt [legacy available]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=200;height=22;fillColor=none;strokeColor=#888888;fontSize=10;align=left;spacingLeft=4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="174" width="1520" height="240" />
+        </mxCell>
+        <mxCell id="seq_intake_b6d0" value="else [unavailable after backoff retries]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="292" as="sourcePoint" />
+            <mxPoint x="1560" y="292" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m7" value="6. start run, thread_id = claim_id" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="458" as="sourcePoint" />
+            <mxPoint x="800" y="458" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m8" value="7. apply deterministic routing rules" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;align=left;spacingLeft=44;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="488" as="sourcePoint" />
+            <mxPoint x="800" y="508" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="840" y="488" />
+              <mxPoint x="840" y="508" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m9" value="8. classify ambiguous claim (structured output)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="546" as="sourcePoint" />
+            <mxPoint x="1020" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_m10" value="9. route, reason, confidence" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="1020" y="590" as="sourcePoint" />
+            <mxPoint x="800" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_intake_nt11" value="confidence below threshold =&amp;gt; complex, never simple (FR-004)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;align=left;spacingLeft=6;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="616" width="160" height="30" />
+        </mxCell>
+        <mxCell id="seq_intake_m12" value="10. checkpoint routing decision" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="688" as="sourcePoint" />
+            <mxPoint x="1240" y="688" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-seq_simple" name="5. Sequence: simple-claim workflow">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_simple_title" value="&lt;b&gt;Sequence: simple-claim workflow&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;US-003 / FR-005, FR-006, FR-011, FR-015, FR-019&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-30" width="900" height="40" />
+        </mxCell>
+        <mxCell id="seq_simple_p_Eng" value="Triage Engine" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_p_LLM" value="Claude API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_p_Tools" value="Read-only Tool Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_p_CP" value="Checkpoint Store" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_p_DB" value="Triage Records DB" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_p_Appr" value="Approval Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="40" width="160" height="786" />
+        </mxCell>
+        <mxCell id="seq_simple_m1" value="1. get claim documents" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="164" as="sourcePoint" />
+            <mxPoint x="580" y="164" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m2" value="2. documents" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="208" as="sourcePoint" />
+            <mxPoint x="140" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m3" value="3. extract fields (forced tool schema)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="252" as="sourcePoint" />
+            <mxPoint x="360" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m4" value="4. extracted fields" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="296" as="sourcePoint" />
+            <mxPoint x="140" y="296" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m5" value="5. checkpoint after extract" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="340" as="sourcePoint" />
+            <mxPoint x="800" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m6" value="6. fallback: reason + last step" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="414" as="sourcePoint" />
+            <mxPoint x="1020" y="414" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m7" value="7. manual-queue task" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="458" as="sourcePoint" />
+            <mxPoint x="1240" y="458" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m8" value="8. get policy coverages" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="522" as="sourcePoint" />
+            <mxPoint x="580" y="522" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m9" value="9. coverage sections" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="566" as="sourcePoint" />
+            <mxPoint x="140" y="566" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m10" value="10. coverage check with section citations" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="610" as="sourcePoint" />
+            <mxPoint x="360" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m11" value="11. draft recommendation" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="654" as="sourcePoint" />
+            <mxPoint x="360" y="654" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m12" value="12. checkpoint, interrupt at approval gate" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="698" as="sourcePoint" />
+            <mxPoint x="800" y="698" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_m13" value="13. approval task" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="742" as="sourcePoint" />
+            <mxPoint x="1240" y="742" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_simple_b14" value="alt [validation fails after one retry]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=200;height=22;fillColor=none;strokeColor=#888888;fontSize=10;align=left;spacingLeft=4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="350" width="1300" height="416" />
+        </mxCell>
+        <mxCell id="seq_simple_b14d0" value="else [valid]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="468" as="sourcePoint" />
+            <mxPoint x="1340" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-seq_complex" name="6. Sequence: complex claim with specialist workers">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_complex_title" value="&lt;b&gt;Sequence: complex claim with specialist workers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;US-004, US-006, US-007 / FR-007 to FR-010, FR-016, FR-017, FR-019&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-30" width="900" height="40" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Orc" value="Orchestrator" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Doc" value="Documents Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Cov" value="Coverage Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Fr" value="Fraud-signal Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Dr" value="Drafting Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_Tools" value="Read-only Tool Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_p_CP" value="Checkpoint Store" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1380" y="40" width="160" height="1032" />
+        </mxCell>
+        <mxCell id="seq_complex_nt1" value="iteration cap + token budget per worker and per run" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;align=left;spacingLeft=6;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="146" width="160" height="30" />
+        </mxCell>
+        <mxCell id="seq_complex_m2" value="1. handoff: task, inputs, return format" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="248" as="sourcePoint" />
+            <mxPoint x="360" y="248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m3" value="2. read documents" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="292" as="sourcePoint" />
+            <mxPoint x="1240" y="292" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m4" value="3. write state key docs" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="336" as="sourcePoint" />
+            <mxPoint x="1460" y="336" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m5" value="4. handoff: task, inputs, return format" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="400" as="sourcePoint" />
+            <mxPoint x="580" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m6" value="5. read policy coverages" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="444" as="sourcePoint" />
+            <mxPoint x="1240" y="444" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m7" value="6. write state key coverage" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="488" as="sourcePoint" />
+            <mxPoint x="1460" y="488" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m8" value="7. handoff: task, inputs, return format" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="552" as="sourcePoint" />
+            <mxPoint x="800" y="552" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m9" value="8. read fraud history" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="596" as="sourcePoint" />
+            <mxPoint x="1240" y="596" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m10" value="9. write state key fraud (indicators + evidence)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="640" as="sourcePoint" />
+            <mxPoint x="1460" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_b11" value="par [documents]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=200;height=22;fillColor=none;strokeColor=#888888;fontSize=10;align=left;spacingLeft=4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="184" width="1520" height="480" />
+        </mxCell>
+        <mxCell id="seq_complex_b11d0" value="and [coverage]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="346" as="sourcePoint" />
+            <mxPoint x="1560" y="346" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_b11d1" value="and [fraud signals]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="498" as="sourcePoint" />
+            <mxPoint x="1560" y="498" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m12" value="10. merge worker keys" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="708" as="sourcePoint" />
+            <mxPoint x="1460" y="708" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_nt13" value="analysis marked incomplete, claim flagged for adjuster" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;align=left;spacingLeft=6;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="764" width="160" height="30" />
+        </mxCell>
+        <mxCell id="seq_complex_m14" value="11. fallback to manual queue with reason" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="856" as="sourcePoint" />
+            <mxPoint x="1460" y="856" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_b15" value="alt [a worker failed after retries]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=200;height=22;fillColor=none;strokeColor=#888888;fontSize=10;align=left;spacingLeft=4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="718" width="1520" height="162" />
+        </mxCell>
+        <mxCell id="seq_complex_b15d0" value="else [cap, budget or API failure on the run]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="802" as="sourcePoint" />
+            <mxPoint x="1560" y="802" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m16" value="12. handoff merged findings + SIU flag" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="924" as="sourcePoint" />
+            <mxPoint x="1020" y="924" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m17" value="13. draft outcome" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="1020" y="968" as="sourcePoint" />
+            <mxPoint x="140" y="968" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_complex_m18" value="14. checkpoint, interrupt at approval gate" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="1012" as="sourcePoint" />
+            <mxPoint x="1460" y="1012" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-seq_approval" name="7. Sequence: adjuster approval and resume">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_approval_title" value="&lt;b&gt;Sequence: adjuster approval and resume&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;US-005, US-007, US-008 / FR-011 to FR-015, FR-018, FR-022&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-30" width="900" height="40" />
+        </mxCell>
+        <mxCell id="seq_approval_p_Adj" value="Claims Adjuster" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;participant=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="125" y="40" width="30" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_UI" value="Adjuster Workspace" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_Appr" value="Approval Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_Eng" value="Triage Engine" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#6B4FBB;fontColor=#ffffff;strokeColor=#4E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_CP" value="Checkpoint Store" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_DB" value="Triage Records DB" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_p_Ad" value="Legacy Adapter" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=50;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1380" y="40" width="160" height="708" />
+        </mxCell>
+        <mxCell id="seq_approval_m1" value="1. open approval task (SSO)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="164" as="sourcePoint" />
+            <mxPoint x="360" y="164" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m2" value="2. get recommendation, evidence, signals, draft" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="208" as="sourcePoint" />
+            <mxPoint x="580" y="208" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m3" value="3. approve, edit or reject (+ route correction)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="140" y="252" as="sourcePoint" />
+            <mxPoint x="360" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m4" value="4. submit decision" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="360" y="296" as="sourcePoint" />
+            <mxPoint x="580" y="296" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m5" value="5. record decision, identity, edits, reason" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="340" as="sourcePoint" />
+            <mxPoint x="1240" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m6" value="6. resume thread_id with decision" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="580" y="384" as="sourcePoint" />
+            <mxPoint x="800" y="384" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m7" value="7. load last checkpoint" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="428" as="sourcePoint" />
+            <mxPoint x="1020" y="428" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m8" value="8. final outcome = adjuster version" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="502" as="sourcePoint" />
+            <mxPoint x="1240" y="502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m9" value="9. approved outcome event" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="546" as="sourcePoint" />
+            <mxPoint x="1460" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_m10" value="10. no outcome issued, back to adjuster queue" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;fontSize=10;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" width="80">
+            <mxPoint x="800" y="610" as="sourcePoint" />
+            <mxPoint x="1240" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_b11" value="alt [approved or edited]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=200;height=22;fillColor=none;strokeColor=#888888;fontSize=10;align=left;spacingLeft=4;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="438" width="1520" height="196" />
+        </mxCell>
+        <mxCell id="seq_approval_b11d0" value="else [rejected]" style="endArrow=none;dashed=1;html=1;strokeColor=#888888;fontSize=10;align=left;verticalAlign=top;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="556" as="sourcePoint" />
+            <mxPoint x="1560" y="556" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seq_approval_nt12" value="engine crash at any point: restart resumes same thread_id from last checkpoint" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;align=left;spacingLeft=6;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="720" y="660" width="380" height="30" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-claim_states" name="8. Triage Run Lifecycle">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="claim_states_title" value="&lt;b&gt;Triage Run Lifecycle&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Status of a claim's triage run (TRIAGE_RUN.status)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="claim_states_n_s0" value="" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="30" height="30" />
+        </mxCell>
+        <mxCell id="claim_states_n_received" value="&lt;b&gt;Received&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="190" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_ingest_retry" value="&lt;b&gt;Ingest Retry&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_routing" value="&lt;b&gt;Routing&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="150" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_simple_triage" value="&lt;b&gt;Simple Triage&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="730" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_complex_triage" value="&lt;b&gt;Complex Triage&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="730" y="150" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_awaiting_approval" value="&lt;b&gt;Awaiting Approval&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_manual" value="&lt;b&gt;Manual Queue&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="150" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_approved" value="&lt;b&gt;Approved&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1270" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_rejected" value="&lt;b&gt;Rejected&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1270" y="150" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_outcome_sent" value="&lt;b&gt;Outcome Sent&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#000000;arcSize=40;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1540" y="40" width="200" height="70" />
+        </mxCell>
+        <mxCell id="claim_states_n_s1" value="" style="ellipse;html=1;shape=doubleEllipse;fillColor=#000000;strokeColor=#000000;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1810" y="40" width="30" height="30" />
+        </mxCell>
+        <mxCell id="claim_states_e0" value="adapter ingests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_s0" target="claim_states_n_received">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e1" value="legacy read fails" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_received" target="claim_states_n_ingest_retry">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e2" value="retry succeeds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_ingest_retry" target="claim_states_n_received">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e3" value="run starts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_received" target="claim_states_n_routing">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e4" value="simple + confident" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_routing" target="claim_states_n_simple_triage">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e5" value="complex or low confidence" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_routing" target="claim_states_n_complex_triage">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e6" value="draft ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_simple_triage" target="claim_states_n_awaiting_approval">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e7" value="draft ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_complex_triage" target="claim_states_n_awaiting_approval">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e8" value="validation fails" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_simple_triage" target="claim_states_n_manual">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e9" value="cap / budget / API failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_complex_triage" target="claim_states_n_manual">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e10" value="approve or edit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_awaiting_approval" target="claim_states_n_approved">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e11" value="reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_awaiting_approval" target="claim_states_n_rejected">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e12" value="event to adapter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_approved" target="claim_states_n_outcome_sent">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_outcome_sent" target="claim_states_n_s1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e14" value="adjuster handles" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_rejected" target="claim_states_n_s1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="claim_states_e15" value="adjuster handles" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="claim_states_n_manual" target="claim_states_n_s1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-data_model" name="9. Logical Data Model">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="data_model_title" value="&lt;b&gt;Logical Data Model&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Logical entities owned by the triage platform; claims and policies stay in the systems of record&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF" value="CLAIM_REF" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="40" width="220" height="140" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF_f0" value="claim_id: string  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_CLAIM_REF">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF_f1" value="policy_ref: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_CLAIM_REF">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF_f2" value="loss_summary: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_CLAIM_REF">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF_f3" value="received_at: timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_CLAIM_REF">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CLAIM_REF_f4" value="regulatory_due_at: timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_CLAIM_REF">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN" value="TRIAGE_RUN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="350" y="40" width="220" height="162" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f0" value="run_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f1" value="claim_id: string  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f2" value="thread_id: string  (UK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f3" value="route: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f4" value="status: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRIAGE_RUN_f5" value="total_cost: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" x="0" y="136" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION" value="ROUTING_DECISION" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="40" width="220" height="162" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f0" value="decision_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f2" value="route: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f3" value="reason: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f4" value="confidence: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_DECISION_f5" value="router_version: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" x="0" y="136" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_LABEL" value="ROUTING_LABEL" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="930" y="40" width="220" height="118" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_LABEL_f0" value="label_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_ROUTING_LABEL">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_LABEL_f1" value="decision_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_LABEL">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_LABEL_f2" value="corrected_route: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_LABEL">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_ROUTING_LABEL_f3" value="adjuster_id: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_ROUTING_LABEL">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT" value="WORKER_RESULT" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="242" width="220" height="140" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT_f0" value="result_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT_f2" value="state_key: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT_f3" value="status: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_WORKER_RESULT_f4" value="payload: json" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL" value="FRAUD_SIGNAL" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="422" width="220" height="140" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL_f0" value="signal_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL_f2" value="indicator: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL_f3" value="evidence_ref: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FRAUD_SIGNAL_f4" value="score: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION" value="RECOMMENDATION" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="602" width="220" height="162" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f0" value="rec_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f2" value="outcome: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f3" value="amount: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f4" value="cited_sections: json" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_RECOMMENDATION_f5" value="siu_flag: boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" x="0" y="136" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL" value="APPROVAL" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="930" y="198" width="220" height="184" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f0" value="approval_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f1" value="rec_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f2" value="adjuster_id: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f3" value="decision: enum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f4" value="edited_amount: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f5" value="reason: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="136" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_APPROVAL_f6" value="decided_at: timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" x="0" y="158" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FALLBACK" value="FALLBACK" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="804" width="220" height="118" />
+        </mxCell>
+        <mxCell id="data_model_n_FALLBACK_f0" value="fallback_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_FALLBACK">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FALLBACK_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FALLBACK">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FALLBACK_f2" value="reason: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FALLBACK">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_FALLBACK_f3" value="last_step: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_FALLBACK">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT" value="TRACE_EVENT" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="962" width="220" height="184" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f0" value="event_id: uuid  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f1" value="run_id: uuid  (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f2" value="node: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f3" value="model_id: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="92" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f4" value="tokens: int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="114" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f5" value="cost: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="136" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_TRACE_EVENT_f6" value="ts: timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" x="0" y="158" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CHECKPOINT" value="CHECKPOINT" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="1186" width="220" height="96" />
+        </mxCell>
+        <mxCell id="data_model_n_CHECKPOINT_f0" value="thread_id: string  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_CHECKPOINT">
+          <mxGeometry as="geometry" x="0" y="26" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CHECKPOINT_f1" value="checkpoint_id: string  (PK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontStyle=4;" vertex="1" parent="data_model_n_CHECKPOINT">
+          <mxGeometry as="geometry" x="0" y="48" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_n_CHECKPOINT_f2" value="state: json" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;" vertex="1" parent="data_model_n_CHECKPOINT">
+          <mxGeometry as="geometry" x="0" y="70" width="220" height="22" />
+        </mxCell>
+        <mxCell id="data_model_e0" value="triaged by" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_CLAIM_REF" target="data_model_n_TRIAGE_RUN">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e1" value="routed by" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERmandOne;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_ROUTING_DECISION">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e2" value="corrected by" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_ROUTING_DECISION" target="data_model_n_ROUTING_LABEL">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e3" value="produces" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_WORKER_RESULT">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e4" value="raises" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_FRAUD_SIGNAL">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e5" value="drafts" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_RECOMMENDATION">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e6" value="decided by" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_RECOMMENDATION" target="data_model_n_APPROVAL">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e7" value="falls back" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_FALLBACK">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e8" value="traced by" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_TRACE_EVENT">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="data_model_e9" value="checkpointed as" style="edgeStyle=entityRelationEdgeStyle;html=1;fontSize=10;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;fontFamily=Helvetica;" edge="1" parent="1" source="data_model_n_TRIAGE_RUN" target="data_model_n_CHECKPOINT">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-integration" name="10. Integration View">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="integration_title" value="&lt;b&gt;Integration View&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;One edge per interface, labelled with protocol and authentication (proposed unless the PRD names it)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="integration_g_plat" value="Commercial Claims Triage platform" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#1168BD;fontColor=#1168BD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="40" width="260" height="576" />
+        </mxCell>
+        <mxCell id="integration_g_carrier" value="Carrier systems" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;fontColor=#666666;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="300" y="686" width="260" height="576" />
+        </mxCell>
+        <mxCell id="integration_g_third" value="Third parties" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;fontColor=#666666;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="300" y="1332" width="260" height="136" />
+        </mxCell>
+        <mxCell id="integration_n_adapter" value="&lt;b&gt;Legacy Adapter&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_plat">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_tool_svc" value="&lt;b&gt;Read-only Tool Service&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_plat">
+          <mxGeometry as="geometry" x="30" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_triage_engine" value="&lt;b&gt;Triage Engine&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_plat">
+          <mxGeometry as="geometry" x="30" y="256" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_approval_svc" value="&lt;b&gt;Approval Service&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_plat">
+          <mxGeometry as="geometry" x="30" y="366" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_reporting" value="&lt;b&gt;Reporting and Alerting Job&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_plat">
+          <mxGeometry as="geometry" x="30" y="476" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_legacy" value="&lt;b&gt;Legacy Claims System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_carrier">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_policy_admin" value="&lt;b&gt;Policy Admin System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_carrier">
+          <mxGeometry as="geometry" x="30" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_fraud_data" value="&lt;b&gt;Fraud Data Sources&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_carrier">
+          <mxGeometry as="geometry" x="30" y="256" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_idp" value="&lt;b&gt;Corporate IdP&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_carrier">
+          <mxGeometry as="geometry" x="30" y="366" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_ops_alert" value="&lt;b&gt;Ops Alerting / Work-queue Tool&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_carrier">
+          <mxGeometry as="geometry" x="30" y="476" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_n_claude" value="&lt;b&gt;Claude API&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="integration_g_third">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="integration_e0" value="INT-001 read claims + docs&lt;br&gt;&lt;i&gt;[legacy API or DB view / service account]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_adapter" target="integration_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e1" value="INT-002 write approved outcome&lt;br&gt;&lt;i&gt;[TBD OQ-4]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_adapter" target="integration_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e2" value="INT-003 coverages&lt;br&gt;&lt;i&gt;[REST / OAuth2 client creds]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_tool_svc" target="integration_n_policy_admin">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e3" value="INT-004 fraud history&lt;br&gt;&lt;i&gt;[REST or SQL read replica / TBD OQ-7]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_tool_svc" target="integration_n_fraud_data">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e4" value="INT-005 model calls&lt;br&gt;&lt;i&gt;[HTTPS / API key from vault]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_triage_engine" target="integration_n_claude">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e5" value="INT-006 user auth&lt;br&gt;&lt;i&gt;[OIDC / SAML SSO]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_approval_svc" target="integration_n_idp">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e6" value="INT-007 tasks mirror (optional)&lt;br&gt;&lt;i&gt;[REST / webhook]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_approval_svc" target="integration_n_ops_alert">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_e7" value="INT-008 cost and SLA alerts&lt;br&gt;&lt;i&gt;[webhook / email]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="integration_n_reporting" target="integration_n_ops_alert">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="integration_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="integration_lg0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="74" width="40" height="24" />
+        </mxCell>
+        <mxCell id="integration_lgt0" value="Service / container" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="integration_lg1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="integration_lgt1" value="AI / LLM component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="integration_lg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="640" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="integration_lgt2" value="External system" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="690" y="154" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-deployment" name="11. Deployment View">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="deployment_title" value="&lt;b&gt;Deployment View&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Proposed cloud-neutral production topology; dev and test mirror it with synthetic or masked data&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="deployment_g_onprem" value="Carrier data centre / network" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="300" y="40" width="1070" height="136" />
+        </mxCell>
+        <mxCell id="deployment_g_web" value="Cloud account (prod) / DMZ subnet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="246" width="530" height="136" />
+        </mxCell>
+        <mxCell id="deployment_g_app" value="Cloud account (prod) / private app subnet: container platform" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="452" width="1070" height="246" />
+        </mxCell>
+        <mxCell id="deployment_g_data" value="Cloud account (prod) / private data subnet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="840" y="768" width="260" height="416" />
+        </mxCell>
+        <mxCell id="deployment_g_shared" value="Shared services" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8F8F8;strokeColor=#999999;fontColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="1254" width="800" height="136" />
+        </mxCell>
+        <mxCell id="deployment_g_third" value="Third-party SaaS" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;fontColor=#666666;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="840" y="1460" width="260" height="136" />
+        </mxCell>
+        <mxCell id="deployment_n_legacy" value="&lt;b&gt;Legacy Claims System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_onprem">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_policy_admin" value="&lt;b&gt;Policy Admin System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_onprem">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_api_gw" value="&lt;b&gt;API Gateway / WAF&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;" vertex="1" parent="deployment_g_web">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_approval_ui" value="&lt;b&gt;Adjuster Workspace&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=20;fontFamily=Helvetica;" vertex="1" parent="deployment_g_web">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_adapter" value="&lt;b&gt;Legacy Adapter&lt;/b&gt;&lt;br&gt;&lt;i&gt;[1-2 replicas]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_intake_q" value="&lt;b&gt;Intake / Retry Queue&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;direction=south;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="90" />
+        </mxCell>
+        <mxCell id="deployment_n_triage_engine" value="&lt;b&gt;Triage Engine&lt;/b&gt;&lt;br&gt;&lt;i&gt;[N workers, autoscale on queue depth]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_tool_svc" value="&lt;b&gt;Read-only Tool Service&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_approval_svc" value="&lt;b&gt;Approval Service&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="570" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_reporting" value="&lt;b&gt;Reporting and Alerting Job&lt;/b&gt;&lt;br&gt;&lt;i&gt;[daily schedule]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_app">
+          <mxGeometry as="geometry" x="30" y="146" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_checkpoint_db" value="&lt;b&gt;Checkpoint Store&lt;/b&gt;&lt;br&gt;&lt;i&gt;[managed PostgreSQL, HA]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="deployment_g_data">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="90" />
+        </mxCell>
+        <mxCell id="deployment_n_triage_db" value="&lt;b&gt;Triage Records DB&lt;/b&gt;&lt;br&gt;&lt;i&gt;[managed PostgreSQL, HA]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="deployment_g_data">
+          <mxGeometry as="geometry" x="30" y="166" width="200" height="90" />
+        </mxCell>
+        <mxCell id="deployment_n_trace_store" value="&lt;b&gt;Trace and Audit Store&lt;/b&gt;&lt;br&gt;&lt;i&gt;[WORM / append-only]&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="deployment_g_data">
+          <mxGeometry as="geometry" x="30" y="296" width="200" height="90" />
+        </mxCell>
+        <mxCell id="deployment_n_idp" value="&lt;b&gt;Corporate IdP&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_shared">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_vault" value="&lt;b&gt;Secrets Vault&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;" vertex="1" parent="deployment_g_shared">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_n_claude" value="&lt;b&gt;Claude API&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="deployment_g_third">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="deployment_e0" value="&lt;br&gt;&lt;i&gt;[HTTPS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_approval_ui" target="deployment_n_api_gw">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e1" value="&lt;br&gt;&lt;i&gt;[HTTPS / JWT]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_api_gw" target="deployment_n_approval_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e2" value="private link / VPN&lt;br&gt;&lt;i&gt;[TLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_adapter" target="deployment_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e3" value="private link / VPN&lt;br&gt;&lt;i&gt;[TLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_tool_svc" target="deployment_n_policy_admin">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_adapter" target="deployment_n_intake_q">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_intake_q" target="deployment_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e6" value="&lt;br&gt;&lt;i&gt;[mTLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_triage_engine" target="deployment_n_tool_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_triage_engine" target="deployment_n_checkpoint_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_triage_engine" target="deployment_n_trace_store">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_approval_svc" target="deployment_n_triage_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_reporting" target="deployment_n_triage_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e11" value="egress proxy&lt;br&gt;&lt;i&gt;[HTTPS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_triage_engine" target="deployment_n_claude">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e12" value="secrets at runtime" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_vault" target="deployment_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_e13" value="token validation&lt;br&gt;&lt;i&gt;[OIDC]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="deployment_n_api_gw" target="deployment_n_idp">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="deployment_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="74" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt0" value="External system" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt1" value="Infrastructure" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt2" value="User interface" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="154" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="194" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt3" value="Service / container" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="194" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg4" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;direction=south;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="234" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt4" value="Queue / topic" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="234" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg5" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="274" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt5" value="AI / LLM component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="274" width="150" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lg6" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1450" y="314" width="40" height="24" />
+        </mxCell>
+        <mxCell id="deployment_lgt6" value="Data store" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1500" y="314" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-security" name="12. Security and Trust Boundaries">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="security_title" value="&lt;b&gt;Security and Trust Boundaries&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Where claimant PII crosses trust boundaries and what protects each crossing&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=16;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="-10" width="900" height="40" />
+        </mxCell>
+        <mxCell id="security_g_users" value="Corporate users (SSO)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=none;strokeColor=#CC0000;strokeWidth=2;fontColor=#CC0000;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="110" y="40" width="450" height="136" />
+        </mxCell>
+        <mxCell id="security_g_platform" value="Triage platform trust zone" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=none;strokeColor=#CC0000;strokeWidth=2;fontColor=#CC0000;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="246" width="1340" height="260" />
+        </mxCell>
+        <mxCell id="security_g_restricted" value="Restricted data zone (PII, encrypted AES-256)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=none;strokeColor=#CC0000;strokeWidth=2;fontColor=#CC0000;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="840" y="576" width="530" height="286" />
+        </mxCell>
+        <mxCell id="security_g_carrier" value="Carrier systems of record" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=none;strokeColor=#CC0000;strokeWidth=2;fontColor=#CC0000;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1380" y="932" width="260" height="136" />
+        </mxCell>
+        <mxCell id="security_g_third" value="Untrusted / third-party: model provider" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;fontColor=#666666;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;container=1;collapsible=0;arcSize=3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1110" y="1138" width="260" height="136" />
+        </mxCell>
+        <mxCell id="security_n_adjuster" value="&lt;b&gt;Claims Adjuster&lt;/b&gt;" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="security_g_users">
+          <mxGeometry as="geometry" x="30" y="36" width="40" height="60" />
+        </mxCell>
+        <mxCell id="security_n_idp" value="&lt;b&gt;Corporate IdP&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_users">
+          <mxGeometry as="geometry" x="220" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="security_n_api_gw" value="&lt;b&gt;API Gateway / WAF&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="security_n_approval_svc" value="&lt;b&gt;Approval Service&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;RBAC: adjuster, SIU, compliance, ops&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="570" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="security_n_triage_engine" value="&lt;b&gt;Triage Engine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Output validation; tool output treated as untrusted&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="840" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="security_n_tool_svc" value="&lt;b&gt;Read-only Tool Service&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Read scopes only, field minimisation&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="1110" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="security_n_adapter" value="&lt;b&gt;Legacy Adapter&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Only writer to legacy, only after approval&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="84" />
+        </mxCell>
+        <mxCell id="security_n_vault" value="&lt;b&gt;Secrets Vault&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;fontFamily=Helvetica;" vertex="1" parent="security_g_platform">
+          <mxGeometry as="geometry" x="30" y="160" width="200" height="70" />
+        </mxCell>
+        <mxCell id="security_n_checkpoint_db" value="&lt;b&gt;Checkpoint Store&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="security_g_restricted">
+          <mxGeometry as="geometry" x="300" y="36" width="200" height="90" />
+        </mxCell>
+        <mxCell id="security_n_triage_db" value="&lt;b&gt;Triage Records DB&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="security_g_restricted">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="90" />
+        </mxCell>
+        <mxCell id="security_n_trace_store" value="&lt;b&gt;Trace and Audit Store&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="security_g_restricted">
+          <mxGeometry as="geometry" x="300" y="166" width="200" height="90" />
+        </mxCell>
+        <mxCell id="security_n_legacy" value="&lt;b&gt;Legacy Claims System&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_carrier">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="security_n_claude" value="&lt;b&gt;Claude API&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;fontFamily=Helvetica;" vertex="1" parent="security_g_third">
+          <mxGeometry as="geometry" x="30" y="36" width="200" height="70" />
+        </mxCell>
+        <mxCell id="security_e0" value="SSO + MFA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_adjuster" target="security_n_idp">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e1" value="bearer token&lt;br&gt;&lt;i&gt;[TLS 1.2+]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_adjuster" target="security_n_api_gw">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e2" value="authz: role + claim assignment&lt;br&gt;&lt;i&gt;[JWT]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_api_gw" target="security_n_approval_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e3" value="resume (service identity)&lt;br&gt;&lt;i&gt;[mTLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_approval_svc" target="security_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e4" value="read-only tool calls&lt;br&gt;&lt;i&gt;[mTLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_triage_engine" target="security_n_tool_svc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e5" value="minimum-necessary claim data, no retention terms (OQ-9)&lt;br&gt;&lt;i&gt;[TLS 1.2+]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_triage_engine" target="security_n_claude">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e6" value="read service account&lt;br&gt;&lt;i&gt;[TLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_tool_svc" target="security_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e7" value="write after recorded approval only&lt;br&gt;&lt;i&gt;[TLS]&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_adapter" target="security_n_legacy">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e8" value="encrypted at rest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_triage_engine" target="security_n_checkpoint_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e9" value="decision + identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_approval_svc" target="security_n_triage_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e10" value="audit events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_triage_engine" target="security_n_trace_store">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_e11" value="API key, DB creds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" edge="1" parent="1" source="security_n_vault" target="security_n_triage_engine">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="security_legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="40" width="160" height="24" />
+        </mxCell>
+        <mxCell id="security_lg0" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#08427B;strokeColor=#073B6F;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="74" width="20" height="30" />
+        </mxCell>
+        <mxCell id="security_lgt0" value="Person / actor" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="74" width="150" height="24" />
+        </mxCell>
+        <mxCell id="security_lg1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="114" width="40" height="24" />
+        </mxCell>
+        <mxCell id="security_lgt1" value="External system" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="114" width="150" height="24" />
+        </mxCell>
+        <mxCell id="security_lg2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="154" width="40" height="24" />
+        </mxCell>
+        <mxCell id="security_lgt2" value="Infrastructure" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="154" width="150" height="24" />
+        </mxCell>
+        <mxCell id="security_lg3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="194" width="40" height="24" />
+        </mxCell>
+        <mxCell id="security_lgt3" value="Service / container" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="194" width="150" height="24" />
+        </mxCell>
+        <mxCell id="security_lg4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6B4FBB;strokeColor=#4E3A8A;fontColor=#ffffff;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="234" width="40" height="24" />
+        </mxCell>
+        <mxCell id="security_lgt4" value="AI / LLM component" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="234" width="150" height="24" />
+        </mxCell>
+        <mxCell id="security_lg5" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1720" y="274" width="40" height="24" />
+        </mxCell>
+        <mxCell id="security_lgt5" value="Data store" style="text;html=1;align=left;fontSize=11;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1770" y="274" width="150" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

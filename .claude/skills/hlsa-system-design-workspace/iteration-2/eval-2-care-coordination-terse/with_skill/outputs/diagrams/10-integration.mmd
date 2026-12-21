@@ -1,0 +1,41 @@
+%% Integration View: Protocol and auth per interface; INT ids match HLSA section 8
+flowchart LR
+    subgraph int_app["Care-Coordination Assistant"]
+        host["MCP host service"]:::container
+        executor["Tool executor"]:::container
+        ehr_mcp["EHR MCP server"]:::container
+        sched_mcp["Scheduling MCP server"]:::container
+        write_mcp["Write-tools MCP server"]:::container
+    end
+    subgraph int_ehr["Clinical systems"]
+        ehr_a[["EHR A"]]:::external
+        ehr_b[["EHR B"]]:::external
+    end
+    subgraph int_sched["Scheduling and referral systems"]
+        sched_1[["Scheduling 1"]]:::external
+        sched_2[["Scheduling 2"]]:::external
+        sched_3[["Scheduling 3"]]:::external
+        ref_dest[["Referral destination"]]:::external
+    end
+    subgraph int_vendor["Vendors and enterprise services"]
+        claude["Claude API"]:::ai
+        idp[["Enterprise IdP"]]:::external
+    end
+    host -->|"INT-001 [HTTPS / API key from vault]"| claude
+    host -->|"INT-002 [internal HTTPS / mTLS]"| executor
+    executor -->|"INT-003 [MCP Streamable HTTP / OAuth 2.1 user token]"| ehr_mcp
+    executor -->|"INT-004 [MCP Streamable HTTP / OAuth 2.1 user token]"| sched_mcp
+    executor -->|"INT-005 [MCP Streamable HTTP / OAuth 2.1 user token]"| write_mcp
+    ehr_mcp -->|"INT-006 [proposed: FHIR R4 / SMART user token]"| ehr_a
+    ehr_mcp -->|"INT-006 [proposed: FHIR R4 / SMART user token]"| ehr_b
+    sched_mcp -->|"INT-007 read [vendor API / user OAuth]"| sched_1
+    sched_mcp -->|"INT-007 read [vendor API / user OAuth]"| sched_2
+    sched_mcp -->|"INT-007 read [vendor API / user OAuth]"| sched_3
+    write_mcp -->|"INT-008 book [vendor API / user OAuth]"| sched_1
+    write_mcp -->|"INT-008 book"| sched_2
+    write_mcp -->|"INT-008 book"| sched_3
+    write_mcp -->|"INT-009 [TBD: FHIR / HL7 / fax (OQ-3)]"| ref_dest
+    host -->|"INT-010 [OIDC / OAuth 2.1]"| idp
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff

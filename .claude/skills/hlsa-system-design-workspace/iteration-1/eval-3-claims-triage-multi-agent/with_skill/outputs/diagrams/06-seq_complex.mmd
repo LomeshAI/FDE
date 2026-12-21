@@ -1,0 +1,33 @@
+%% Sequence: complex claim with specialist workers
+sequenceDiagram
+    autonumber
+    participant Orc as Orchestrator
+    participant Doc as Documents Worker
+    participant Cov as Coverage Worker
+    participant Fr as Fraud-signal Worker
+    participant Dr as Drafting Worker
+    participant Tools as Read-only Tool Service
+    participant CP as Checkpoint Store
+    Note over Orc: iteration cap + token budget per worker and per run
+    par documents
+        Orc->>Doc: handoff: task, inputs, return format
+        Doc->>Tools: read documents
+        Doc->>CP: write state key docs
+    and coverage
+        Orc->>Cov: handoff: task, inputs, return format
+        Cov->>Tools: read policy coverages
+        Cov->>CP: write state key coverage
+    and fraud signals
+        Orc->>Fr: handoff: task, inputs, return format
+        Fr->>Tools: read fraud history
+        Fr->>CP: write state key fraud (indicators + evidence)
+    end
+    Orc->>CP: merge worker keys
+    alt a worker failed after retries
+        Note over Orc: analysis marked incomplete, claim flagged for adjuster
+    else cap, budget or API failure on the run
+        Orc->>CP: fallback to manual queue with reason
+    end
+    Orc->>Dr: handoff merged findings + SIU flag
+    Dr-->>Orc: draft outcome
+    Orc->>CP: checkpoint, interrupt at approval gate

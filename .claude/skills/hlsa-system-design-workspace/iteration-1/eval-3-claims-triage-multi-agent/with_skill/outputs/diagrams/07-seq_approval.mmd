@@ -1,0 +1,24 @@
+%% Sequence: adjuster approval and resume
+sequenceDiagram
+    autonumber
+    actor Adj as Claims Adjuster
+    participant UI as Adjuster Workspace
+    participant Appr as Approval Service
+    participant Eng as Triage Engine
+    participant CP as Checkpoint Store
+    participant DB as Triage Records DB
+    participant Ad as Legacy Adapter
+    Adj->>UI: open approval task (SSO)
+    UI->>Appr: get recommendation, evidence, signals, draft
+    Adj->>UI: approve, edit or reject (+ route correction)
+    UI->>Appr: submit decision
+    Appr->>DB: record decision, identity, edits, reason
+    Appr->>Eng: resume thread_id with decision
+    Eng->>CP: load last checkpoint
+    alt approved or edited
+        Eng->>DB: final outcome = adjuster version
+        Eng-)Ad: approved outcome event
+    else rejected
+        Eng->>DB: no outcome issued, back to adjuster queue
+    end
+    Note over Eng,CP: engine crash at any point: restart resumes same thread_id from last checkpoint

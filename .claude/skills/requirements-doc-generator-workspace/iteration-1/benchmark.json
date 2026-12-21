@@ -1,0 +1,550 @@
+{
+  "metadata": {
+    "skill_name": "requirements-doc-generator",
+    "skill_path": "D:/AI Tran/ai-training-path/.claude/skills/requirements-doc-generator",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "claude-opus-5-5",
+    "timestamp": "2026-12-18T05:46:48Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 81.7,
+        "tokens": 49934,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "23 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": true,
+          "evidence": "9 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": true,
+          "evidence": "6 story blocks; given-counts [3, 4, 4, 3, 2, 2]"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "1560 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": true,
+          "evidence": "720 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": true,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Price-drop threshold/frequency raised in Open Questions or Assumptions",
+          "passed": true,
+          "evidence": "searched 'price' in OQ+Assumptions"
+        },
+        {
+          "text": "Guest sign-up nudge captured as a requirement",
+          "passed": true,
+          "evidence": "guest + signup"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 13,
+        "failed": 0,
+        "total": 13,
+        "time_seconds": 99.3,
+        "tokens": 52691,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "24 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": true,
+          "evidence": "13 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": true,
+          "evidence": "10 story blocks; given-counts [3, 2, 3, 4, 5, 3, 3, 2, 2, 2]"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "2044 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": true,
+          "evidence": "920 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": true,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Customer signature capture is a Must",
+          "passed": true,
+          "evidence": "line with signature+Must"
+        },
+        {
+          "text": "Offline operation with later sync is a requirement",
+          "passed": true,
+          "evidence": "offline + sync"
+        },
+        {
+          "text": "Route optimisation / parts inventory listed out of scope",
+          "passed": true,
+          "evidence": "route in Out of Scope/Non-Goals"
+        },
+        {
+          "text": "Includes a Mermaid diagram",
+          "passed": true,
+          "evidence": "mermaid fence"
+        },
+        {
+          "text": "Cites meeting-notes.txt as a source",
+          "passed": true,
+          "evidence": "filename present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 14,
+        "failed": 0,
+        "total": 14,
+        "time_seconds": 97.0,
+        "tokens": 52781,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "25 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": true,
+          "evidence": "11 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": true,
+          "evidence": "9 story blocks; given-counts [3, 3, 2, 3, 3, 3, 3, 2, 2]"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "1831 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": true,
+          "evidence": "997 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": true,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Second-approval threshold is 1000 EUR",
+          "passed": true,
+          "evidence": "1000 EUR present"
+        },
+        {
+          "text": "500 vs 1000 EUR conflict is recorded",
+          "passed": true,
+          "evidence": "500 + conflict wording"
+        },
+        {
+          "text": "Cites all three input filenames",
+          "passed": true,
+          "evidence": "3 filenames"
+        },
+        {
+          "text": "EU data residency requirement present",
+          "passed": true,
+          "evidence": "EU + region"
+        },
+        {
+          "text": "10-year receipt retention requirement present",
+          "passed": true,
+          "evidence": "10 years"
+        },
+        {
+          "text": "Contractors excluded from submitting",
+          "passed": true,
+          "evidence": "contractor mentioned"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6,
+        "passed": 6,
+        "failed": 4,
+        "total": 10,
+        "time_seconds": 69.1,
+        "tokens": 43726,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "37 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": false,
+          "evidence": "0 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": false,
+          "evidence": "0 story blocks; given-counts []"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "754 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": false,
+          "evidence": "0 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": false,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Price-drop threshold/frequency raised in Open Questions or Assumptions",
+          "passed": true,
+          "evidence": "searched 'price' in OQ+Assumptions"
+        },
+        {
+          "text": "Guest sign-up nudge captured as a requirement",
+          "passed": true,
+          "evidence": "guest + signup"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.769,
+        "passed": 10,
+        "failed": 3,
+        "total": 13,
+        "time_seconds": 98.9,
+        "tokens": 47429,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "54 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": true,
+          "evidence": "15 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": false,
+          "evidence": "15 story blocks; given-counts [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "1487 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": true,
+          "evidence": "671 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": true,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Customer signature capture is a Must",
+          "passed": true,
+          "evidence": "line with signature+Must"
+        },
+        {
+          "text": "Offline operation with later sync is a requirement",
+          "passed": true,
+          "evidence": "offline + sync"
+        },
+        {
+          "text": "Route optimisation / parts inventory listed out of scope",
+          "passed": true,
+          "evidence": "route in Out of Scope/Non-Goals"
+        },
+        {
+          "text": "Includes a Mermaid diagram",
+          "passed": false,
+          "evidence": "mermaid fence"
+        },
+        {
+          "text": "Cites meeting-notes.txt as a source",
+          "passed": false,
+          "evidence": "filename present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.929,
+        "passed": 13,
+        "failed": 1,
+        "total": 14,
+        "time_seconds": 59.8,
+        "tokens": 43571,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output is a single Markdown file",
+          "passed": true,
+          "evidence": "1 .md file(s)"
+        },
+        {
+          "text": "Functional requirements have unique IDs (>=5)",
+          "passed": true,
+          "evidence": "35 unique FR IDs"
+        },
+        {
+          "text": "Non-functional requirements have unique IDs (>=3)",
+          "passed": true,
+          "evidence": "8 unique NFR IDs"
+        },
+        {
+          "text": "Every user story has its own >=2 Given/When/Then criteria",
+          "passed": false,
+          "evidence": "0 story blocks; given-counts []"
+        },
+        {
+          "text": "MoSCoW priorities used (Must and Should present)",
+          "passed": true,
+          "evidence": "checked Must/Should tokens"
+        },
+        {
+          "text": "Has an Open Questions section with content",
+          "passed": true,
+          "evidence": "994 chars"
+        },
+        {
+          "text": "Has an Assumptions section with content",
+          "passed": true,
+          "evidence": "559 chars"
+        },
+        {
+          "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+          "passed": true,
+          "evidence": "Source column + inferred/derived tags"
+        },
+        {
+          "text": "Second-approval threshold is 1000 EUR",
+          "passed": true,
+          "evidence": "1000 EUR present"
+        },
+        {
+          "text": "500 vs 1000 EUR conflict is recorded",
+          "passed": true,
+          "evidence": "500 + conflict wording"
+        },
+        {
+          "text": "Cites all three input filenames",
+          "passed": true,
+          "evidence": "3 filenames"
+        },
+        {
+          "text": "EU data residency requirement present",
+          "passed": true,
+          "evidence": "EU + region"
+        },
+        {
+          "text": "10-year receipt retention requirement present",
+          "passed": true,
+          "evidence": "10 years"
+        },
+        {
+          "text": "Contractors excluded from submitting",
+          "passed": true,
+          "evidence": "contractor mentioned"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 92.6667,
+        "stddev": 9.5668,
+        "min": 81.7,
+        "max": 99.3
+      },
+      "tokens": {
+        "mean": 51802.0,
+        "stddev": 1618.3612,
+        "min": 49934,
+        "max": 52781
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.766,
+        "stddev": 0.1645,
+        "min": 0.6,
+        "max": 0.929
+      },
+      "time_seconds": {
+        "mean": 75.9333,
+        "stddev": 20.426,
+        "min": 59.8,
+        "max": 98.9
+      },
+      "tokens": {
+        "mean": 44908.6667,
+        "stddev": 2184.0482,
+        "min": 43571,
+        "max": 47429
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.23",
+      "time_seconds": "+16.7",
+      "tokens": "+6893"
+    }
+  },
+  "notes": [
+    "Only 1 run per configuration: the stddev values are spread across evals, not run-to-run variance. Treat the deltas as indicative.",
+    "Grader v1 was biased toward the skill's ID format (FR-001, 'Must', 'inferred'). It was loosened to accept any ID scheme, M/Must and derived/assumption tags before these numbers were computed.",
+    "Non-discriminating: 'single Markdown file', 'MoSCoW used', 'Open Questions present' and most domain-content checks pass for both configurations. The base model already captures content well.",
+    "Discriminating: Given/When/Then criteria attached to each user story fails in 3/3 baselines, because baselines put acceptance criteria in a separate section. The case 1 baseline has no Assumptions section and no Source column. The case 2 baseline has no diagram and no file citation.",
+    "Case 3 conflict (500 vs 1000 EUR) was resolved correctly by both configurations, so the skill adds no lift there.",
+    "Cost: the skill adds about 17s (+22%) and about 6.9k tokens (+15%) per run, mostly from reading SKILL.md and the template."
+  ]
+}

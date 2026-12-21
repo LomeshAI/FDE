@@ -1,0 +1,35 @@
+%% Sequence: find slots across 3 systems
+sequenceDiagram
+    autonumber
+    actor C as Care coordinator
+    participant H as MCP host service
+    participant L as Claude API
+    participant X as Tool executor
+    participant M as Scheduling MCP server
+    participant S1 as Scheduling 1
+    participant S2 as Scheduling 2
+    participant S3 as Scheduling 3
+    participant A as Audit log store
+    C->>H: Find cardiology follow-up slots next week
+    H->>L: messages + tool definitions
+    L-->>H: tool_use find_slots(specialty, dates)
+    H->>X: execute find_slots
+    Note over X: Cap check, policy check, user token (see Tool Executor page)
+    X->>M: tools/call find_slots (user token)
+    par system 1
+        M->>S1: search as user (10 s timeout)
+    and system 2
+        M->>S2: search as user (10 s timeout)
+    and system 3
+        M->>S3: search as user (10 s timeout)
+    end
+    alt all respond
+        M-->>X: slots from 3 systems
+    else system 3 times out after 3 attempts
+        M-->>X: partial slots + unavailable: system 3
+    end
+    X-)A: audit: find_slots result
+    X-->>H: trimmed tool_result (untrusted)
+    H->>L: tool_result
+    L-->>H: slot options + unavailable systems
+    H-->>C: slot list

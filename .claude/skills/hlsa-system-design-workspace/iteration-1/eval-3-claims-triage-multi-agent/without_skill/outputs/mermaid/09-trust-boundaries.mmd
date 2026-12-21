@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph tb1["TB1: Corporate users (SSO, RBAC)"]
+        adj(["Adjuster"])
+        siu(["SIU"])
+        comp(["Compliance (read-only)"])
+    end
+
+    subgraph tb2["TB2: Triage platform (private VPC)"]
+        wb["Workbench BFF<br/>authZ per claim"]
+        rt["Triage runtime"]
+        tg["Tool gateway<br/>read-only, allow-listed tools"]
+        red["PII minimiser / redactor"]
+        appr["Approval service<br/>only path to outbox"]
+    end
+
+    subgraph tb3["TB3: Systems of record (corporate)"]
+        legacy[("Legacy claims")]
+        pas[("Policy admin")]
+        fraud[("Fraud data")]
+    end
+
+    subgraph tb4["TB4: External AI provider"]
+        claude["Claude API<br/>zero data retention terms"]
+    end
+
+    adj -- "OIDC + MFA, TLS 1.2+" --> wb
+    siu -- "OIDC, SIU role" --> wb
+    comp -- "OIDC, auditor role" --> wb
+    wb -- "decision with adjuster identity" --> appr
+    rt -- "read-only service account" --> tg --> pas
+    tg --> fraud
+    rt --> red -- "TLS, minimum necessary data" --> claude
+    appr -- "approved outcomes only, mTLS" --> legacy
+    rt --x|"no write path"| legacy

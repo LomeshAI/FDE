@@ -1,0 +1,36 @@
+%% Sequence: complex claim with parallel workers
+sequenceDiagram
+    autonumber
+    participant ORC as Orchestrator
+    participant DOC as Documents worker
+    participant COV as Coverage worker
+    participant FRD as Fraud-signals worker
+    participant DRF as Drafting worker
+    participant CP as Checkpoint Store
+    participant WQ as Adjuster Work Queue
+    Note over ORC: Iteration cap + token budget per worker and per run
+    par documents
+        ORC->>DOC: handoff: task, inputs, return format
+        DOC-->>ORC: write state key documents
+    and coverage
+        ORC->>COV: handoff: task, inputs, return format
+        COV-->>ORC: write state key coverage
+    and fraud signals
+        ORC->>FRD: handoff: task, inputs, return format
+        FRD-->>ORC: indicators with evidence
+    end
+    ORC->>CP: checkpoint after each worker node
+    opt a worker failed after retries
+        Note over ORC: Merge marks analysis incomplete and flags claim
+    end
+    opt fraud score above threshold
+        Note over ORC,FRD: SIU referral flag set, no unflagged pay recommendation
+    end
+    ORC->>DRF: handoff: merged findings
+    DRF-->>ORC: draft outcome + amount
+    alt within cap and budget
+        ORC->>CP: checkpoint + interrupt at approval gate
+        ORC-)WQ: create approval task
+    else cap or budget reached
+        ORC-)WQ: manual-queue task with trace link
+    end

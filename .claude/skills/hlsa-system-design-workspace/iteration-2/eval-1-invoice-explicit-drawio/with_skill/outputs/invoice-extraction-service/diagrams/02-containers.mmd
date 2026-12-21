@@ -1,0 +1,32 @@
+%% Container Architecture: Deployable building blocks of the core release plus the Could-priority HTTP API
+flowchart LR
+    engineer(["FDE / Operator"]):::person
+    subgraph svc["Invoice Extraction Service"]
+        input_folder[/"Input folder<br/><i>[PDF / PNG / JPEG]</i>"\]:::storage
+        config[/"Config<br/><i>[model IDs, prices, TOL]</i>"\]:::storage
+        runner["Extraction runner<br/><i>[Python CLI]</i>"]:::container
+        http_api["Extraction HTTP API<br/><i>[FastAPI, Could]</i>"]:::container
+        valid_store[/"Valid output<br/><i>[JSON]</i>"\]:::storage
+        review_store(["needs_review output<br/><i>[JSON]</i>"]):::human
+        cost_log[("Call & cost log<br/><i>[JSONL]</i>")]:::database
+    end
+    subgraph ext["Anthropic (external)"]
+        claude_api["Claude Messages API<br/><i>[Sonnet then Haiku]</i>"]:::ai
+        batches_api[["Claude Batches API<br/><i>[Could]</i>"]]:::external
+    end
+    engineer -->|"run [CLI]"| runner
+    input_folder ==>|"invoice files"| runner
+    config -->|"load at start-up"| runner
+    http_api -->|"process(file) [in-process]"| runner
+    runner -->|"record_invoice tool [HTTPS]"| claude_api
+    runner -.->|"batch submit/poll [HTTPS]"| batches_api
+    runner ==>|"valid records"| valid_store
+    runner ==>|"failed + reasons"| review_store
+    runner ==>|"tokens, cost, raw I/O"| cost_log
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

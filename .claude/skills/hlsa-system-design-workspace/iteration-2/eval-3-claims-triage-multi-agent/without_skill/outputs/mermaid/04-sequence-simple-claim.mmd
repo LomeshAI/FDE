@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    participant L as Legacy claims system
+    participant A as Legacy adapter
+    participant Q as Claim event queue
+    participant G as Triage graph
+    participant C as Checkpointer (Postgres)
+    participant T as Tool gateway
+    participant M as Claude API
+    participant W as Work queue / Workbench
+
+    A->>L: poll new claims (rate limited)
+    L-->>A: claim + document refs
+    A->>Q: ClaimReceived (idempotency key = claim_id)
+    Q->>G: start run, thread_id = claim_id
+    G->>C: checkpoint (load_claim)
+    G->>M: router classification (small tier)
+    M-->>G: simple, confidence 0.97, reason
+    G->>C: checkpoint (router)
+    G->>T: fetch documents and text
+    G->>M: extract claim fields (structured output)
+    G->>G: validate extraction
+    G->>C: checkpoint (extract)
+    G->>T: get policy coverages
+    G->>M: coverage check with cited sections
+    G->>C: checkpoint (check_coverage)
+    G->>M: draft outcome
+    G->>C: checkpoint (draft)
+    G->>W: create approval task
+    G->>C: checkpoint (interrupt, run paused)
+    Note over G,W: Run sleeps; no compute held while waiting

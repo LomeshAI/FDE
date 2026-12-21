@@ -1,0 +1,37 @@
+%% Deployment View: Core release: one Python process on a controlled host; stretch API optional
+flowchart LR
+    engineer(["FDE / Operator"]):::person
+    subgraph host["Controlled host (dev laptop / batch VM or container, proposed)"]
+        env_secret["ANTHROPIC_API_KEY<br/><i>[env var / secrets store]</i>"]:::infra
+        runner["Extraction runner<br/><i>[Python 3 + anthropic + Pydantic]</i>"]:::container
+        http_api["Extraction HTTP API<br/><i>[FastAPI / uvicorn, Could]</i>"]:::container
+    end
+    subgraph storage_zone["Access-controlled storage (local disk or file share)"]
+        input_folder[/"Input folder"\]:::storage
+        config[/"Config"\]:::storage
+        valid_store[/"Valid output"\]:::storage
+        review_store(["needs_review output"]):::human
+        cost_log[("Call & cost log")]:::database
+    end
+    subgraph saas["Anthropic (external SaaS)"]
+        claude_api["Claude Messages API"]:::ai
+        batches_api[["Claude Batches API"]]:::external
+    end
+    engineer -->|"CLI [shell]"| runner
+    env_secret -->|"key at runtime"| runner
+    http_api -->|"in-process"| runner
+    input_folder ==>|"read"| runner
+    config -->|"read"| runner
+    runner ==>|"write"| valid_store
+    runner ==>|"write"| review_store
+    runner ==>|"append"| cost_log
+    runner -->|"HTTPS [TLS 1.2+]"| claude_api
+    runner -.->|"HTTPS (Could) [TLS 1.2+]"| batches_api
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

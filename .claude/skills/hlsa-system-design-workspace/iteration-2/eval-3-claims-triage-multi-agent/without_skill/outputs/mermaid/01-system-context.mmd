@@ -1,0 +1,33 @@
+flowchart LR
+    adjuster(["Claims adjuster"])
+    siu(["SIU investigator"])
+    ops(["Claims operations manager"])
+    comp(["Compliance reviewer"])
+    eng(["FDE / platform engineer"])
+
+    subgraph sys["Commercial Claims Triage System"]
+        cts["Triage platform<br/>route, triage, draft, approval gate"]
+    end
+
+    legacy[("Legacy claims system<br/>system of record")]
+    pas[("Policy administration system")]
+    docs[("Claim document repository<br/>FNOL, invoices, photos, reports")]
+    fraud[("Fraud data sources<br/>internal history, industry DBs")]
+    claude["Claude API<br/>Anthropic"]
+    wq["Adjuster work-queue tool"]
+    idp["Corporate identity provider<br/>SSO / OIDC"]
+
+    legacy -- "new claims (poll / events)" --> cts
+    cts -- "approved outcome write-back" --> legacy
+    cts -- "read policy terms" --> pas
+    cts -- "read documents" --> docs
+    cts -- "read fraud indicators" --> fraud
+    cts -- "LLM inference (HTTPS)" --> claude
+    cts -- "approval and manual-queue tasks" --> wq
+    idp -- "SSO tokens" --> cts
+
+    adjuster -- "review, approve, edit, reject" --> cts
+    siu -- "review fraud referrals" --> cts
+    ops -- "dashboards, alerts" --> cts
+    comp -- "traces, audit records" --> cts
+    eng -- "operate, traces, replays" --> cts

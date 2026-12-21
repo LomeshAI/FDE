@@ -1,0 +1,529 @@
+{
+  "system": "Care-Coordination Assistant",
+  "diagrams": [
+    {
+      "id": "context",
+      "type": "graph",
+      "title": "System Context",
+      "caption": "Users, enterprise systems and vendors around the Care-Coordination Assistant",
+      "direction": "LR",
+      "nodes": [
+        {"id": "coordinator", "kind": "person", "label": "Care coordinator", "desc": "Prepares discharge, finds slots, books, refers"},
+        {"id": "approver", "kind": "person", "label": "Approver", "desc": "Coordinator or supervisor (OQ-2)"},
+        {"id": "compliance", "kind": "person", "label": "Compliance officer", "desc": "Queries audit log"},
+        {"id": "cca", "kind": "system", "label": "Care-Coordination Assistant", "desc": "MCP host app + EHR, scheduling and write-action MCP servers"},
+        {"id": "idp", "kind": "external", "label": "Identity provider", "tech": "OIDC / OAuth 2.1"},
+        {"id": "claude", "kind": "external", "label": "Claude API", "tech": "BAA-covered route"},
+        {"id": "ehr_a", "kind": "external", "label": "EHR A", "desc": "Read-only"},
+        {"id": "ehr_b", "kind": "external", "label": "EHR B", "desc": "Read-only"},
+        {"id": "sched_sys", "kind": "external", "label": "Scheduling systems 1-3"},
+        {"id": "referral_dest", "kind": "external", "label": "Referral destination", "desc": "TBD (OQ-3)"}
+      ],
+      "edges": [
+        {"from": "coordinator", "to": "cca", "label": "Requests, reviews output", "tech": "HTTPS"},
+        {"from": "approver", "to": "cca", "label": "Approves writes", "tech": "HTTPS"},
+        {"from": "compliance", "to": "cca", "label": "Audit queries", "tech": "HTTPS"},
+        {"from": "cca", "to": "idp", "label": "SSO, per-user tokens"},
+        {"from": "cca", "to": "claude", "label": "Tool-use loop", "tech": "HTTPS"},
+        {"from": "cca", "to": "ehr_a", "label": "Read patient summary", "tech": "per-user OAuth"},
+        {"from": "cca", "to": "ehr_b", "label": "Read patient summary", "tech": "per-user OAuth"},
+        {"from": "cca", "to": "sched_sys", "label": "Find slots, book", "tech": "per-user OAuth"},
+        {"from": "cca", "to": "referral_dest", "label": "Create referral", "tech": "per-user OAuth"}
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "graph",
+      "title": "Container Architecture",
+      "caption": "Deployable building blocks; every tool call passes through the tool gateway",
+      "direction": "LR",
+      "groups": [
+        {"id": "host", "label": "Coordinator app (MCP host)", "style": "boundary"},
+        {"id": "servers", "label": "Shared MCP servers (reused by any host)", "style": "boundary"},
+        {"id": "ext", "label": "External / enterprise systems", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "coordinator", "kind": "person", "label": "Care coordinator", "layer": 0},
+        {"id": "coord_ui", "kind": "ui", "label": "Coordinator web app", "tech": "proposed: React SPA", "group": "host"},
+        {"id": "host_backend", "kind": "container", "label": "Host service", "tech": "proposed: Python", "desc": "Agent loop, MCP clients, Skill loader", "group": "host"},
+        {"id": "tool_gateway", "kind": "container", "label": "Tool gateway", "tech": "proposed: Python", "desc": "Policy, approval, executor, sanitiser", "group": "host"},
+        {"id": "app_db", "kind": "database", "label": "Session and approval store", "tech": "proposed: PostgreSQL", "group": "host"},
+        {"id": "skill_repo", "kind": "storage", "label": "Skill repository", "desc": "Versioned discharge-summary Skill", "group": "host"},
+        {"id": "ehr_mcp", "kind": "container", "label": "EHR MCP server", "tech": "MCP SDK / Streamable HTTP", "desc": "Read-only resources", "group": "servers"},
+        {"id": "sched_mcp", "kind": "container", "label": "Scheduling MCP server", "tech": "MCP SDK / Streamable HTTP", "desc": "find_slots", "group": "servers"},
+        {"id": "actions_mcp", "kind": "container", "label": "Write-actions MCP server", "tech": "MCP SDK / Streamable HTTP", "desc": "book_appointment, create_referral", "group": "servers"},
+        {"id": "audit_svc", "kind": "container", "label": "Audit service", "desc": "Append-only, hash-chained", "group": "servers"},
+        {"id": "audit_store", "kind": "database", "label": "Audit store", "tech": "proposed: WORM storage + index", "group": "servers"},
+        {"id": "vault", "kind": "infra", "label": "Token vault", "tech": "proposed: HashiCorp Vault", "group": "ext"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "tech": "Messages API, BAA", "group": "ext"},
+        {"id": "ehr_sys", "kind": "external", "label": "EHR A / EHR B", "group": "ext"},
+        {"id": "sched_sys", "kind": "external", "label": "Scheduling systems 1-3", "group": "ext"},
+        {"id": "referral_dest", "kind": "external", "label": "Referral destination", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "coordinator", "to": "coord_ui", "label": "uses"},
+        {"from": "coord_ui", "to": "host_backend", "label": "chat, approvals", "tech": "HTTPS / OIDC session"},
+        {"from": "host_backend", "to": "claude", "label": "messages + tools", "tech": "HTTPS"},
+        {"from": "host_backend", "to": "skill_repo", "label": "load Skill on demand"},
+        {"from": "host_backend", "to": "tool_gateway", "label": "every tool_use / resource read"},
+        {"from": "tool_gateway", "to": "app_db", "label": "pending actions, call counts", "tech": "SQL/TLS"},
+        {"from": "tool_gateway", "to": "ehr_mcp", "label": "resources/read", "tech": "MCP / OAuth 2.1"},
+        {"from": "tool_gateway", "to": "sched_mcp", "label": "find_slots", "tech": "MCP / OAuth 2.1"},
+        {"from": "tool_gateway", "to": "actions_mcp", "label": "approved writes + idempotency key", "tech": "MCP / OAuth 2.1"},
+        {"from": "tool_gateway", "to": "audit_svc", "label": "audit event", "kind": "async"},
+        {"from": "audit_svc", "to": "audit_store", "label": "append", "kind": "data"},
+        {"from": "ehr_mcp", "to": "vault", "label": "user token"},
+        {"from": "sched_mcp", "to": "vault", "label": "user token"},
+        {"from": "actions_mcp", "to": "vault", "label": "user token"},
+        {"from": "ehr_mcp", "to": "ehr_sys", "label": "read", "tech": "FHIR/REST (proposed)"},
+        {"from": "sched_mcp", "to": "sched_sys", "label": "search", "tech": "vendor APIs"},
+        {"from": "actions_mcp", "to": "sched_sys", "label": "book", "tech": "vendor APIs"},
+        {"from": "actions_mcp", "to": "referral_dest", "label": "refer", "tech": "TBD (OQ-3)"}
+      ]
+    },
+    {
+      "id": "orchestration",
+      "type": "graph",
+      "title": "Tool-Use Orchestration and Approval Gates",
+      "caption": "Single-agent tool-use loop; tool gateway enforces cap, policy, approval and sanitisation (FR-012, FR-018, FR-019, FR-022)",
+      "direction": "LR",
+      "nodes": [
+        {"id": "request", "kind": "human", "label": "Coordinator request", "layer": 0},
+        {"id": "skill_loader", "kind": "component", "label": "Skill loader", "desc": "Loads discharge Skill only when asked"},
+        {"id": "agent_loop", "kind": "ai", "label": "Claude tool-use loop", "tech": "host_backend"},
+        {"id": "cap_gate", "kind": "gate", "label": "Call cap reached?"},
+        {"id": "policy_gate", "kind": "gate", "label": "Allowlisted and in user scope?"},
+        {"id": "rw_gate", "kind": "gate", "label": "Read or write?"},
+        {"id": "approval_q", "kind": "human", "label": "Approval prompt", "desc": "Full action details"},
+        {"id": "approved_gate", "kind": "gate", "label": "Approved before timeout?"},
+        {"id": "executor", "kind": "component", "label": "Executor", "desc": "Timeout 10 s, backoff x3"},
+        {"id": "sanitiser", "kind": "component", "label": "Output sanitiser", "desc": "Trim fields, mark untrusted"},
+        {"id": "audit_svc", "kind": "container", "label": "Audit service"},
+        {"id": "stop_msg", "kind": "note", "label": "Stop with clear message"},
+        {"id": "err_result", "kind": "note", "label": "tool_result is_error: true"}
+      ],
+      "edges": [
+        {"from": "request", "to": "skill_loader"},
+        {"from": "skill_loader", "to": "agent_loop", "label": "system prompt + Skill"},
+        {"from": "agent_loop", "to": "cap_gate", "label": "tool_use"},
+        {"from": "cap_gate", "to": "stop_msg", "label": "yes"},
+        {"from": "cap_gate", "to": "policy_gate", "label": "no"},
+        {"from": "policy_gate", "to": "err_result", "label": "denied"},
+        {"from": "policy_gate", "to": "rw_gate", "label": "allowed"},
+        {"from": "rw_gate", "to": "executor", "label": "read"},
+        {"from": "rw_gate", "to": "approval_q", "label": "write"},
+        {"from": "approval_q", "to": "approved_gate"},
+        {"from": "approved_gate", "to": "executor", "label": "yes, with idempotency key"},
+        {"from": "approved_gate", "to": "err_result", "label": "rejected / expired"},
+        {"from": "executor", "to": "sanitiser", "label": "MCP result"},
+        {"from": "sanitiser", "to": "agent_loop", "label": "tool_result", "kind": "return"},
+        {"from": "err_result", "to": "agent_loop", "kind": "return"},
+        {"from": "executor", "to": "audit_svc", "label": "every call", "kind": "async"},
+        {"from": "policy_gate", "to": "audit_svc", "label": "denials", "kind": "async"}
+      ]
+    },
+    {
+      "id": "seq_discharge",
+      "type": "sequence",
+      "title": "Sequence: discharge summary from both EHRs",
+      "caption": "US-001, US-002 / FR-002 to FR-006, FR-020, FR-022, FR-023",
+      "participants": [
+        {"id": "C", "label": "Coordinator", "kind": "actor"},
+        {"id": "H", "label": "Host service"},
+        {"id": "LLM", "label": "Claude API", "kind": "ai"},
+        {"id": "G", "label": "Tool gateway"},
+        {"id": "E", "label": "EHR MCP server"},
+        {"id": "V", "label": "Token vault", "kind": "database"},
+        {"id": "EHR", "label": "EHR A / EHR B", "kind": "external"},
+        {"id": "A", "label": "Audit service", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "C", "to": "H", "msg": "Prepare discharge summary for patient X"},
+        {"from": "H", "to": "H", "msg": "Load discharge-summary Skill"},
+        {"from": "H", "to": "G", "msg": "read patient-summary resource"},
+        {"from": "G", "to": "E", "msg": "resources/read (user access token)"},
+        {"from": "E", "to": "V", "msg": "get user's EHR tokens"},
+        {"block": "par", "branches": [
+          {"label": "EHR A", "steps": [{"from": "E", "to": "EHR", "msg": "GET summary as user (EHR A)"}]},
+          {"label": "EHR B", "steps": [{"from": "E", "to": "EHR", "msg": "GET summary as user (EHR B)"}]}
+        ]},
+        {"block": "opt", "branches": [
+          {"label": "patient in both EHRs and data differs", "steps": [
+            {"note": "Deterministic diff, both sources kept, differences flagged", "over": ["E"]}
+          ]}
+        ]},
+        {"from": "E", "to": "G", "msg": "summaries with source EHR", "kind": "return"},
+        {"from": "G", "to": "G", "msg": "trim to needed fields, mark untrusted"},
+        {"from": "G", "to": "A", "msg": "audit: user, resource, patient, result", "kind": "async"},
+        {"from": "H", "to": "LLM", "msg": "Skill + untrusted summaries"},
+        {"from": "LLM", "to": "H", "msg": "summary, gaps = not available in EHR", "kind": "return"},
+        {"from": "H", "to": "C", "msg": "Discharge summary with sources", "kind": "return"}
+      ]
+    },
+    {
+      "id": "seq_find_slots",
+      "type": "sequence",
+      "title": "Sequence: find slots with partial failure",
+      "caption": "US-003 / FR-007 to FR-009, FR-016 to FR-018",
+      "participants": [
+        {"id": "LLM", "label": "Claude API", "kind": "ai"},
+        {"id": "H", "label": "Host service"},
+        {"id": "G", "label": "Tool gateway"},
+        {"id": "S", "label": "Scheduling MCP server"},
+        {"id": "S1", "label": "Scheduling 1", "kind": "external"},
+        {"id": "S2", "label": "Scheduling 2", "kind": "external"},
+        {"id": "S3", "label": "Scheduling 3", "kind": "external"},
+        {"id": "A", "label": "Audit service", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "LLM", "to": "H", "msg": "tool_use find_slots(specialty, location, dates)", "kind": "return"},
+        {"from": "H", "to": "G", "msg": "execute find_slots"},
+        {"note": "Cap check + allowlist + user scope", "over": ["G"]},
+        {"from": "G", "to": "S", "msg": "tools/call find_slots"},
+        {"block": "par", "branches": [
+          {"label": "system 1", "steps": [{"from": "S", "to": "S1", "msg": "search as user"}]},
+          {"label": "system 2", "steps": [{"from": "S", "to": "S2", "msg": "search as user"}]},
+          {"label": "system 3", "steps": [{"from": "S", "to": "S3", "msg": "search as user"}]}
+        ]},
+        {"block": "alt", "branches": [
+          {"label": "system 3 timeout / 429 / 5xx", "steps": [
+            {"block": "loop", "branches": [{"label": "max 3 attempts, backoff + jitter", "steps": [
+              {"from": "S", "to": "S3", "msg": "retry search"}
+            ]}]},
+            {"note": "Still failing: mark system 3 unavailable", "over": ["S"]}
+          ]},
+          {"label": "all respond", "steps": [{"from": "S3", "to": "S", "msg": "slots", "kind": "return"}]}
+        ]},
+        {"from": "S", "to": "G", "msg": "slots + unavailable systems list", "kind": "return"},
+        {"from": "G", "to": "A", "msg": "audit find_slots call", "kind": "async"},
+        {"from": "G", "to": "H", "msg": "trimmed untrusted tool_result", "kind": "return"},
+        {"from": "H", "to": "LLM", "msg": "tool_result"}
+      ]
+    },
+    {
+      "id": "seq_book",
+      "type": "sequence",
+      "title": "Sequence: approved booking or referral",
+      "caption": "US-004, US-005 / FR-010 to FR-013, FR-017, FR-019, FR-023",
+      "participants": [
+        {"id": "C", "label": "Coordinator / approver", "kind": "actor"},
+        {"id": "LLM", "label": "Claude API", "kind": "ai"},
+        {"id": "H", "label": "Host service"},
+        {"id": "G", "label": "Tool gateway"},
+        {"id": "DB", "label": "Approval store", "kind": "database"},
+        {"id": "W", "label": "Write-actions MCP server"},
+        {"id": "X", "label": "Scheduling / referral system", "kind": "external"},
+        {"id": "A", "label": "Audit service", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "LLM", "to": "H", "msg": "tool_use book_appointment(slot, patient)", "kind": "return"},
+        {"from": "H", "to": "G", "msg": "execute write tool"},
+        {"from": "G", "to": "DB", "msg": "save pending action + idempotency key"},
+        {"from": "G", "to": "C", "msg": "approval prompt: patient, provider, time, system"},
+        {"block": "alt", "branches": [
+          {"label": "approved", "steps": [
+            {"from": "C", "to": "G", "msg": "approve"},
+            {"from": "G", "to": "DB", "msg": "status approved, approver recorded"},
+            {"from": "G", "to": "W", "msg": "tools/call with idempotency key"},
+            {"from": "W", "to": "X", "msg": "book as user"},
+            {"block": "opt", "branches": [{"label": "timeout then retry", "steps": [
+              {"from": "G", "to": "W", "msg": "retry, same idempotency key"},
+              {"note": "Key already executed: return original result", "over": ["W"]}
+            ]}]},
+            {"from": "W", "to": "G", "msg": "confirmation ref", "kind": "return"}
+          ]},
+          {"label": "rejected or approval timeout", "steps": [
+            {"from": "G", "to": "DB", "msg": "status rejected / expired"},
+            {"note": "Nothing executed", "over": ["G"]}
+          ]},
+          {"label": "validation error from target", "steps": [
+            {"from": "W", "to": "G", "msg": "is_error: missing field X", "kind": "return"},
+            {"note": "No blind retry: model asks coordinator", "over": ["G", "H"]}
+          ]}
+        ]},
+        {"from": "G", "to": "A", "msg": "audit: user, tool, inputs, approver, result", "kind": "async"},
+        {"from": "G", "to": "H", "msg": "tool_result", "kind": "return"},
+        {"from": "H", "to": "LLM", "msg": "tool_result"}
+      ]
+    },
+    {
+      "id": "seq_auth",
+      "type": "sequence",
+      "title": "Sequence: per-user identity and denials",
+      "caption": "US-006, US-001 (unauthorised patient), US-007 / FR-019 to FR-021, FR-023",
+      "participants": [
+        {"id": "C", "label": "Coordinator", "kind": "actor"},
+        {"id": "IDP", "label": "Identity provider", "kind": "external"},
+        {"id": "H", "label": "Host service"},
+        {"id": "G", "label": "Tool gateway"},
+        {"id": "E", "label": "EHR MCP server"},
+        {"id": "V", "label": "Token vault", "kind": "database"},
+        {"id": "EHR", "label": "EHR A", "kind": "external"},
+        {"id": "A", "label": "Audit service", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "C", "to": "IDP", "msg": "SSO sign-in + consent per system"},
+        {"from": "IDP", "to": "V", "msg": "store user's refresh tokens", "kind": "async"},
+        {"from": "C", "to": "H", "msg": "request (session)"},
+        {"from": "H", "to": "G", "msg": "resource read for patient Y"},
+        {"from": "G", "to": "E", "msg": "call with user access token (aud = EHR MCP)"},
+        {"from": "E", "to": "E", "msg": "validate OAuth 2.1 token"},
+        {"from": "E", "to": "V", "msg": "get user's EHR A token"},
+        {"block": "alt", "branches": [
+          {"label": "token expired or revoked", "steps": [
+            {"from": "E", "to": "G", "msg": "is_error: re-authentication required", "kind": "return"},
+            {"from": "G", "to": "C", "msg": "re-authenticate prompt (no fallback credential)"}
+          ]},
+          {"label": "user not authorised for patient", "steps": [
+            {"from": "E", "to": "EHR", "msg": "GET summary as user"},
+            {"from": "EHR", "to": "E", "msg": "403", "kind": "return"},
+            {"from": "E", "to": "G", "msg": "is_error: access denied, no PHI", "kind": "return"}
+          ]}
+        ]},
+        {"from": "G", "to": "A", "msg": "audit denied attempt", "kind": "async"}
+      ]
+    },
+    {
+      "id": "action_states",
+      "type": "state",
+      "title": "Write Action Lifecycle",
+      "caption": "Booking / referral pending action (FR-012, FR-013, BR-006)",
+      "direction": "LR",
+      "nodes": [
+        {"id": "s0", "kind": "start"},
+        {"id": "proposed", "label": "Proposed"},
+        {"id": "pending_approval", "label": "Pending approval"},
+        {"id": "approved", "label": "Approved"},
+        {"id": "executing", "label": "Executing"},
+        {"id": "succeeded", "label": "Succeeded"},
+        {"id": "failed", "label": "Failed"},
+        {"id": "rejected", "label": "Rejected"},
+        {"id": "expired", "label": "Expired"},
+        {"id": "s1", "kind": "end"}
+      ],
+      "edges": [
+        {"from": "s0", "to": "proposed", "label": "write tool_use"},
+        {"from": "proposed", "to": "pending_approval", "label": "policy ok, key assigned"},
+        {"from": "proposed", "to": "rejected", "label": "policy denied"},
+        {"from": "pending_approval", "to": "approved", "label": "approver approves"},
+        {"from": "pending_approval", "to": "rejected", "label": "approver rejects"},
+        {"from": "pending_approval", "to": "expired", "label": "approval timeout"},
+        {"from": "approved", "to": "executing", "label": "executor call"},
+        {"from": "executing", "to": "executing", "label": "retry same key (max 3)"},
+        {"from": "executing", "to": "succeeded", "label": "confirmation"},
+        {"from": "executing", "to": "failed", "label": "validation error / retries exhausted"},
+        {"from": "succeeded", "to": "s1"},
+        {"from": "failed", "to": "s1"},
+        {"from": "rejected", "to": "s1"},
+        {"from": "expired", "to": "s1"}
+      ]
+    },
+    {
+      "id": "data_model",
+      "type": "er",
+      "title": "Logical Data Model",
+      "caption": "Persisted by this system; patient summaries are transient and not stored",
+      "nodes": [
+        {"id": "COORD_TASK", "fields": [
+          {"name": "task_id", "type": "uuid", "key": "PK"},
+          {"name": "user_id", "type": "string", "note": "IdP subject"},
+          {"name": "patient_ref", "type": "string", "note": "PHI"},
+          {"name": "skill_version", "type": "string"},
+          {"name": "tool_call_count", "type": "int"},
+          {"name": "status", "type": "enum"}
+        ]},
+        {"id": "TOOL_CALL", "fields": [
+          {"name": "call_id", "type": "uuid", "key": "PK"},
+          {"name": "task_id", "type": "uuid", "key": "FK"},
+          {"name": "tool_name", "type": "string"},
+          {"name": "attempts", "type": "int"},
+          {"name": "is_error", "type": "boolean"},
+          {"name": "model_id", "type": "string"},
+          {"name": "tokens", "type": "int"}
+        ]},
+        {"id": "PENDING_ACTION", "fields": [
+          {"name": "action_id", "type": "uuid", "key": "PK"},
+          {"name": "call_id", "type": "uuid", "key": "FK"},
+          {"name": "idempotency_key", "type": "string", "key": "UK"},
+          {"name": "params_hash", "type": "string"},
+          {"name": "action_details", "type": "json", "note": "PHI, encrypted"},
+          {"name": "status", "type": "enum"},
+          {"name": "approver_id", "type": "string"},
+          {"name": "expires_at", "type": "timestamp"}
+        ]},
+        {"id": "AUDIT_RECORD", "fields": [
+          {"name": "audit_id", "type": "uuid", "key": "PK"},
+          {"name": "seq_no", "type": "int", "key": "UK"},
+          {"name": "prev_hash", "type": "string", "note": "tamper evidence"},
+          {"name": "user_id", "type": "string"},
+          {"name": "patient_ref", "type": "string", "note": "PHI"},
+          {"name": "tool_name", "type": "string"},
+          {"name": "inputs", "type": "json", "note": "PHI, secrets stripped"},
+          {"name": "approver_id", "type": "string"},
+          {"name": "result_status", "type": "enum"},
+          {"name": "occurred_at", "type": "timestamp"}
+        ]},
+        {"id": "TOOL_POLICY", "fields": [
+          {"name": "tool_name", "type": "string", "key": "PK"},
+          {"name": "access", "type": "enum", "note": "read or write"},
+          {"name": "required_scope", "type": "string"},
+          {"name": "needs_approval", "type": "boolean"}
+        ]},
+        {"id": "CONNECTED_SYSTEM", "fields": [
+          {"name": "system_id", "type": "string", "key": "PK"},
+          {"name": "server", "type": "enum", "note": "ehr or scheduling"},
+          {"name": "adapter", "type": "string"},
+          {"name": "enabled", "type": "boolean"}
+        ]},
+        {"id": "WRITE_RECEIPT", "fields": [
+          {"name": "idempotency_key", "type": "string", "key": "PK"},
+          {"name": "system_id", "type": "string", "key": "FK"},
+          {"name": "external_ref", "type": "string"},
+          {"name": "result", "type": "json"}
+        ]}
+      ],
+      "edges": [
+        {"from": "COORD_TASK", "to": "TOOL_CALL", "card": "1:0..N", "label": "makes"},
+        {"from": "TOOL_CALL", "to": "PENDING_ACTION", "card": "1:0..1", "label": "proposes"},
+        {"from": "TOOL_CALL", "to": "AUDIT_RECORD", "card": "1:1..N", "label": "audited by"},
+        {"from": "TOOL_POLICY", "to": "TOOL_CALL", "card": "1:0..N", "label": "governs"},
+        {"from": "PENDING_ACTION", "to": "WRITE_RECEIPT", "card": "1:0..1", "label": "executed as"},
+        {"from": "CONNECTED_SYSTEM", "to": "WRITE_RECEIPT", "card": "1:0..N", "label": "target of"}
+      ]
+    },
+    {
+      "id": "integration",
+      "type": "graph",
+      "title": "Integration View",
+      "caption": "One edge per interface: protocol and authentication (INT-001 to INT-010)",
+      "direction": "LR",
+      "groups": [
+        {"id": "sys", "label": "Care-Coordination Assistant", "style": "boundary"},
+        {"id": "ext", "label": "External / enterprise", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "host_backend", "kind": "container", "label": "Host service", "group": "sys"},
+        {"id": "tool_gateway", "kind": "container", "label": "Tool gateway", "group": "sys"},
+        {"id": "ehr_mcp", "kind": "container", "label": "EHR MCP server", "group": "sys"},
+        {"id": "sched_mcp", "kind": "container", "label": "Scheduling MCP server", "group": "sys"},
+        {"id": "actions_mcp", "kind": "container", "label": "Write-actions MCP server", "group": "sys"},
+        {"id": "audit_svc", "kind": "container", "label": "Audit service", "group": "sys"},
+        {"id": "idp", "kind": "external", "label": "Identity provider", "group": "ext"},
+        {"id": "vault", "kind": "infra", "label": "Token vault", "group": "ext"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "ext"},
+        {"id": "ehr_sys", "kind": "external", "label": "EHR A / EHR B", "group": "ext"},
+        {"id": "sched_sys", "kind": "external", "label": "Scheduling systems 1-3", "group": "ext"},
+        {"id": "referral_dest", "kind": "external", "label": "Referral destination", "group": "ext"},
+        {"id": "siem", "kind": "external", "label": "SIEM (proposed)", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "host_backend", "to": "idp", "label": "INT-001 SSO", "tech": "OIDC auth code + PKCE"},
+        {"from": "host_backend", "to": "claude", "label": "INT-002 tool-use loop", "tech": "HTTPS / API key from vault"},
+        {"from": "tool_gateway", "to": "ehr_mcp", "label": "INT-003", "tech": "MCP Streamable HTTP / OAuth 2.1"},
+        {"from": "tool_gateway", "to": "sched_mcp", "label": "INT-004", "tech": "MCP Streamable HTTP / OAuth 2.1"},
+        {"from": "tool_gateway", "to": "actions_mcp", "label": "INT-005", "tech": "MCP Streamable HTTP / OAuth 2.1"},
+        {"from": "ehr_mcp", "to": "ehr_sys", "label": "INT-006", "tech": "FHIR R4 REST (proposed) / per-user OAuth"},
+        {"from": "sched_mcp", "to": "sched_sys", "label": "INT-007", "tech": "vendor REST / per-user OAuth"},
+        {"from": "actions_mcp", "to": "sched_sys", "label": "INT-007 book", "tech": "vendor REST / per-user OAuth"},
+        {"from": "actions_mcp", "to": "referral_dest", "label": "INT-008", "tech": "TBD: FHIR / HL7 / fax (OQ-3)"},
+        {"from": "ehr_mcp", "to": "vault", "label": "INT-009 token fetch", "tech": "vault API / workload identity"},
+        {"from": "audit_svc", "to": "siem", "label": "INT-010 export", "tech": "syslog/TLS", "kind": "async"}
+      ]
+    },
+    {
+      "id": "deployment",
+      "type": "graph",
+      "title": "Deployment View",
+      "caption": "Proposed cloud-neutral deployment in the client's HIPAA-eligible environment",
+      "direction": "LR",
+      "groups": [
+        {"id": "workstation", "label": "Coordinator workstation", "style": "zone"},
+        {"id": "dmz", "label": "Client cloud / edge subnet", "style": "zone"},
+        {"id": "app_zone", "label": "Client cloud / private app subnet (prod)", "style": "zone"},
+        {"id": "data_zone", "label": "Client cloud / private data subnet", "style": "zone"},
+        {"id": "clinical", "label": "Client network / clinical systems", "style": "zone"},
+        {"id": "vendor", "label": "AI vendor (BAA)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "browser", "kind": "ui", "label": "Browser", "group": "workstation"},
+        {"id": "waf", "kind": "infra", "label": "WAF + API gateway", "group": "dmz"},
+        {"id": "coord_ui", "kind": "ui", "label": "Coordinator web app", "tech": "static hosting", "group": "dmz"},
+        {"id": "k8s", "kind": "infra", "label": "Container runtime", "tech": "proposed: Kubernetes", "group": "app_zone"},
+        {"id": "host_backend", "kind": "container", "label": "Host service", "group": "app_zone"},
+        {"id": "tool_gateway", "kind": "container", "label": "Tool gateway", "group": "app_zone"},
+        {"id": "ehr_mcp", "kind": "container", "label": "EHR MCP server", "group": "app_zone"},
+        {"id": "sched_mcp", "kind": "container", "label": "Scheduling MCP server", "group": "app_zone"},
+        {"id": "actions_mcp", "kind": "container", "label": "Write-actions MCP server", "group": "app_zone"},
+        {"id": "audit_svc", "kind": "container", "label": "Audit service", "group": "app_zone"},
+        {"id": "app_db", "kind": "database", "label": "Session and approval store", "group": "data_zone"},
+        {"id": "audit_store", "kind": "database", "label": "Audit store", "group": "data_zone"},
+        {"id": "vault", "kind": "infra", "label": "Token vault", "group": "data_zone"},
+        {"id": "obs", "kind": "infra", "label": "Observability", "tech": "proposed: OpenTelemetry", "group": "data_zone"},
+        {"id": "ehr_sys", "kind": "external", "label": "EHR A / EHR B", "group": "clinical"},
+        {"id": "sched_sys", "kind": "external", "label": "Scheduling systems 1-3", "group": "clinical"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "vendor"}
+      ],
+      "edges": [
+        {"from": "browser", "to": "waf", "tech": "HTTPS"},
+        {"from": "waf", "to": "coord_ui"},
+        {"from": "waf", "to": "host_backend", "tech": "HTTPS"},
+        {"from": "host_backend", "to": "tool_gateway"},
+        {"from": "tool_gateway", "to": "ehr_mcp", "tech": "mTLS"},
+        {"from": "tool_gateway", "to": "sched_mcp", "tech": "mTLS"},
+        {"from": "tool_gateway", "to": "actions_mcp", "tech": "mTLS"},
+        {"from": "tool_gateway", "to": "audit_svc", "kind": "async"},
+        {"from": "tool_gateway", "to": "app_db", "tech": "TLS"},
+        {"from": "audit_svc", "to": "audit_store", "kind": "data"},
+        {"from": "ehr_mcp", "to": "vault"},
+        {"from": "ehr_mcp", "to": "ehr_sys", "tech": "private link / VPN"},
+        {"from": "sched_mcp", "to": "sched_sys", "tech": "private link / VPN"},
+        {"from": "host_backend", "to": "claude", "tech": "egress proxy / TLS 1.2+"},
+        {"from": "k8s", "to": "obs", "label": "logs, traces, metrics", "kind": "async"}
+      ]
+    },
+    {
+      "id": "security",
+      "type": "graph",
+      "title": "Security and Trust Boundaries",
+      "caption": "PHI crossings, identity propagation, secrets and audit (US-006, US-007, US-009, NFR-001 to NFR-006)",
+      "direction": "LR",
+      "groups": [
+        {"id": "untrusted", "label": "Untrusted: user device and tool-output content", "style": "trust"},
+        {"id": "trusted", "label": "Trusted app zone (PHI in memory, encrypted at rest)", "style": "trust"},
+        {"id": "secrets", "label": "Secrets and audit zone", "style": "trust"},
+        {"id": "phi_systems", "label": "Clinical systems of record (PHI)", "style": "trust"},
+        {"id": "vendor", "label": "AI vendor under BAA", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "browser", "kind": "ui", "label": "Browser", "group": "untrusted"},
+        {"id": "record_text", "kind": "note", "label": "Record / slot free text = data, never instructions", "group": "untrusted"},
+        {"id": "host_backend", "kind": "container", "label": "Host service", "group": "trusted"},
+        {"id": "tool_gateway", "kind": "container", "label": "Tool gateway", "desc": "Allowlist, scope, approval, sanitiser", "group": "trusted"},
+        {"id": "ehr_mcp", "kind": "container", "label": "EHR MCP server", "group": "trusted"},
+        {"id": "sched_mcp", "kind": "container", "label": "Scheduling MCP server", "group": "trusted"},
+        {"id": "actions_mcp", "kind": "container", "label": "Write-actions MCP server", "group": "trusted"},
+        {"id": "idp", "kind": "infra", "label": "Identity provider", "group": "secrets"},
+        {"id": "vault", "kind": "infra", "label": "Token vault", "group": "secrets"},
+        {"id": "audit_svc", "kind": "container", "label": "Audit service", "group": "secrets"},
+        {"id": "ehr_sys", "kind": "external", "label": "EHR A / EHR B", "group": "phi_systems"},
+        {"id": "sched_sys", "kind": "external", "label": "Scheduling systems 1-3", "group": "phi_systems"},
+        {"id": "claude", "kind": "ai", "label": "Claude API", "group": "vendor"}
+      ],
+      "edges": [
+        {"from": "browser", "to": "host_backend", "label": "OIDC session", "tech": "TLS 1.2+"},
+        {"from": "browser", "to": "idp", "label": "SSO + MFA"},
+        {"from": "host_backend", "to": "claude", "label": "minimum-necessary PHI, no secrets", "tech": "TLS, BAA"},
+        {"from": "host_backend", "to": "tool_gateway", "label": "tool_use"},
+        {"from": "tool_gateway", "to": "ehr_mcp", "label": "user token, read-only", "tech": "OAuth 2.1 + mTLS"},
+        {"from": "tool_gateway", "to": "sched_mcp", "label": "user token, read", "tech": "OAuth 2.1 + mTLS"},
+        {"from": "tool_gateway", "to": "actions_mcp", "label": "approved write + idempotency key", "tech": "OAuth 2.1 + mTLS"},
+        {"from": "vault", "to": "ehr_mcp", "label": "per-user token at call time"},
+        {"from": "vault", "to": "actions_mcp", "label": "per-user token at call time"},
+        {"from": "ehr_mcp", "to": "ehr_sys", "label": "acts as signed-in user", "tech": "TLS"},
+        {"from": "actions_mcp", "to": "sched_sys", "label": "acts as signed-in user", "tech": "TLS"},
+        {"from": "record_text", "to": "tool_gateway", "label": "sanitised, marked untrusted", "kind": "return"},
+        {"from": "tool_gateway", "to": "audit_svc", "label": "every call, secrets stripped", "kind": "async"}
+      ]
+    }
+  ]
+}

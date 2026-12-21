@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "eval-2-file-input-meeting-notes",
+  "prompt": "Turn the kickoff notes in inputs/eval-2/meeting-notes.txt into a detailed requirements doc for the dev team.",
+  "assertions": [
+    "Output is a single Markdown file",
+    "Functional requirements have unique IDs (>=5)",
+    "Non-functional requirements have unique IDs (>=3)",
+    "Every user story has its own >=2 Given/When/Then criteria",
+    "MoSCoW priorities used (Must and Should present)",
+    "Has an Open Questions section with content",
+    "Has an Assumptions section with content",
+    "Requirements are traced to sources (Source column + inferred/derived tags)",
+    "Customer signature capture is a Must",
+    "Offline operation with later sync is a requirement",
+    "Route optimisation / parts inventory listed out of scope",
+    "Includes a Mermaid diagram",
+    "Cites meeting-notes.txt as a source"
+  ]
+}

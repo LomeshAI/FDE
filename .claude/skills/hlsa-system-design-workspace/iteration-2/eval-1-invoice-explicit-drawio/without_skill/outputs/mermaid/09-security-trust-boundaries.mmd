@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph A["Zone A - untrusted input"]
+        sf["Supplier invoice files<br/>may be malformed, blank, oversized"]
+        ld["InvoiceLoader<br/>type allow-list, size and page limits"]
+    end
+    subgraph B["Zone B - untrusted model output"]
+        cl["Claude Messages API<br/>external processor"]
+        raw["tool_use.input raw JSON<br/>may be wrong or reconciled"]
+    end
+    gate{"Validation gate<br/>Pydantic + BR-001..004"}
+    subgraph C["Zone C - trusted, validated"]
+        vo[("valid/<br/>only path to ERP")]
+        ro[("needs_review/<br/>human decision, BR-007")]
+        lg[("logs/<br/>redacted, no API key")]
+    end
+    sf --> ld
+    ld -->|base64 document or image over TLS| cl
+    cl --> raw
+    raw --> gate
+    gate -->|pass| vo
+    gate -->|fails twice| ro
+    raw -.->|raw response for audit| lg
+
+    style A fill:#f8cecc,stroke:#b85450
+    style B fill:#ffe6cc,stroke:#d79b00
+    style C fill:#d5e8d4,stroke:#82b366

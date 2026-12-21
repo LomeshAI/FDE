@@ -1,0 +1,50 @@
+%% Container Architecture: Deployable building blocks; every tool call passes through the tool gateway
+flowchart LR
+    coordinator(["Care coordinator"]):::person
+    subgraph host["Coordinator app (MCP host)"]
+        coord_ui["Coordinator web app<br/><i>[proposed: React SPA]</i>"]:::ui
+        host_backend["Host service<br/><i>[proposed: Python]</i>"]:::container
+        tool_gateway["Tool gateway<br/><i>[proposed: Python]</i>"]:::container
+        app_db[("Session and approval store<br/><i>[proposed: PostgreSQL]</i>")]:::database
+        skill_repo[/"Skill repository"\]:::storage
+    end
+    subgraph servers["Shared MCP servers (reused by any host)"]
+        ehr_mcp["EHR MCP server<br/><i>[MCP SDK / Streamable HTTP]</i>"]:::container
+        sched_mcp["Scheduling MCP server<br/><i>[MCP SDK / Streamable HTTP]</i>"]:::container
+        actions_mcp["Write-actions MCP server<br/><i>[MCP SDK / Streamable HTTP]</i>"]:::container
+        audit_svc["Audit service"]:::container
+        audit_store[("Audit store<br/><i>[proposed: WORM storage + index]</i>")]:::database
+    end
+    subgraph ext["External / enterprise systems"]
+        vault["Token vault<br/><i>[proposed: HashiCorp Vault]</i>"]:::infra
+        claude["Claude API<br/><i>[Messages API, BAA]</i>"]:::ai
+        ehr_sys[["EHR A / EHR B"]]:::external
+        sched_sys[["Scheduling systems 1-3"]]:::external
+        referral_dest[["Referral destination"]]:::external
+    end
+    coordinator -->|"uses"| coord_ui
+    coord_ui -->|"chat, approvals [HTTPS / OIDC session]"| host_backend
+    host_backend -->|"messages + tools [HTTPS]"| claude
+    host_backend -->|"load Skill on demand"| skill_repo
+    host_backend -->|"every tool_use / resource read"| tool_gateway
+    tool_gateway -->|"pending actions, call counts [SQL/TLS]"| app_db
+    tool_gateway -->|"resources/read [MCP / OAuth 2.1]"| ehr_mcp
+    tool_gateway -->|"find_slots [MCP / OAuth 2.1]"| sched_mcp
+    tool_gateway -->|"approved writes + idempotency key [MCP / OAuth 2.1]"| actions_mcp
+    tool_gateway -.->|"audit event"| audit_svc
+    audit_svc ==>|"append"| audit_store
+    ehr_mcp -->|"user token"| vault
+    sched_mcp -->|"user token"| vault
+    actions_mcp -->|"user token"| vault
+    ehr_mcp -->|"read [FHIR/REST (proposed)]"| ehr_sys
+    sched_mcp -->|"search [vendor APIs]"| sched_sys
+    actions_mcp -->|"book [vendor APIs]"| sched_sys
+    actions_mcp -->|"refer [TBD (OQ-3)]"| referral_dest
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

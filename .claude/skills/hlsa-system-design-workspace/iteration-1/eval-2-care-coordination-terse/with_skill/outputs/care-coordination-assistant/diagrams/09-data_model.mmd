@@ -1,0 +1,65 @@
+%% Logical Data Model
+erDiagram
+    COORD_TASK {
+        uuid task_id PK
+        string user_id "IdP subject"
+        string patient_ref "PHI"
+        string skill_version
+        int tool_call_count
+        enum status
+    }
+    TOOL_CALL {
+        uuid call_id PK
+        uuid task_id FK
+        string tool_name
+        int attempts
+        boolean is_error
+        string model_id
+        int tokens
+    }
+    PENDING_ACTION {
+        uuid action_id PK
+        uuid call_id FK
+        string idempotency_key UK
+        string params_hash
+        json action_details "PHI, encrypted"
+        enum status
+        string approver_id
+        timestamp expires_at
+    }
+    AUDIT_RECORD {
+        uuid audit_id PK
+        int seq_no UK
+        string prev_hash "tamper evidence"
+        string user_id
+        string patient_ref "PHI"
+        string tool_name
+        json inputs "PHI, secrets stripped"
+        string approver_id
+        enum result_status
+        timestamp occurred_at
+    }
+    TOOL_POLICY {
+        string tool_name PK
+        enum access "read or write"
+        string required_scope
+        boolean needs_approval
+    }
+    CONNECTED_SYSTEM {
+        string system_id PK
+        enum server "ehr or scheduling"
+        string adapter
+        boolean enabled
+    }
+    WRITE_RECEIPT {
+        string idempotency_key PK
+        string system_id FK
+        string external_ref
+        json result
+    }
+    COORD_TASK ||--o{ TOOL_CALL : "makes"
+    TOOL_CALL ||--o| PENDING_ACTION : "proposes"
+    TOOL_CALL ||--|{ AUDIT_RECORD : "audited by"
+    TOOL_POLICY ||--o{ TOOL_CALL : "governs"
+    PENDING_ACTION ||--o| WRITE_RECEIPT : "executed as"
+    CONNECTED_SYSTEM ||--o{ WRITE_RECEIPT : "target of"

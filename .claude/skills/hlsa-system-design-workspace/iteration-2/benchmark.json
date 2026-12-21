@@ -1,0 +1,653 @@
+{
+  "metadata": {
+    "skill_name": "hlsa-system-design",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-18T10:12:36Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 15,
+        "failed": 0,
+        "total": 15,
+        "time_seconds": 225.4,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['HLSA-invoice-extraction-service.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Component View: Extraction runner', '4. Extraction Workflow and Review Gate', '5. Sequence: extract a valid invoice', '6. Sequence: retry once, then route to review', '7. Sequence: unreadable file or API failure', '8. Sequence: cost logging and run summary', '9. Invoice Processing States', '10. Logical Data Model', '11. Deployment View', '12. Security and Trust Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": true,
+          "evidence": "editor-link files: ['HLSA-invoice-extraction-service.editor-link.txt']; geometries with routed points: 63"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "12 drawio pages vs 12 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": true,
+          "evidence": "4 sequence, 1 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": true,
+          "evidence": "8 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": true,
+          "evidence": "20/20 Must FRs referenced; missing []"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": true,
+          "evidence": "heading found=True"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": true,
+          "evidence": "36 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show retry-once and needs_review routing",
+          "passed": true,
+          "evidence": "searched diagrams for retry + needs_review"
+        },
+        {
+          "text": "Diagrams show per-invoice token/cost logging",
+          "passed": true,
+          "evidence": "searched diagrams for cost + token"
+        },
+        {
+          "text": "Diagrams show the forced tool call (record_invoice / tool_choice)",
+          "passed": true,
+          "evidence": "searched diagrams"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 17,
+        "failed": 0,
+        "total": 17,
+        "time_seconds": 293.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['HLSA-care-coordination-assistant.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Tool Executor Components and Control Flow', '4. Sequence: discharge summary from EHR', '5. Sequence: find slots across 3 systems', '6. Sequence: book appointment with approval', '7. Sequence: create referral with validation error', '8. Write Action Lifecycle', '9. Logical Data Model', '10. Integration View', '11. Deployment View', '12. Security and Trust Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": true,
+          "evidence": "editor-link files: ['HLSA-care-coordination-assistant.editor-link.txt']; geometries with routed points: 77"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "12 drawio pages vs 12 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": true,
+          "evidence": "4 sequence, 1 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": true,
+          "evidence": "9 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": true,
+          "evidence": "21/21 Must FRs referenced; missing []"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": true,
+          "evidence": "heading found=True"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": true,
+          "evidence": "39 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show EHR access as read-only",
+          "passed": true,
+          "evidence": "searched diagrams for read-only"
+        },
+        {
+          "text": "Diagrams show human approval before write tools",
+          "passed": true,
+          "evidence": "approval + book/referral"
+        },
+        {
+          "text": "Diagrams show per-user OAuth and a secrets vault",
+          "passed": true,
+          "evidence": "oauth + vault"
+        },
+        {
+          "text": "Diagrams show an audit log",
+          "passed": true,
+          "evidence": "audit"
+        },
+        {
+          "text": "Document records the BAA dependency for PHI",
+          "passed": true,
+          "evidence": "BAA in doc"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 16,
+        "failed": 0,
+        "total": 16,
+        "time_seconds": 309.8,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['HLSA-commercial-claims-triage.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Agent Workflow Orchestration', '4. Sequence: ingest, route and triage a simple claim', '5. Sequence: complex claim with parallel workers', '6. Sequence: adjuster approves, edits or rejects', '7. Sequence: crash recovery and manual fallback', '8. Triage Run Lifecycle', '9. Logical Data Model', '10. Integration View', '11. Deployment View', '12. Security & Trust Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": true,
+          "evidence": "editor-link files: ['HLSA-commercial-claims-triage.editor-link.txt']; geometries with routed points: 92"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "12 drawio pages vs 12 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": true,
+          "evidence": "4 sequence, 1 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": true,
+          "evidence": "11 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": true,
+          "evidence": "19/19 Must FRs referenced; missing []"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": true,
+          "evidence": "heading found=True"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": true,
+          "evidence": "38 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show router, orchestrator and the 4 specialist workers",
+          "passed": true,
+          "evidence": "workers found ['document', 'coverage', 'fraud', 'draft']"
+        },
+        {
+          "text": "Diagrams show the adjuster approval gate",
+          "passed": true,
+          "evidence": "adjuster + approval"
+        },
+        {
+          "text": "Diagrams show checkpointing and manual-queue fallback",
+          "passed": true,
+          "evidence": "checkpoint + manual"
+        },
+        {
+          "text": "Includes a claim lifecycle state diagram",
+          "passed": true,
+          "evidence": "stateDiagram present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6,
+        "passed": 9,
+        "failed": 6,
+        "total": 15,
+        "time_seconds": 26.1,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['invoice-extraction-service-hlsa.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "9 pages ['01 System Context', '02 Container / Logical Architecture', '03 Component View - Extraction Pipeline', '04 Sequence - Extract, Validate, Retry, Route', '05 Sequence - Batch Mode (stretch)', '06 Invoice Processing State Lifecycle', '07 Data Model', '08 Deployment View', '09 Security and Trust Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": false,
+          "evidence": "editor-link files: []; geometries with routed points: 12"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "9 drawio pages vs 9 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": false,
+          "evidence": "2 sequence, 0 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": false,
+          "evidence": "0 decision ids: []"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": false,
+          "evidence": "17/20 Must FRs referenced; missing ['FR-010', 'FR-011', 'FR-015']"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": false,
+          "evidence": "heading found=False"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": false,
+          "evidence": "1 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show retry-once and needs_review routing",
+          "passed": true,
+          "evidence": "searched diagrams for retry + needs_review"
+        },
+        {
+          "text": "Diagrams show per-invoice token/cost logging",
+          "passed": true,
+          "evidence": "searched diagrams for cost + token"
+        },
+        {
+          "text": "Diagrams show the forced tool call (record_invoice / tool_choice)",
+          "passed": true,
+          "evidence": "searched diagrams"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.88,
+        "passed": 15,
+        "failed": 2,
+        "total": 17,
+        "time_seconds": 23.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['care-coordination-assistant-architecture.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "9 pages ['1 System Context', '2 Containers', '3 Agent Orchestration', '4 Seq - Discharge and Slots', '5 Seq - Approved Booking', '6 Write Action States', '7 Data Model', '8 Deployment', '9 Security Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": false,
+          "evidence": "editor-link files: []; geometries with routed points: 0"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "9 drawio pages vs 9 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": true,
+          "evidence": "2 sequence, 1 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": false,
+          "evidence": "0 decision ids: []"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": true,
+          "evidence": "21/21 Must FRs referenced; missing []"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": true,
+          "evidence": "heading found=True"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": true,
+          "evidence": "13 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show EHR access as read-only",
+          "passed": true,
+          "evidence": "searched diagrams for read-only"
+        },
+        {
+          "text": "Diagrams show human approval before write tools",
+          "passed": true,
+          "evidence": "approval + book/referral"
+        },
+        {
+          "text": "Diagrams show per-user OAuth and a secrets vault",
+          "passed": true,
+          "evidence": "oauth + vault"
+        },
+        {
+          "text": "Diagrams show an audit log",
+          "passed": true,
+          "evidence": "audit"
+        },
+        {
+          "text": "Document records the BAA dependency for PHI",
+          "passed": true,
+          "evidence": "BAA in doc"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.94,
+        "passed": 15,
+        "failed": 1,
+        "total": 16,
+        "time_seconds": 32.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Exactly one .drawio file produced",
+          "passed": true,
+          "evidence": "1 drawio file(s): ['commercial-claims-triage-hlsa.drawio']"
+        },
+        {
+          "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+          "passed": true,
+          "evidence": "9 pages ['1 System Context', '2 Containers', '3 Agent Graph', '4 Seq Simple', '5 Seq Complex', '6 Run Lifecycle', '7 Data Model', '8 Deployment', '9 Trust Boundaries']"
+        },
+        {
+          "text": "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+          "passed": false,
+          "evidence": "editor-link files: []; geometries with routed points: 0"
+        },
+        {
+          "text": "At least 6 Mermaid diagrams provided",
+          "passed": true,
+          "evidence": "9 unique diagrams (9 .mmd files, 9 md blocks)"
+        },
+        {
+          "text": "All Mermaid diagrams parse without syntax errors",
+          "passed": true,
+          "evidence": "0 parsed OK; failures: []"
+        },
+        {
+          "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+          "passed": true,
+          "evidence": "9 drawio pages vs 9 mermaid diagrams"
+        },
+        {
+          "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+          "passed": true,
+          "evidence": "2 sequence, 1 ER"
+        },
+        {
+          "text": "Architecture decisions recorded with ids (>= 3)",
+          "passed": true,
+          "evidence": "13 decision ids: ['ADR-01', 'ADR-02', 'ADR-03', 'ADR-04', 'ADR-05', 'ADR-06', 'ADR-07', 'ADR-08']"
+        },
+        {
+          "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+          "passed": true,
+          "evidence": "19/19 Must FRs referenced; missing []"
+        },
+        {
+          "text": "Has Security and Deployment sections",
+          "passed": true,
+          "evidence": "security heading=True, deployment heading=True"
+        },
+        {
+          "text": "Has an Open Questions section",
+          "passed": true,
+          "evidence": "heading found=True"
+        },
+        {
+          "text": "Unspecified technology choices labelled proposed/assumption",
+          "passed": true,
+          "evidence": "6 'proposed'/'assum*' mentions"
+        },
+        {
+          "text": "Diagrams show router, orchestrator and the 4 specialist workers",
+          "passed": true,
+          "evidence": "workers found ['document', 'coverage', 'fraud', 'draft']"
+        },
+        {
+          "text": "Diagrams show the adjuster approval gate",
+          "passed": true,
+          "evidence": "adjuster + approval"
+        },
+        {
+          "text": "Diagrams show checkpointing and manual-queue fallback",
+          "passed": true,
+          "evidence": "checkpoint + manual"
+        },
+        {
+          "text": "Includes a claim lifecycle state diagram",
+          "passed": true,
+          "evidence": "stateDiagram present"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 276.0667,
+        "stddev": 44.6754,
+        "min": 225.4,
+        "max": 309.8
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.8067,
+        "stddev": 0.1815,
+        "min": 0.6,
+        "max": 0.94
+      },
+      "time_seconds": {
+        "mean": 27.0333,
+        "stddev": 4.572,
+        "min": 23.0,
+        "max": 32.0
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.19",
+      "time_seconds": "+249.0",
+      "tokens": "+0"
+    }
+  },
+  "notes": []
+}

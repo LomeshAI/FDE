@@ -1,0 +1,80 @@
+{
+  "expectations": [
+    {
+      "text": "Output is a single Markdown file",
+      "passed": true,
+      "evidence": "1 .md file(s)"
+    },
+    {
+      "text": "Functional requirements have unique IDs (>=5)",
+      "passed": true,
+      "evidence": "35 unique FR IDs"
+    },
+    {
+      "text": "Non-functional requirements have unique IDs (>=3)",
+      "passed": true,
+      "evidence": "8 unique NFR IDs"
+    },
+    {
+      "text": "Every user story has its own >=2 Given/When/Then criteria",
+      "passed": false,
+      "evidence": "0 story blocks; given-counts []"
+    },
+    {
+      "text": "MoSCoW priorities used (Must and Should present)",
+      "passed": true,
+      "evidence": "checked Must/Should tokens"
+    },
+    {
+      "text": "Has an Open Questions section with content",
+      "passed": true,
+      "evidence": "994 chars"
+    },
+    {
+      "text": "Has an Assumptions section with content",
+      "passed": true,
+      "evidence": "559 chars"
+    },
+    {
+      "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+      "passed": true,
+      "evidence": "Source column + inferred/derived tags"
+    },
+    {
+      "text": "Second-approval threshold is 1000 EUR",
+      "passed": true,
+      "evidence": "1000 EUR present"
+    },
+    {
+      "text": "500 vs 1000 EUR conflict is recorded",
+      "passed": true,
+      "evidence": "500 + conflict wording"
+    },
+    {
+      "text": "Cites all three input filenames",
+      "passed": true,
+      "evidence": "3 filenames"
+    },
+    {
+      "text": "EU data residency requirement present",
+      "passed": true,
+      "evidence": "EU + region"
+    },
+    {
+      "text": "10-year receipt retention requirement present",
+      "passed": true,
+      "evidence": "10 years"
+    },
+    {
+      "text": "Contractors excluded from submitting",
+      "passed": true,
+      "evidence": "contractor mentioned"
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 1,
+    "total": 14,
+    "pass_rate": 0.929
+  }
+}

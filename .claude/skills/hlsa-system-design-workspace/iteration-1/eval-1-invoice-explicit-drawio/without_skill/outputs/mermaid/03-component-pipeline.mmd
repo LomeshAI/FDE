@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph PKG["package invoice_extractor"]
+        settings["Settings<br/>models, prices, TOL, paths"]
+        orch["InvoiceProcessor<br/>orchestrator, attempt counter"]
+        loader["InvoiceLoader<br/>type detection, reject unsupported"]
+        blk["ContentBlockBuilder<br/>PDF document block, image block"]
+        prm["PromptBuilder<br/>system prompt, record_invoice schema, cache_control"]
+        cc["ClaudeClient<br/>forced tool_choice, finds tool_use block, max_tokens = failure"]
+        val["InvoiceValidator<br/>Pydantic Invoice + BR-001..004"]
+        rty["RetryController<br/>max 1 retry, tool_result is_error"]
+        rtr["OutputRouter<br/>valid/ or needs_review/, never both"]
+        cost["UsageCostTracker<br/>tokens x price per MTok"]
+        audit["AuditLogger<br/>raw calls, key redaction"]
+        summ["RunSummaryReporter"]
+        bsub["BatchSubmitter<br/>stretch"]
+    end
+    settings -.-> orch
+    orch -->|1 load| loader
+    orch -->|2 build block| blk
+    orch -->|3 build request| prm
+    orch -->|4 extract attempt n| cc
+    orch -->|5 validate| val
+    orch -->|6 on failure, n = 1| rty
+    rty -->|re-call with tool_result| cc
+    orch -->|7 route| rtr
+    cc -->|usage| cost
+    cc -->|raw call| audit
+    cost --> summ
+    bsub -.->|batch results| val
+
+    classDef stretch fill:#e1d5e7,stroke:#9673a6,stroke-dasharray:4 3
+    class bsub stretch

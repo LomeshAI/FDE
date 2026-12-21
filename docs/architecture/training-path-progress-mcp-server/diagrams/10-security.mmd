@@ -1,0 +1,28 @@
+%% Security and Trust Boundaries
+flowchart LR
+    subgraph model_zone["Model context (untrusted output)"]
+        client["AI client + model"]:::ai
+    end
+    subgraph server_zone["Server process (trusted)"]
+        transport["Schema validation"]:::component
+        confirm_gate{"confirm=true?"}:::gate
+        redactor["Redactor"]:::component
+        env["Environment variables"]:::infra
+    end
+    subgraph local_zone["Local file system"]
+        data_dir[/"data/ folder"\]:::storage
+        dotenv[/".env (gitignored)"\]:::storage
+    end
+    client -->|"tool args (untrusted) [stdio]"| transport
+    transport -->|"write tools only"| confirm_gate
+    confirm_gate -->|"write after confirm"| data_dir
+    dotenv -->|"loaded by shell or client"| env
+    env -->|"secret values to mask"| redactor
+    redactor -.->|"redacted results"| client
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    style model_zone stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style server_zone stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none

@@ -1,0 +1,31 @@
+%% Extraction Workflow and Human Review: Control flow per invoice: deterministic gates around one LLM step; humans review anything that is not proven valid (FR-005, FR-008, FR-013, FR-014, BR-006).
+flowchart LR
+    wf_file[/"Invoice file"\]:::storage
+    wf_type{"Supported and readable?"}:::gate
+    wf_extract["Claude extract<br/><i>[forced record_invoice]</i>"]:::ai
+    wf_stop{"tool_use present and not max_tokens?"}:::gate
+    wf_validate["Invoice validator<br/><i>[Pydantic + BR-001..BR-004]</i>"]:::component
+    wf_valid{"Valid?"}:::gate
+    wf_attempt{"Attempt 1?"}:::gate
+    wf_feedback["Send errors as tool_result is_error"]:::component
+    valid_out[/"Valid output<br/><i>[JSON files]</i>"\]:::storage
+    review_out(["needs_review output<br/><i>[JSON files]</i>"]):::human
+    wf_clerk(["AP Clerk resolves (manual)"]):::human
+    wf_file --> wf_type
+    wf_type -->|"yes"| wf_extract
+    wf_type -->|"no"| review_out
+    wf_extract --> wf_stop
+    wf_stop -->|"yes"| wf_validate
+    wf_stop -->|"no"| wf_attempt
+    wf_validate --> wf_valid
+    wf_valid -->|"yes"| valid_out
+    wf_valid -->|"no"| wf_attempt
+    wf_attempt -->|"yes"| wf_feedback
+    wf_feedback -.->|"retry once"| wf_extract
+    wf_attempt -->|"no, attempt 2"| review_out
+    review_out -.-> wf_clerk
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

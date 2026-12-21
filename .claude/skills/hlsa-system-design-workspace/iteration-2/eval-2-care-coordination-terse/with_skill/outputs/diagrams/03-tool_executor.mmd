@@ -1,0 +1,43 @@
+%% Tool Executor Components and Control Flow: Every tool call and resource read passes these gates in order (FR-012, FR-013, FR-016 to FR-023)
+flowchart LR
+    host["MCP host service"]:::container
+    vault["Secrets vault"]:::infra
+    app_db[("Task and approval store")]:::database
+    audit[("Audit log store")]:::database
+    mcp_servers["EHR / Scheduling / Write-tools MCP servers"]:::container
+    subgraph exec_box["Tool executor"]
+        cap_gate{"Under task call cap?"}:::gate
+        policy_gate{"Allowlisted + in user scope?"}:::gate
+        write_gate{"Write tool?"}:::gate
+        approval_q(["Coordinator approval"]):::human
+        idem["Idempotency keyer"]:::component
+        token_broker["Token broker"]:::component
+        mcp_caller["MCP client caller"]:::component
+        sanitizer["Output trimmer"]:::component
+        audit_writer["Audit writer"]:::component
+    end
+    host -->|"tool_use"| cap_gate
+    cap_gate -->|"yes"| policy_gate
+    cap_gate -->|"no: stop task"| audit_writer
+    policy_gate -->|"allowed"| write_gate
+    policy_gate -->|"denied"| audit_writer
+    write_gate -->|"read"| token_broker
+    write_gate -->|"write"| approval_q
+    approval_q -->|"approved"| idem
+    approval_q -->|"rejected / expired"| audit_writer
+    idem --> token_broker
+    token_broker -->|"get token"| vault
+    token_broker -->|"bearer token"| mcp_caller
+    mcp_caller -->|"MCP call"| mcp_servers
+    mcp_caller -->|"result or is_error"| sanitizer
+    sanitizer -.->|"tool_result (untrusted)"| host
+    sanitizer --> audit_writer
+    idem -->|"key + status"| app_db
+    approval_q -->|"decision"| app_db
+    audit_writer ==>|"append"| audit
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333

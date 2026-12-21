@@ -1,0 +1,51 @@
+%% Deployment View: Proposed cloud-neutral deployment in the carrier's cloud tenancy (platform not named in the PRD)
+flowchart LR
+    subgraph app_zone["Carrier cloud / VPC / private app subnet (container platform)"]
+        review_console["Adjuster Review Console"]:::ui
+        triage_api["Triage API<br/><i>[2+ replicas]</i>"]:::container
+        triage_engine["Triage Engine<br/><i>[autoscaled workers]</i>"]:::container
+        legacy_adapter["Legacy Adapter<br/><i>[1 active + standby]</i>"]:::container
+        reporting["Reporting & Cost Monitor<br/><i>[scheduled]</i>"]:::container
+    end
+    subgraph data_zone["Carrier cloud / VPC / private data subnet"]
+        intake_queue[/"Intake & Retry Queue"/]:::queue
+        checkpoint_db[("Checkpoint Store<br/><i>[Postgres, multi-AZ]</i>")]:::database
+        triage_db[("Triage Records DB<br/><i>[multi-AZ]</i>")]:::database
+        trace_store[("Trace Store<br/><i>[WORM retention]</i>")]:::database
+        doc_store[/"Document Staging Store"\]:::storage
+    end
+    subgraph shared["Shared platform services"]
+        gateway["API Gateway / WAF"]:::infra
+        idp["Corporate IdP"]:::infra
+        vault["Secrets Vault"]:::infra
+        observability["Observability (logs, metrics, alerts)"]:::infra
+    end
+    subgraph onprem["Carrier data centre"]
+        legacy_claims[["Legacy Claims System"]]:::external
+    end
+    subgraph saas["Anthropic (SaaS)"]
+        claude["Claude API"]:::ai
+    end
+    gateway -->|"HTTPS"| review_console
+    review_console -->|"HTTPS"| triage_api
+    triage_api -->|"TLS"| triage_db
+    triage_api -->|"resume"| triage_engine
+    legacy_claims -->|"private link / VPN"| legacy_adapter
+    legacy_adapter -.-> intake_queue
+    legacy_adapter ==> doc_store
+    intake_queue -.-> triage_engine
+    triage_engine -->|"TLS"| checkpoint_db
+    triage_engine ==> trace_store
+    triage_engine -->|"egress proxy, TLS 1.2+"| claude
+    reporting --> triage_db
+    vault -->|"secrets at runtime"| triage_engine
+    triage_engine -.->|"metrics, alerts"| observability
+    gateway -->|"OIDC"| idp
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef queue fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

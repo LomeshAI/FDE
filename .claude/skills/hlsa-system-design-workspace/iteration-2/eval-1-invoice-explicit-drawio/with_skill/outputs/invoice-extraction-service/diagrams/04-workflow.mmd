@@ -1,0 +1,32 @@
+%% Extraction Workflow and Review Gate: Where control branches: file-type routing, one retry, human review (FR-001..FR-017)
+flowchart LR
+    wf_file[/"Invoice file"\]:::storage
+    wf_type{"File type?"}:::gate
+    wf_doc["Document block"]:::component
+    wf_img["Base64 image block"]:::component
+    wf_llm["Claude forced record_invoice"]:::ai
+    wf_log[("Log tokens + cost")]:::database
+    wf_valid{"Schema + rules pass?"}:::gate
+    wf_attempt{"Attempt 1?"}:::gate
+    wf_out[/"Valid output"\]:::storage
+    wf_review(["needs_review (AP clerk)"]):::human
+    wf_note>"No ERP posting or payment without a human (BR-007)"]:::note
+    wf_file --> wf_type
+    wf_type -->|"PDF"| wf_doc
+    wf_type -->|"PNG / JPEG"| wf_img
+    wf_type -->|"unsupported / unreadable"| wf_review
+    wf_doc --> wf_llm
+    wf_img --> wf_llm
+    wf_llm ==> wf_log
+    wf_llm -->|"tool_use"| wf_valid
+    wf_valid -->|"yes"| wf_out
+    wf_valid -->|"no"| wf_attempt
+    wf_attempt -.->|"yes: tool_result is_error"| wf_llm
+    wf_attempt -->|"no"| wf_review
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
+    classDef note fill:#FFF2CC,stroke:#D6B656,color:#000
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

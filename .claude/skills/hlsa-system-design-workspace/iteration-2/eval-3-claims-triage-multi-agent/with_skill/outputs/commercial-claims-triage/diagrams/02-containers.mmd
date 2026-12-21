@@ -1,0 +1,49 @@
+%% Container Architecture: Deployable building blocks of Commercial Claims Triage
+flowchart LR
+    subgraph cct_b["Commercial Claims Triage"]
+        legacy_adapter["Legacy Adapter<br/><i>[proposed: Python service]</i>"]:::container
+        intake_queue[/"Intake & Retry Queue<br/><i>[proposed: managed queue + DLQ]</i>"/]:::queue
+        doc_store[/"Document Staging Store<br/><i>[proposed: object storage]</i>"\]:::storage
+        triage_engine["Triage Engine<br/><i>[LangGraph (from PRD)]</i>"]:::container
+        llm_gateway["Model Gateway<br/><i>[proposed: in-process library]</i>"]:::component
+        checkpoint_db[("Checkpoint Store<br/><i>[Postgres checkpointer (from PRD)]</i>")]:::database
+        triage_db[("Triage Records DB<br/><i>[proposed: PostgreSQL]</i>")]:::database
+        trace_store[("Trace Store<br/><i>[proposed: append-only (WORM)]</i>")]:::database
+        triage_api["Triage API<br/><i>[proposed: REST service]</i>"]:::container
+        review_console["Adjuster Review Console<br/><i>[proposed: web app]</i>"]:::ui
+        reporting["Reporting & Cost Monitor<br/><i>[proposed: scheduled job + BI]</i>"]:::container
+    end
+    subgraph ext["External / existing systems"]
+        legacy_claims[["Legacy Claims System"]]:::external
+        claude["Claude API<br/><i>[Messages API]</i>"]:::ai
+        policy_admin[["Policy Admin System"]]:::external
+        fraud_sources[["Fraud Data Sources"]]:::external
+        work_queue[["Adjuster Work Queue"]]:::external
+    end
+    legacy_claims -->|"claims, docs [adapter API (OQ-4)]"| legacy_adapter
+    legacy_adapter ==>|"stage documents"| doc_store
+    legacy_adapter -.->|"ClaimReceived"| intake_queue
+    intake_queue -.->|"start run (thread_id)"| triage_engine
+    triage_engine -->|"model calls"| llm_gateway
+    llm_gateway -->|"messages [HTTPS / API key]"| claude
+    triage_engine -->|"checkpoint per node [SQL/TLS]"| checkpoint_db
+    triage_engine -->|"decisions, results [SQL/TLS]"| triage_db
+    triage_engine ==>|"spans, cost"| trace_store
+    triage_engine -->|"read documents"| doc_store
+    triage_engine -->|"coverages [REST]"| policy_admin
+    triage_engine -->|"indicators [REST]"| fraud_sources
+    triage_engine -.->|"approval / manual task"| work_queue
+    review_console -->|"view + decide [HTTPS / OIDC]"| triage_api
+    triage_api -->|"approval record"| triage_db
+    triage_api -->|"resume(thread_id, decision)"| triage_engine
+    triage_engine -.->|"approved outcome"| legacy_adapter
+    reporting -->|"routes, labels, times"| triage_db
+    reporting -->|"cost per claim"| trace_store
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef queue fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

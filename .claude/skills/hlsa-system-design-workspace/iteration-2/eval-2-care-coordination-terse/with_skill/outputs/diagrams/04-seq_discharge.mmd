@@ -1,0 +1,32 @@
+%% Sequence: discharge summary from EHR
+sequenceDiagram
+    autonumber
+    actor C as Care coordinator
+    participant H as MCP host service
+    participant S as Skill repository
+    participant L as Claude API
+    participant X as Tool executor
+    participant V as Secrets vault
+    participant E as EHR MCP server
+    participant R as EHR A + EHR B
+    participant A as Audit log store
+    C->>H: Prepare discharge summary for patient
+    H->>S: load discharge-summary Skill
+    H->>X: read patient-summary resource
+    X->>V: get user's OAuth token
+    X->>E: resources/read (bearer = user token)
+    E->>R: query EHR A and EHR B as user
+    alt user authorised
+        R-->>E: summaries (one or both EHRs)
+        E-->>X: summaries tagged with source EHR
+        X-)A: audit: read, allowed
+        X-->>H: trimmed summaries marked untrusted
+    else access denied
+        R-->>E: 403
+        X-)A: audit: read, denied
+        X-->>H: is_error: access denied, no PHI
+    end
+    H->>L: Skill + summaries + request
+    L-->>H: draft with gaps marked not available
+    Note over H: Differences between EHRs flagged, never merged (FR-004)
+    H-->>C: discharge summary with sources

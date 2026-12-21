@@ -1,0 +1,23 @@
+%% Deployment View: Local, single user, started by the client over stdio
+flowchart LR
+    subgraph ws["Windows 11 workstation / repo checkout"]
+        client[["AI client<br/><i>[Claude Code]</i>"]]:::external
+        venv["Python venv<br/><i>[mcp-server/.venv]</i>"]:::infra
+        server["MCP server process<br/><i>[server.py]</i>"]:::container
+        mcp_config[/"mcp.json / .mcp.json"\]:::storage
+        data_dir[/"data/ folder"\]:::storage
+        bd_cli[["bd CLI<br/><i>[beads + Dolt]</i>"]]:::external
+    end
+    subgraph gh["GitHub (source only)"]
+        remote[["Git remote"]]:::external
+    end
+    mcp_config -->|"server command"| client
+    client -->|"spawn, stdio pipes"| server
+    venv -->|"runtime + MCP SDK"| server
+    server -->|"read / write"| data_dir
+    server -->|"subprocess"| bd_cli
+    data_dir -.->|"modules + sample only"| remote
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

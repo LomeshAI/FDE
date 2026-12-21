@@ -1,0 +1,36 @@
+%% Component View: MCP Server: Inside server.py
+flowchart LR
+    client[["AI client<br/><i>[Claude Code]</i>"]]:::external
+    modules_store[/"Module files"\]:::storage
+    progress_store[("Progress store")]:::database
+    bd_cli[["bd CLI"]]:::external
+    subgraph srv["MCP server process"]
+        transport["stdio transport + schema validation<br/><i>[MCP SDK]</i>"]:::component
+        read_tools["Read tools"]:::component
+        write_tools["Write tools"]:::component
+        confirm_gate{"confirm=true?"}:::gate
+        rules["Business rules"]:::component
+        loader["Module loader"]:::component
+        repo_store["Progress repository"]:::component
+        followup_adapter["Follow-up adapter"]:::component
+        redactor["Redactor"]:::component
+    end
+    client -->|"tools/call"| transport
+    transport --> read_tools
+    transport --> write_tools
+    write_tools --> confirm_gate
+    confirm_gate -->|"yes"| rules
+    read_tools --> loader
+    read_tools --> repo_store
+    rules --> repo_store
+    rules --> followup_adapter
+    loader ==> modules_store
+    repo_store --> progress_store
+    followup_adapter -->|"subprocess"| bd_cli
+    read_tools -->|"result"| redactor
+    write_tools -->|"result / preview"| redactor
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

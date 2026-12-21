@@ -1,0 +1,21 @@
+%% Sequence: bulk mode via Batches API (Could)
+sequenceDiagram
+    autonumber
+    participant Run as CLI batch runner
+    participant Pipe as Extraction pipeline
+    participant Batch as Claude Batches API
+    participant Claude as Claude Messages API
+    participant Val as Invoice validator
+    Run->>Pipe: process_batch(files)
+    Pipe-)Batch: create batch (cached system prompt, custom_id=file)
+    loop until batch ended
+        Pipe->>Batch: poll status
+    end
+    Batch-->>Pipe: results per custom_id + usage
+    loop each result
+        Pipe->>Val: same validation as sync path
+        opt invalid on attempt 1
+            Pipe->>Claude: synchronous retry with tool_result is_error
+        end
+    end
+    Note over Pipe,Claude: Retries reuse the sync path so validation logic is unchanged

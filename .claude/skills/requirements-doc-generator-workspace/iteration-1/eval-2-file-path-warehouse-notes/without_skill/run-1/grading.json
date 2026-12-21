@@ -1,0 +1,83 @@
+{
+  "expectations": [
+    {
+      "text": "Document saved under requirements/output/ in the project folder",
+      "passed": false,
+      "evidence": "requirements/output/ has no .md"
+    },
+    {
+      "text": "Functional requirements have unique IDs (FR-xxx), at least 8",
+      "passed": true,
+      "evidence": "42 distinct FR IDs"
+    },
+    {
+      "text": "Every functional requirement carries a priority",
+      "passed": false,
+      "evidence": "41/42 FR definitions have a priority"
+    },
+    {
+      "text": "Acceptance criteria in Given/When/Then form (>=5)",
+      "passed": false,
+      "evidence": "4 Given/When clauses"
+    },
+    {
+      "text": "Non-functional requirements with IDs (>=5)",
+      "passed": true,
+      "evidence": "13 NFR IDs"
+    },
+    {
+      "text": "Has a traceability matrix section",
+      "passed": true,
+      "evidence": "Heading found"
+    },
+    {
+      "text": "Open Questions section lists >=3 questions",
+      "passed": true,
+      "evidence": "13 items in Open Questions"
+    },
+    {
+      "text": "Assumptions section lists >=2 assumptions",
+      "passed": true,
+      "evidence": "8 items in Assumptions"
+    },
+    {
+      "text": "Offline operation with later sync is a requirement",
+      "passed": true,
+      "evidence": "Matched: 'Offline operation with later sync'"
+    },
+    {
+      "text": "Azure AD SSO captured as mandatory",
+      "passed": true,
+      "evidence": "Matched: 'Azure AD single sign'"
+    },
+    {
+      "text": "7-year audit trail retention captured",
+      "passed": true,
+      "evidence": "Matched: '7 years'"
+    },
+    {
+      "text": "Supervisor approval for discrepancies over 5%",
+      "passed": true,
+      "evidence": "Matched: 'Supervisor approval workflow for discrepancies over 5%'"
+    },
+    {
+      "text": "Label printing deferred (out of scope / phase 2 / Won't)",
+      "passed": true,
+      "evidence": "Matched: 'Label printing (Phase 2'"
+    },
+    {
+      "text": "Real-time goods receipt posting to SAP",
+      "passed": true,
+      "evidence": "Matched: 'goods receipt posting to SAP S/4'"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 3,
+    "total": 14,
+    "pass_rate": 0.79
+  },
+  "execution_metrics": {
+    "output_chars": 18702
+  }
+}

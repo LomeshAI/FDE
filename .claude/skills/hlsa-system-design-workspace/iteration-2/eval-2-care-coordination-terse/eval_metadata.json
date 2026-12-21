@@ -1,0 +1,24 @@
+{
+  "eval_id": 2,
+  "eval_name": "care-coordination-terse",
+  "prompt": "how would we architect the care coordination assistant in docs/usecase/PRD-care-coordination-assistant.md? need the architecture diagrams for the design review",
+  "assertions": [
+    "Exactly one .drawio file produced",
+    "draw.io file is valid XML with >= 6 pages (one per diagram)",
+    "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+    "At least 6 Mermaid diagrams provided",
+    "All Mermaid diagrams parse without syntax errors",
+    "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+    "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+    "Architecture decisions recorded with ids (>= 3)",
+    ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+    "Has Security and Deployment sections",
+    "Has an Open Questions section",
+    "Unspecified technology choices labelled proposed/assumption",
+    "Diagrams show EHR access as read-only",
+    "Diagrams show human approval before write tools",
+    "Diagrams show per-user OAuth and a secrets vault",
+    "Diagrams show an audit log",
+    "Document records the BAA dependency for PHI"
+  ]
+}

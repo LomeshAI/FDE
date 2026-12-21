@@ -1,0 +1,30 @@
+%% Integration View: One edge per interface, labelled with protocol and authentication (proposed unless the PRD names it)
+flowchart LR
+    subgraph plat["Commercial Claims Triage platform"]
+        adapter["Legacy Adapter"]:::container
+        tool_svc["Read-only Tool Service"]:::container
+        triage_engine["Triage Engine"]:::ai
+        approval_svc["Approval Service"]:::container
+        reporting["Reporting and Alerting Job"]:::container
+    end
+    subgraph carrier["Carrier systems"]
+        legacy[["Legacy Claims System"]]:::external
+        policy_admin[["Policy Admin System"]]:::external
+        fraud_data[["Fraud Data Sources"]]:::external
+        idp[["Corporate IdP"]]:::external
+        ops_alert[["Ops Alerting / Work-queue Tool"]]:::external
+    end
+    subgraph third["Third parties"]
+        claude["Claude API"]:::ai
+    end
+    adapter -->|"INT-001 read claims + docs [legacy API or DB view / service account]"| legacy
+    adapter -.->|"INT-002 write approved outcome [TBD OQ-4]"| legacy
+    tool_svc -->|"INT-003 coverages [REST / OAuth2 client creds]"| policy_admin
+    tool_svc -->|"INT-004 fraud history [REST or SQL read replica / TBD OQ-7]"| fraud_data
+    triage_engine -->|"INT-005 model calls [HTTPS / API key from vault]"| claude
+    approval_svc -->|"INT-006 user auth [OIDC / SAML SSO]"| idp
+    approval_svc -.->|"INT-007 tasks mirror (optional) [REST / webhook]"| ops_alert
+    reporting -.->|"INT-008 cost and SLA alerts [webhook / email]"| ops_alert
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff

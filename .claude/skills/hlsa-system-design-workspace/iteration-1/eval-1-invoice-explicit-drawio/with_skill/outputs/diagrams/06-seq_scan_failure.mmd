@@ -1,0 +1,26 @@
+%% Sequence: scanned invoice and processing failures
+sequenceDiagram
+    autonumber
+    participant Run as CLI batch runner
+    participant Load as File loader
+    participant Pipe as Extraction pipeline
+    participant Claude as Claude Messages API
+    participant Rev as needs_review output
+    Run->>Load: load(scan.jpg)
+    alt unsupported type or unreadable file
+        Load-)Rev: reason, attempts=0, no model call
+    else readable image
+        Load->>Pipe: bytes + image/jpeg
+        Pipe->>Claude: messages.create(base64 image block)
+        alt API error after SDK retries
+            Claude-->>Pipe: 429 / 5xx / timeout
+            Pipe-)Rev: reason=api_failure, error logged
+        else stop_reason=max_tokens or no tool_use
+            Claude-->>Pipe: truncated response
+            Note over Pipe: Counts as failed attempt, uses the one retry
+        else blank scan, all fields null
+            Claude-->>Pipe: tool_use with nulls
+            Pipe-)Rev: validation errors after retry
+        end
+    end
+    Run->>Run: continue with next invoice

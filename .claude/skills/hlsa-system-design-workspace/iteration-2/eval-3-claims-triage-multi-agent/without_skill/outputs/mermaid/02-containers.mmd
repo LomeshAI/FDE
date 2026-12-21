@@ -1,0 +1,59 @@
+flowchart TB
+    subgraph ext["External / existing systems"]
+        legacy[("Legacy claims system")]
+        pas[("Policy admin system")]
+        docrepo[("Document repository")]
+        fraudsrc[("Fraud data sources")]
+        claude["Claude API"]
+    end
+
+    subgraph ingest["Integration layer"]
+        adapter["Legacy Claims Adapter<br/>poll/CDC, rate limit, backoff"]
+        retryq[["Intake retry queue + DLQ"]]
+        bus[["Claim event queue<br/>ClaimReceived"]]
+        publisher["Outcome Publisher<br/>outbox relay, approval-gated"]
+    end
+
+    subgraph core["Triage runtime (LangGraph workers, Python)"]
+        api["Triage API<br/>start / resume / status"]
+        tgraph["Triage Graph<br/>router, simple workflow,<br/>complex orchestrator + workers,<br/>approval gate"]
+        guard["Guardrails<br/>caps, token budgets, retries"]
+        tools["Tool Gateway<br/>policy, documents, fraud, OCR"]
+        llm["LLM Client<br/>model tiering, cost metering"]
+    end
+
+    subgraph human["Human-in-the-loop"]
+        wb["Adjuster Workbench<br/>web UI + BFF"]
+        wq["Work-queue tool<br/>approval + manual queues"]
+    end
+
+    subgraph data["Data and observability"]
+        ckpt[("Postgres<br/>LangGraph checkpointer")]
+        opdb[("Postgres<br/>triage operational DB<br/>runs, decisions, outbox")]
+        obj[("Object storage<br/>document text cache")]
+        trace[("Trace store<br/>OTel / LangSmith")]
+        audit[("Append-only audit store<br/>WORM")]
+        mart[("Reporting mart<br/>+ dashboards, alerts")]
+    end
+
+    legacy --> adapter
+    adapter -- "transient failure" --> retryq --> adapter
+    adapter --> bus --> api
+    api --> tgraph
+    tgraph --> guard
+    tgraph --> tools
+    tgraph --> llm --> claude
+    tools --> pas
+    tools --> docrepo
+    tools --> fraudsrc
+    tools --> obj
+    tgraph <--> ckpt
+    tgraph --> opdb
+    tgraph -- "interrupt: approval task" --> wq
+    wb <--> wq
+    wb -- "decision (resume)" --> api
+    opdb -- "outbox rows" --> publisher --> adapter --> legacy
+    tgraph -.->|spans| trace
+    opdb -.->|CDC| audit
+    opdb -.->|ETL| mart
+    trace -.->|"cost, latency"| mart

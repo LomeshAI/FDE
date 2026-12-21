@@ -1,0 +1,18 @@
+%% Sequence: cost logging and run summary
+sequenceDiagram
+    autonumber
+    actor Fin as Finance Owner
+    participant RC as Run controller
+    participant EX as Extraction client
+    participant CT as Cost tracker
+    participant CF as Config
+    participant LG as Call & cost log
+    CT->>CF: load model IDs + P_in, P_out, P_cache
+    loop each API call incl. retries
+        EX->>CT: invoice id, attempt, model, usage
+        CT->>CT: cost = in x P_in + out x P_out (BR-008)
+        CT->>LG: append call record (4 dp)
+    end
+    RC->>CT: end of run
+    CT->>LG: sum per-call records
+    CT-->>Fin: print summary: counts, tokens, total, avg

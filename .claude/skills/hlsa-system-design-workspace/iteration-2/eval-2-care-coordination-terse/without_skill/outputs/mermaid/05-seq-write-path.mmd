@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    actor C as Coordinator / Approver
+    participant UI as Web UI / BFF
+    participant O as Agent Orchestrator
+    participant CL as Claude API
+    participant G as Tool Gateway
+    participant AP as Approval Service
+    participant W as Care-Actions MCP server
+    participant ID as Idempotency store
+    participant SCH as Scheduling system
+    participant A as Audit log
+
+    C->>UI: "Book slot S-123"
+    O->>CL: messages
+    CL-->>O: tool_use book_appointment(patient X, S-123)
+    O->>G: book_appointment
+    G->>G: policy check, write tool detected
+    G->>AP: create approval request (action hash, idem key)
+    AP->>A: audit approval_requested
+    AP-->>UI: approval card (patient, DOB, provider, location, time, system)
+    alt approved
+        C->>UI: Approve
+        UI->>AP: decision=approve (user session)
+        AP->>A: audit approved (approver)
+        AP-->>G: signed approval token (bound to action hash, 5 min TTL)
+        G->>W: tools/call + user token + approval token + idem key
+        W->>W: verify approval token, hash, approver
+        W->>ID: reserve idem key
+        W->>SCH: book slot as user
+        SCH--xW: timeout
+        G->>W: retry (same idem key)
+        W->>ID: key exists, in progress
+        W->>SCH: reconcile booking status
+        SCH-->>W: booked (booking B-9)
+        W->>ID: store result
+        W-->>G: booking B-9 confirmed
+        G->>A: audit write (user, approver, inputs, result)
+        G-->>O: tool_result
+        O-->>UI: confirmation
+    else rejected or timed out
+        AP->>A: audit rejected / expired
+        AP-->>G: denied
+        G-->>O: is_error - user declined booking, do not retry
+        O-->>UI: no booking made
+    end

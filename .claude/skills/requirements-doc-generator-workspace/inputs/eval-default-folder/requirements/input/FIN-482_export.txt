@@ -1,0 +1,15 @@
+[JIRA export - pasted manually]
+Key: FIN-482
+Type: Epic
+Summary: Automated vendor invoice approval
+Priority: High
+Description:
+Accounts payable team processes ~4,000 vendor invoices/month by email. We want invoices uploaded (PDF) or emailed to ap@ inbox to be captured automatically, key fields extracted (vendor, invoice no, date, amount, PO number), matched against the PO and goods receipt (3-way match), and routed for approval.
+Approval thresholds: under $5,000 auto-approve if 3-way match passes; $5,000-$50,000 needs department manager; over $50,000 needs CFO.
+Approved invoices get exported to NetSuite for payment.
+Duplicate invoices must be flagged.
+
+Comments:
+- (Priya, AP lead, 2026-10-02): Extraction accuracy needs to be good, our current OCR vendor is terrible.
+- (Mark, Finance Controller, 2026-10-09): Correction - auto-approve limit should be $2,500 not $5,000, per audit committee.
+- (Priya, 2026-10-10): Also need vendors to see invoice status via a portal eventually, but not for MVP.

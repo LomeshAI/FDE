@@ -1,0 +1,45 @@
+%% Deployment View: Proposed runtime in the provider's private cloud; platform is an assumption (cloud-neutral)
+flowchart LR
+    subgraph dz_client["Coordinator workstations (hospital network)"]
+        browser["Browser"]:::ui
+    end
+    subgraph dz_edge["Private cloud / DMZ"]
+        gw["API gateway + WAF<br/><i>[proposed]</i>"]:::infra
+    end
+    subgraph dz_app["Private cloud / app subnet (container platform)"]
+        host["MCP host service<br/><i>[2+ replicas]</i>"]:::container
+        executor["Tool executor<br/><i>[2+ replicas]</i>"]:::container
+        ehr_mcp["EHR MCP server<br/><i>[2+ replicas]</i>"]:::container
+        sched_mcp["Scheduling MCP server<br/><i>[2+ replicas]</i>"]:::container
+        write_mcp["Write-tools MCP server<br/><i>[2+ replicas]</i>"]:::container
+        obs["Observability stack<br/><i>[proposed: OpenTelemetry]</i>"]:::infra
+    end
+    subgraph dz_data["Private cloud / data subnet"]
+        app_db[("Task and approval store<br/><i>[managed, HA]</i>")]:::database
+        audit[("Audit log store<br/><i>[WORM storage]</i>")]:::database
+        vault["Secrets vault"]:::infra
+    end
+    subgraph dz_ext["External: vendors and source systems"]
+        claude["Claude API<br/><i>[BAA-covered route]</i>"]:::ai
+        sources[["EHRs, scheduling, referral"]]:::external
+    end
+    browser -->|"HTTPS TLS 1.2+"| gw
+    gw -->|"HTTPS"| host
+    host -->|"mTLS"| executor
+    executor -->|"mTLS + bearer"| ehr_mcp
+    executor -->|"mTLS + bearer"| sched_mcp
+    executor -->|"mTLS + bearer"| write_mcp
+    executor -->|"TLS"| app_db
+    executor -.->|"TLS"| audit
+    executor -->|"TLS, workload identity"| vault
+    host -->|"egress proxy, TLS"| claude
+    ehr_mcp -->|"egress, TLS"| sources
+    sched_mcp -->|"egress, TLS"| sources
+    write_mcp -->|"egress, TLS"| sources
+    host -.->|"traces, metrics"| obs
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

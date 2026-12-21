@@ -1,0 +1,29 @@
+%% Deployment View: Core release runs as a CLI job on one host or container; the FastAPI service is an optional second process on the same image (proposed).
+flowchart LR
+    fde(["FDE / Operator"]):::person
+    subgraph env["Company environment / private network (proposed)"]
+        host["Batch host<br/><i>[Linux VM or container, Python 3.x]</i>"]:::infra
+        cli_runner["CLI batch runner<br/><i>[Python]</i>"]:::container
+        http_api["Extraction HTTP API<br/><i>[FastAPI, Could]</i>"]:::container
+        secrets["Secrets store<br/><i>[env var / vault]</i>"]:::infra
+        fileshare[/"Access-controlled file store"\]:::storage
+        egress["Egress proxy / firewall<br/><i>[allow api.anthropic.com]</i>"]:::infra
+    end
+    subgraph saas["Anthropic (external SaaS)"]
+        claude_api["Claude Messages API<br/><i>[Anthropic]</i>"]:::ai
+        batches_api["Claude Batches API<br/><i>[Anthropic, Could]</i>"]:::ai
+    end
+    fde -->|"SSH / CI job [SSO]"| host
+    host -->|"runs"| cli_runner
+    host -->|"runs (optional)"| http_api
+    secrets -->|"ANTHROPIC_API_KEY at runtime"| host
+    fileshare ==>|"read / write [mounted volume]"| cli_runner
+    cli_runner -->|"HTTPS"| egress
+    http_api -->|"HTTPS"| egress
+    egress -->|"TLS 1.2+"| claude_api
+    egress -.->|"TLS 1.2+"| batches_api
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

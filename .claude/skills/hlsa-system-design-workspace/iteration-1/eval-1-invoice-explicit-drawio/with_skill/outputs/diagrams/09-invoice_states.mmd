@@ -1,0 +1,21 @@
+%% Invoice Processing Lifecycle
+stateDiagram-v2
+    direction LR
+    state "Received" as received
+    state "Extracting (attempt 1)" as extracting
+    state "Validating" as validating
+    state "Retrying (attempt 2)" as retrying
+    state "Valid" as valid
+    state "Needs review" as needs_review
+    [*] --> received
+    received --> extracting : supported and readable
+    received --> needs_review : unsupported / unreadable
+    extracting --> validating : tool_use returned
+    extracting --> retrying : max_tokens / no tool_use
+    validating --> valid : passes
+    validating --> retrying : fails on attempt 1
+    retrying --> validating : corrected tool_use
+    validating --> needs_review : fails on attempt 2
+    retrying --> needs_review : API failure
+    valid --> [*]
+    needs_review --> [*] : handed to AP Clerk

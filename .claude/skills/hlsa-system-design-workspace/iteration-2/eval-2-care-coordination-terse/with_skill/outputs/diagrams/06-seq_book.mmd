@@ -1,0 +1,36 @@
+%% Sequence: book appointment with approval
+sequenceDiagram
+    autonumber
+    actor C as Care coordinator
+    participant H as MCP host service
+    participant X as Tool executor
+    participant D as Task and approval store
+    participant V as Secrets vault
+    participant W as Write-tools MCP server
+    participant S as Scheduling system
+    participant A as Audit log store
+    H->>X: tool_use book_appointment(slot, patient)
+    X->>D: save pending approval + idempotency key
+    X->>C: approval prompt: patient, provider, time, system
+    alt approved
+        C->>X: approve
+        X->>V: get user's OAuth token
+        opt token expired or revoked
+            X-->>C: re-authenticate (no admin fallback)
+        end
+        X->>W: tools/call book_appointment + idem key
+        W->>S: book as user + idem key
+        opt timeout, retry
+            X->>W: retry, same idem key
+            W->>S: dedupe on key, return existing booking
+        end
+        S-->>W: booking id
+        W-->>X: confirmed
+        X-)A: audit: write, approver, result
+        X-->>H: tool_result confirmed
+    else rejected or approval timeout
+        X->>D: mark rejected / expired
+        X-)A: audit: write rejected
+        X-->>H: is_error: not approved, nothing booked
+    end
+    H-->>C: confirmation or not-booked message

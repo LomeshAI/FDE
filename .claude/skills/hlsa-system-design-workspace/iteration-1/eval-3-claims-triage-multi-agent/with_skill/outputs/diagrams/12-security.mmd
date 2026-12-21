@@ -1,0 +1,47 @@
+%% Security and Trust Boundaries: Where claimant PII crosses trust boundaries and what protects each crossing
+flowchart LR
+    subgraph users["Corporate users (SSO)"]
+        adjuster(["Claims Adjuster"]):::person
+        idp[["Corporate IdP"]]:::external
+    end
+    subgraph platform["Triage platform trust zone"]
+        api_gw["API Gateway / WAF"]:::infra
+        approval_svc["Approval Service"]:::container
+        triage_engine["Triage Engine"]:::ai
+        tool_svc["Read-only Tool Service"]:::container
+        adapter["Legacy Adapter"]:::container
+        vault["Secrets Vault"]:::infra
+    end
+    subgraph restricted["Restricted data zone (PII, encrypted AES-256)"]
+        checkpoint_db[("Checkpoint Store")]:::database
+        triage_db[("Triage Records DB")]:::database
+        trace_store[("Trace and Audit Store")]:::database
+    end
+    subgraph carrier["Carrier systems of record"]
+        legacy[["Legacy Claims System"]]:::external
+    end
+    subgraph third["Untrusted / third-party: model provider"]
+        claude["Claude API"]:::ai
+    end
+    adjuster -->|"SSO + MFA"| idp
+    adjuster -->|"bearer token [TLS 1.2+]"| api_gw
+    api_gw -->|"authz: role + claim assignment [JWT]"| approval_svc
+    approval_svc -->|"resume (service identity) [mTLS]"| triage_engine
+    triage_engine -->|"read-only tool calls [mTLS]"| tool_svc
+    triage_engine -->|"minimum-necessary claim data, no retention terms (OQ-9) [TLS 1.2+]"| claude
+    tool_svc -->|"read service account [TLS]"| legacy
+    adapter -->|"write after recorded approval only [TLS]"| legacy
+    triage_engine ==>|"encrypted at rest"| checkpoint_db
+    approval_svc ==>|"decision + identity"| triage_db
+    triage_engine ==>|"audit events"| trace_store
+    vault -.->|"API key, DB creds"| triage_engine
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    style users stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style platform stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style restricted stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none
+    style carrier stroke:#CC0000,stroke-width:2px,stroke-dasharray:6 3,fill:none

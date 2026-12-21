@@ -1,0 +1,75 @@
+{
+  "expectations": [
+    {
+      "text": "Output is a single Markdown file",
+      "passed": true,
+      "evidence": "1 .md file(s)"
+    },
+    {
+      "text": "Functional requirements have unique IDs (>=5)",
+      "passed": true,
+      "evidence": "24 unique FR IDs"
+    },
+    {
+      "text": "Non-functional requirements have unique IDs (>=3)",
+      "passed": true,
+      "evidence": "13 unique NFR IDs"
+    },
+    {
+      "text": "Every user story has its own >=2 Given/When/Then criteria",
+      "passed": true,
+      "evidence": "10 story blocks; given-counts [3, 2, 3, 4, 5, 3, 3, 2, 2, 2]"
+    },
+    {
+      "text": "MoSCoW priorities used (Must and Should present)",
+      "passed": true,
+      "evidence": "checked Must/Should tokens"
+    },
+    {
+      "text": "Has an Open Questions section with content",
+      "passed": true,
+      "evidence": "2044 chars"
+    },
+    {
+      "text": "Has an Assumptions section with content",
+      "passed": true,
+      "evidence": "920 chars"
+    },
+    {
+      "text": "Requirements are traced to sources (Source column + inferred/derived tags)",
+      "passed": true,
+      "evidence": "Source column + inferred/derived tags"
+    },
+    {
+      "text": "Customer signature capture is a Must",
+      "passed": true,
+      "evidence": "line with signature+Must"
+    },
+    {
+      "text": "Offline operation with later sync is a requirement",
+      "passed": true,
+      "evidence": "offline + sync"
+    },
+    {
+      "text": "Route optimisation / parts inventory listed out of scope",
+      "passed": true,
+      "evidence": "route in Out of Scope/Non-Goals"
+    },
+    {
+      "text": "Includes a Mermaid diagram",
+      "passed": true,
+      "evidence": "mermaid fence"
+    },
+    {
+      "text": "Cites meeting-notes.txt as a source",
+      "passed": true,
+      "evidence": "filename present"
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "total": 13,
+    "pass_rate": 1.0
+  }
+}

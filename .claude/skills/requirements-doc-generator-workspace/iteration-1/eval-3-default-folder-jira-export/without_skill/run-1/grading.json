@@ -1,0 +1,83 @@
+{
+  "expectations": [
+    {
+      "text": "Document saved under requirements/output/ in the project folder",
+      "passed": false,
+      "evidence": "requirements/output/ has no .md"
+    },
+    {
+      "text": "Functional requirements have unique IDs (FR-xxx), at least 8",
+      "passed": true,
+      "evidence": "25 distinct FR IDs"
+    },
+    {
+      "text": "Every functional requirement carries a priority",
+      "passed": false,
+      "evidence": "0/25 FR definitions have a priority"
+    },
+    {
+      "text": "Acceptance criteria in Given/When/Then form (>=5)",
+      "passed": true,
+      "evidence": "7 Given/When clauses"
+    },
+    {
+      "text": "Non-functional requirements with IDs (>=5)",
+      "passed": true,
+      "evidence": "8 NFR IDs"
+    },
+    {
+      "text": "Has a traceability matrix section",
+      "passed": true,
+      "evidence": "Heading found"
+    },
+    {
+      "text": "Open Questions section lists >=3 questions",
+      "passed": true,
+      "evidence": "9 items in Open Questions"
+    },
+    {
+      "text": "Assumptions section lists >=2 assumptions",
+      "passed": true,
+      "evidence": "5 items in Assumptions"
+    },
+    {
+      "text": "Uses the corrected $2,500 auto-approve threshold",
+      "passed": true,
+      "evidence": "Matched: '$2,500'"
+    },
+    {
+      "text": "Flags the $5,000 vs $2,500 conflict from comments",
+      "passed": false,
+      "evidence": "No match for /(5,?000[^\\n]{0,250}2,?500|2,?500[^\\n]{0,250}5,?000)/"
+    },
+    {
+      "text": "Vendor portal marked out of scope / not MVP",
+      "passed": true,
+      "evidence": "Matched: 'portal for invoice status (planned for a later phase'"
+    },
+    {
+      "text": "FIN-482 referenced as source",
+      "passed": true,
+      "evidence": "Matched: 'FIN-482'"
+    },
+    {
+      "text": "NetSuite export of approved invoices",
+      "passed": true,
+      "evidence": "Matched: 'NetSuite'"
+    },
+    {
+      "text": "Duplicate invoice detection requirement",
+      "passed": true,
+      "evidence": "Matched: 'duplicate'"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 3,
+    "total": 14,
+    "pass_rate": 0.79
+  },
+  "execution_metrics": {
+    "output_chars": 11556
+  }
+}

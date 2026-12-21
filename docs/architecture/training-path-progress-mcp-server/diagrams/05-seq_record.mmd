@@ -1,0 +1,21 @@
+%% Sequence: record progress with confirmation
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant C as AI client
+    participant S as MCP server
+    participant P as Progress store
+    L->>C: I finished M02
+    C->>S: record_progress(alice, M02, completed)
+    S->>P: read learner record
+    alt prerequisites not completed
+        S-->>C: error: names missing modules
+    else prerequisites met
+        S-->>C: preview, nothing written
+        C-->>L: confirm the change?
+        L->>C: yes
+        C->>S: record_progress(..., confirm=true)
+        Note over S,P: Lock, then write temp file and replace
+        S->>P: atomic write
+        S-->>C: written, from and to status
+    end

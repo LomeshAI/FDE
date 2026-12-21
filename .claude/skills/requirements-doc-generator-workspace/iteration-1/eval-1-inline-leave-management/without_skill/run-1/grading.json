@@ -1,0 +1,68 @@
+{
+  "expectations": [
+    {
+      "text": "Document saved under requirements/output/ in the project folder",
+      "passed": false,
+      "evidence": "requirements/output/ has no .md"
+    },
+    {
+      "text": "Functional requirements have unique IDs (FR-xxx), at least 8",
+      "passed": true,
+      "evidence": "40 distinct FR IDs"
+    },
+    {
+      "text": "Every functional requirement carries a priority",
+      "passed": true,
+      "evidence": "40/40 FR definitions have a priority"
+    },
+    {
+      "text": "Acceptance criteria in Given/When/Then form (>=5)",
+      "passed": true,
+      "evidence": "8 Given/When clauses"
+    },
+    {
+      "text": "Non-functional requirements with IDs (>=5)",
+      "passed": true,
+      "evidence": "8 NFR IDs"
+    },
+    {
+      "text": "Has a traceability matrix section",
+      "passed": true,
+      "evidence": "Heading found"
+    },
+    {
+      "text": "Open Questions section lists >=3 questions",
+      "passed": true,
+      "evidence": "10 items in Open Questions"
+    },
+    {
+      "text": "Assumptions section lists >=2 assumptions",
+      "passed": true,
+      "evidence": "5 items in Assumptions"
+    },
+    {
+      "text": "Medical certificate required for sick leave over 2 days",
+      "passed": true,
+      "evidence": "Matched: 'Medical certificate upload for sick leave longer than 2 days'"
+    },
+    {
+      "text": "Payroll integration for unpaid leave deductions",
+      "passed": true,
+      "evidence": "Matched: 'unpaid leave data to payroll'"
+    },
+    {
+      "text": "Accrual rate flagged as an open question or proposed value",
+      "passed": true,
+      "evidence": "Matched: 'accrual?'"
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 1,
+    "total": 11,
+    "pass_rate": 0.91
+  },
+  "execution_metrics": {
+    "output_chars": 15241
+  }
+}

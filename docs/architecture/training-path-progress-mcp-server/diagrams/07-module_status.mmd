@@ -1,0 +1,14 @@
+%% Module Status Lifecycle (per learner)
+stateDiagram-v2
+    direction LR
+    state "Not started" as not_started
+    state "In progress" as in_progress
+    state "Blocked" as blocked
+    state "Completed" as completed
+    [*] --> not_started
+    not_started --> in_progress : record_progress
+    in_progress --> blocked : record_progress + note
+    blocked --> in_progress : unblocked
+    in_progress --> completed : prerequisites completed
+    completed --> in_progress : reopened
+    completed --> [*]

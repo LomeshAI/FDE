@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor C as Coordinator
+    participant UI as Web UI / BFF
+    participant O as Agent Orchestrator
+    participant CL as Claude API
+    participant G as Tool Gateway
+    participant E as EHR MCP server
+    participant S as Scheduling MCP server
+    participant TB as Token Broker / Vault
+    participant A as Audit log
+
+    C->>UI: "Prepare discharge for patient X, find cardiology follow-up next week"
+    UI->>O: task (user session)
+    O->>O: load discharge-summary Skill (FR-005)
+    O->>G: read resource patient://X/summary
+    G->>G: policy check (scope, allowlist)
+    G->>E: resources/read + user access token
+    E->>TB: downstream token for user, EHR A/B
+    TB-->>E: token (stays server-side)
+    E->>E: query EHR A + EHR B, project fields, diff
+    E-->>G: summary (source_ehr, divergence_flags)
+    G->>G: trim + untrusted envelope
+    G->>A: audit read (user, patient, resource, status)
+    O->>CL: messages + Skill + summary
+    CL-->>O: tool_use find_slots(cardiology, follow_up, dates)
+    O->>G: find_slots
+    G->>S: tools/call + user access token
+    S->>TB: downstream tokens (sched 1-3)
+    par fan-out with 10 s timeout each
+        S->>S: adapter 1
+    and
+        S->>S: adapter 2
+    and
+        S->>S: adapter 3 (times out)
+    end
+    S-->>G: slots + unavailable_systems=[sched_3]
+    G->>A: audit read
+    G-->>O: tool_result
+    O->>CL: tool_result
+    CL-->>O: discharge summary + slot options
+    O-->>UI: stream answer
+    UI-->>C: summary, slots, "Scheduling 3 unavailable"

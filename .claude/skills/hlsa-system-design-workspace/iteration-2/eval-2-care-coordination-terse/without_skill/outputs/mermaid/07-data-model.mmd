@@ -1,0 +1,77 @@
+erDiagram
+    USER ||--o{ SESSION : opens
+    SESSION ||--o{ TASK : contains
+    TASK ||--o{ TOOL_CALL : issues
+    TOOL_CALL ||--o| APPROVAL_REQUEST : "write calls require"
+    APPROVAL_REQUEST ||--o| APPROVAL_DECISION : receives
+    TOOL_CALL ||--o| IDEMPOTENCY_RECORD : "write calls reserve"
+    TOOL_CALL ||--|{ AUDIT_RECORD : produces
+    APPROVAL_DECISION ||--|| AUDIT_RECORD : produces
+    PATIENT_LINK ||--o{ TOOL_CALL : "referenced by"
+
+    USER {
+        string user_id PK
+        string idp_subject
+        string role
+    }
+    SESSION {
+        string session_id PK
+        string user_id FK
+        datetime started_at
+    }
+    TASK {
+        string task_id PK
+        string session_id FK
+        string skill_version
+        int tool_call_count
+        string status
+    }
+    TOOL_CALL {
+        string call_id PK
+        string task_id FK
+        string tool_name
+        string server
+        string patient_ref
+        json inputs_redacted
+        string status
+        int attempts
+        datetime started_at
+    }
+    APPROVAL_REQUEST {
+        string approval_id PK
+        string call_id FK
+        string action_hash
+        json display_summary
+        datetime expires_at
+    }
+    APPROVAL_DECISION {
+        string approval_id PK
+        string approver_id
+        string decision
+        datetime decided_at
+    }
+    IDEMPOTENCY_RECORD {
+        string idem_key PK
+        string action_hash
+        string status
+        string backend_ref
+        datetime created_at
+    }
+    AUDIT_RECORD {
+        string audit_id PK
+        string prev_hash
+        string record_hash
+        string user_id
+        string approver_id
+        string tool_name
+        string patient_ref
+        json inputs_redacted
+        string result_status
+        datetime ts
+    }
+    PATIENT_LINK {
+        string patient_ref PK
+        string ehr_a_mrn
+        string ehr_b_mrn
+        string match_source
+    }

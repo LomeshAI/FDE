@@ -1,0 +1,26 @@
+%% Sequence: create a follow-up
+sequenceDiagram
+    autonumber
+    actor T as Trainer
+    participant C as AI client
+    participant S as MCP server
+    participant P as Progress store
+    participant B as bd CLI
+    T->>C: Raise a task to get Bob an API key
+    C->>S: create_followup(title, ..., confirm=true)
+    S->>P: look up idempotency key
+    alt key exists
+        S-->>C: existing item, duplicate=true
+    else new, target=local
+        S->>P: append follow-up FU-nnn
+        S-->>C: created item
+    else new, target=beads
+        S->>B: bd create --json (timeout 60 s)
+        alt success
+            B-->>S: bead id
+            S->>P: store item with bead id
+            S-->>C: created item
+        else failure
+            S-->>C: actionable error, nothing stored
+        end
+    end

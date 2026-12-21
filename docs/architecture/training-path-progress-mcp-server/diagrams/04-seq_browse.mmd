@@ -1,0 +1,23 @@
+%% Sequence: find and study a module
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant C as AI client
+    participant S as MCP server
+    participant M as Module files
+    participant P as Progress store
+    L->>C: What covers prompt caching?
+    C->>S: search_content(query)
+    S->>M: load and parse modules
+    S-->>C: ranked hits + snippets (paged)
+    C->>S: list_modules(learner, limit, cursor)
+    S->>P: read learner status
+    S-->>C: modules + status + prerequisites_met
+    C->>S: get_module(id)
+    alt id found
+        S-->>C: content, exercises, criteria
+    else unknown id
+        S-->>C: error: not found, call list_modules
+    end
+    Note over S: Every result passes the redactor
+    C-->>L: answer

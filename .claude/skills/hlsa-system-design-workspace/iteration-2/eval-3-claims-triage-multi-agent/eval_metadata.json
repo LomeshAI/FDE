@@ -1,0 +1,23 @@
+{
+  "eval_id": 3,
+  "eval_name": "claims-triage-multi-agent",
+  "prompt": "We're starting engineering on docs/usecase/PRD-commercial-claims-triage.md. Produce the high-level solution architecture: drawio diagrams plus mermaid versions we can paste into the repo, and the design doc explaining the decisions.",
+  "assertions": [
+    "Exactly one .drawio file produced",
+    "draw.io file is valid XML with >= 6 pages (one per diagram)",
+    "draw.io pack finalized via draw.io MCP (editor link saved, connectors routed)",
+    "At least 6 Mermaid diagrams provided",
+    "All Mermaid diagrams parse without syntax errors",
+    "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+    "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+    "Architecture decisions recorded with ids (>= 3)",
+    ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+    "Has Security and Deployment sections",
+    "Has an Open Questions section",
+    "Unspecified technology choices labelled proposed/assumption",
+    "Diagrams show router, orchestrator and the 4 specialist workers",
+    "Diagrams show the adjuster approval gate",
+    "Diagrams show checkpointing and manual-queue fallback",
+    "Includes a claim lifecycle state diagram"
+  ]
+}

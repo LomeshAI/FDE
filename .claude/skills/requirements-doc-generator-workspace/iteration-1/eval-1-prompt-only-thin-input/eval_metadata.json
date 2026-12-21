@@ -1,0 +1,17 @@
+{
+  "eval_id": 1,
+  "eval_name": "eval-1-prompt-only-thin-input",
+  "prompt": "need a PRD for this: we want to add a 'save for later' wishlist to our ecommerce site so logged in users can save products and get an email when the price drops. guests should be nudged to sign up.",
+  "assertions": [
+    "Output is a single Markdown file",
+    "Functional requirements have unique IDs (>=5)",
+    "Non-functional requirements have unique IDs (>=3)",
+    "Every user story has its own >=2 Given/When/Then criteria",
+    "MoSCoW priorities used (Must and Should present)",
+    "Has an Open Questions section with content",
+    "Has an Assumptions section with content",
+    "Requirements are traced to sources (Source column + inferred/derived tags)",
+    "Price-drop threshold/frequency raised in Open Questions or Assumptions",
+    "Guest sign-up nudge captured as a requirement"
+  ]
+}

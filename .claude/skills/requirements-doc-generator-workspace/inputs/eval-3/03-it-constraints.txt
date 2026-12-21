@@ -1,0 +1,1 @@
+IT constraints: SSO via Azure AD mandatory. Data must stay in EU region. Payroll export is a CSV that Workday imports monthly.

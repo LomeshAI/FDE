@@ -1,0 +1,35 @@
+%% Sequence: approved booking or referral
+sequenceDiagram
+    autonumber
+    actor C as Coordinator / approver
+    participant LLM as Claude API
+    participant H as Host service
+    participant G as Tool gateway
+    participant DB as Approval store
+    participant W as Write-actions MCP server
+    participant X as Scheduling / referral system
+    participant A as Audit service
+    LLM-->>H: tool_use book_appointment(slot, patient)
+    H->>G: execute write tool
+    G->>DB: save pending action + idempotency key
+    G->>C: approval prompt: patient, provider, time, system
+    alt approved
+        C->>G: approve
+        G->>DB: status approved, approver recorded
+        G->>W: tools/call with idempotency key
+        W->>X: book as user
+        opt timeout then retry
+            G->>W: retry, same idempotency key
+            Note over W: Key already executed: return original result
+        end
+        W-->>G: confirmation ref
+    else rejected or approval timeout
+        G->>DB: status rejected / expired
+        Note over G: Nothing executed
+    else validation error from target
+        W-->>G: is_error: missing field X
+        Note over G,H: No blind retry: model asks coordinator
+    end
+    G-)A: audit: user, tool, inputs, approver, result
+    G-->>H: tool_result
+    H->>LLM: tool_result

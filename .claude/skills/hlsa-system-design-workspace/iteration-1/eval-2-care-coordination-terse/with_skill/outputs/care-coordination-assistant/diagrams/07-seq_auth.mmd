@@ -1,0 +1,27 @@
+%% Sequence: per-user identity and denials
+sequenceDiagram
+    autonumber
+    actor C as Coordinator
+    participant IDP as Identity provider
+    participant H as Host service
+    participant G as Tool gateway
+    participant E as EHR MCP server
+    participant V as Token vault
+    participant EHR as EHR A
+    participant A as Audit service
+    C->>IDP: SSO sign-in + consent per system
+    IDP-)V: store user's refresh tokens
+    C->>H: request (session)
+    H->>G: resource read for patient Y
+    G->>E: call with user access token (aud = EHR MCP)
+    E->>E: validate OAuth 2.1 token
+    E->>V: get user's EHR A token
+    alt token expired or revoked
+        E-->>G: is_error: re-authentication required
+        G->>C: re-authenticate prompt (no fallback credential)
+    else user not authorised for patient
+        E->>EHR: GET summary as user
+        EHR-->>E: 403
+        E-->>G: is_error: access denied, no PHI
+    end
+    G-)A: audit denied attempt

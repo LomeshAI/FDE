@@ -1,0 +1,32 @@
+%% Sequence: extract and validate one invoice with one retry
+sequenceDiagram
+    autonumber
+    participant Run as CLI batch runner
+    participant Pipe as Extraction pipeline
+    participant Claude as Claude Messages API
+    participant Val as Invoice validator
+    participant Cost as Cost log
+    participant Out as Valid output
+    participant Rev as needs_review output
+    Run->>Pipe: process(invoice.pdf)
+    Pipe->>Claude: messages.create(document block, tool_choice=record_invoice)
+    Claude-->>Pipe: tool_use input + usage
+    Pipe-)Cost: log attempt 1 tokens + cost
+    Pipe->>Val: Invoice.model_validate(input)
+    alt valid on attempt 1
+        Val-->>Pipe: ok
+        Pipe-)Out: write invoice JSON
+    else invalid on attempt 1
+        Val-->>Pipe: errors (e.g. subtotal + tax != total)
+        Pipe->>Claude: tool_result is_error=true with all errors
+        Claude-->>Pipe: corrected tool_use + usage
+        Pipe-)Cost: log attempt 2 tokens + cost
+        Pipe->>Val: validate again
+        alt valid on attempt 2
+            Pipe-)Out: write invoice JSON
+        else still invalid
+            Pipe-)Rev: file, errors, attempts=2, raw response
+        end
+    end
+    Note over Pipe,Claude: Never a third call (NFR-003, BR-006)
+    Pipe-->>Run: outcome

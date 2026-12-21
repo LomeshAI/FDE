@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    participant BR as Batch Runner
+    participant BS as BatchSubmitter
+    participant BA as Message Batches API
+    participant V as InvoiceValidator
+    participant RC as RetryController
+    participant R as OutputRouter
+
+    BR->>BS: submit(all invoices)
+    BS->>BA: batches.create(requests, custom_id = invoice_id)
+    BA-->>BS: batch_id
+    loop until processing_status is ended
+        BS->>BA: retrieve(batch_id)
+    end
+    BA-->>BS: results per custom_id with usage
+    BS->>V: validate(each result)
+    V-->>BS: Invoice or errors
+    BS->>RC: failed items, retry once
+    RC->>V: validate(retry result)
+    BS->>R: route valid or needs_review
+    BR->>BS: summary with batch price multiplier

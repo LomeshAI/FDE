@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    participant CLI as CLI Runner
+    participant P as InvoiceProcessor
+    participant B as ContentBlockBuilder
+    participant C as ClaudeClient
+    participant API as Claude Messages API
+    participant V as InvoiceValidator
+    participant T as UsageCostTracker
+    participant R as OutputRouter
+
+    CLI->>P: process(file)
+    P->>B: build_block(file)
+    B-->>P: document or image block
+    P->>C: extract(block, attempt=1)
+    C->>API: messages.create(system, tools=[record_invoice], tool_choice=record_invoice)
+    API-->>C: content with tool_use, usage, stop_reason
+    C->>T: log(invoice_id, attempt 1, tokens, cost)
+    C-->>P: tool_use.input, or failure if max_tokens or API error
+    P->>V: validate(input)
+    V-->>P: Invoice or errors
+    alt errors after attempt 1
+        P->>C: retry(tool_result is_error=true, all errors)
+        C->>API: messages.create(history + tool_result)
+        API-->>C: content with tool_use, usage
+        C->>T: log(invoice_id, attempt 2, tokens, cost)
+        C-->>P: tool_use.input
+        P->>V: validate(input 2)
+        V-->>P: Invoice or errors, no third attempt
+    end
+    alt valid
+        P->>R: write_valid(record)
+    else still invalid or unrecoverable
+        P->>R: write_review(file, errors, attempts, raw response)
+    end
+    Note over CLI,T: After the last invoice
+    CLI->>T: summary()
+    T-->>CLI: invoice count, valid, review, tokens, total and average cost

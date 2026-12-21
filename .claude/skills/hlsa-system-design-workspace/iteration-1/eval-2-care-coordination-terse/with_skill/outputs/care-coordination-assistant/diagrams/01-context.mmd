@@ -1,0 +1,24 @@
+%% System Context: Users, enterprise systems and vendors around the Care-Coordination Assistant
+flowchart LR
+    coordinator(["Care coordinator"]):::person
+    approver(["Approver"]):::person
+    compliance(["Compliance officer"]):::person
+    cca["Care-Coordination Assistant"]:::system
+    idp[["Identity provider<br/><i>[OIDC / OAuth 2.1]</i>"]]:::external
+    claude[["Claude API<br/><i>[BAA-covered route]</i>"]]:::external
+    ehr_a[["EHR A"]]:::external
+    ehr_b[["EHR B"]]:::external
+    sched_sys[["Scheduling systems 1-3"]]:::external
+    referral_dest[["Referral destination"]]:::external
+    coordinator -->|"Requests, reviews output [HTTPS]"| cca
+    approver -->|"Approves writes [HTTPS]"| cca
+    compliance -->|"Audit queries [HTTPS]"| cca
+    cca -->|"SSO, per-user tokens"| idp
+    cca -->|"Tool-use loop [HTTPS]"| claude
+    cca -->|"Read patient summary [per-user OAuth]"| ehr_a
+    cca -->|"Read patient summary [per-user OAuth]"| ehr_b
+    cca -->|"Find slots, book [per-user OAuth]"| sched_sys
+    cca -->|"Create referral [per-user OAuth]"| referral_dest
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

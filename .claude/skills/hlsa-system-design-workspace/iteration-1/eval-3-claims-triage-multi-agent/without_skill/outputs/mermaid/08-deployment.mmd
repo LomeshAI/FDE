@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph corp["Carrier corporate network"]
+        users(["Adjusters, SIU, ops, compliance"])
+        legacy[("Legacy claims system")]
+        pas[("Policy admin system")]
+        docrepo[("Document repository")]
+        idp["Identity provider (OIDC)"]
+    end
+
+    subgraph vpc["Private cloud VPC"]
+        subgraph k8s["Kubernetes cluster"]
+            ing["Internal ingress / WAF"]
+            wbpod["workbench-ui + bff<br/>2+ replicas"]
+            apipod["triage-api<br/>2+ replicas"]
+            workers["triage-workers<br/>LangGraph runtime, HPA on queue depth"]
+            adapterpod["legacy-adapter<br/>singleton poller + leader election"]
+            pubpod["outcome-publisher<br/>2 replicas"]
+            otel["otel-collector"]
+        end
+        mq[["Managed message queue<br/>events, retry, DLQ"]]
+        pg[("Managed Postgres HA<br/>checkpointer + operational DB")]
+        s3[("Object storage, SSE AES-256")]
+        audit[("WORM audit bucket")]
+        dw[("Reporting warehouse + BI")]
+        kms["KMS / secrets manager"]
+        egress["Egress proxy, allow-list"]
+    end
+
+    claude["Claude API"]
+
+    users --> ing --> wbpod --> apipod
+    idp -.-> ing
+    adapterpod <--> legacy
+    adapterpod --> mq --> workers
+    workers --> pg
+    workers --> s3
+    workers --> pas
+    workers --> docrepo
+    workers --> egress --> claude
+    pubpod --> pg
+    pubpod --> adapterpod
+    workers --> otel --> dw
+    pg -.-> audit
+    kms -.-> workers

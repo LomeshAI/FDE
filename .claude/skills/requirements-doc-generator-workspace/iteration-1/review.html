@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "requirements-doc-generator", "runs": [{"id": "eval-1-prompt-only-thin-input-with_skill-run-1", "prompt": "need a PRD for this: we want to add a 'save for later' wishlist to our ecommerce site so logged in users can save products and get an email when the price drops. guests should be nudged to sign up.", "eval_id": 1, "outputs": [{"name": "PRD-save-for-later-wishlist.md", "type": "text", "content": "# PRD: Save for Later Wishlist with Price-Drop Alerts\n\n| Field | Value |\n|---|---|\n| Document status | Draft |\n| Version | 0.1 |\n| Date | 2026-12-18 |\n| Author | Prepared by Claude for the requester |\n| Sources | prompt |\n\n## 1. Overview\nAdd a \"Save for later\" wishlist to the ecommerce site. Logged-in users can save products to a personal wishlist and get an email when the price of a saved product drops. Guests who try to save a product are prompted to sign up or log in, which turns the wishlist into a way to get more people to register.\n\n## 2. Problem Statement\nShoppers who find products they are interested in but are not ready to buy have no way to keep track of them on the site, so they leave and may not come back. The business also has no signal of purchase intent it can act on, such as telling the shopper when the price falls. Guests have no strong reason to create an account. (The prompt does not describe the current pain point; this statement is inferred from the feature request.)\n\n## 3. Goals and Success Metrics\n| Goal | Metric | Target | Source |\n|---|---|---|---|\n| Let logged-in users keep products for later | % of active logged-in users with 1 or more wishlist items | To be agreed (proposed: 15% within 90 days of launch) | inferred |\n| Bring users back with price-drop alerts | Click-through rate of price-drop emails | To be agreed (proposed: 10% or more) | inferred |\n| Turn alerts into sales | Conversion rate from price-drop email click to order within 7 days | To be agreed (proposed: 5% or more) | inferred |\n| Get more guests to sign up | Guest sign-up rate from the wishlist prompt | To be agreed (proposed: 8% of prompts shown) | inferred |\n\n### Non-Goals\n- Wishlists that guests can use without an account (guests are nudged to sign up instead).\n- Shared, public or gift-registry wishlists.\n- Alerts for anything other than price drops, such as back-in-stock alerts (see Open Questions).\n- Push notifications and SMS; email is the only alert channel in this release.\n\n## 4. Stakeholders and Personas\n| Persona / Stakeholder | Description | Key needs |\n|---|---|---|\n| Logged-in shopper | Registered customer browsing the site | Save products quickly, view and manage the wishlist, hear about price drops |\n| Guest shopper | Visitor without an account or not logged in | Understand the benefit of saving and sign up with little effort, without losing the product they wanted to save |\n| Product owner / ecommerce team | Owns the site roadmap | Higher engagement, sign-ups and conversion |\n| Marketing / CRM team | Owns customer email | Price-drop emails that are on brand, comply with consent rules and can be measured |\n| Customer support | Handles customer queries | Clear rules to explain alert behaviour and unsubscribing |\n\n## 5. Scope\n### In Scope\n- A \"Save for later\" control on product listing and product detail pages (from prompt: \"save products\"; placement inferred).\n- A wishlist page where logged-in users can view and remove saved products and move them to the cart.\n- Detecting price drops on saved products and sending email alerts to logged-in users.\n- Email preference controls (opt in or out of price-drop alerts) and unsubscribe.\n- A sign-up / log-in prompt for guests who try to save a product, with the product saved automatically once they finish.\n\n### Out of Scope\n- Guest wishlists stored in cookies or local storage (the prompt says guests should be nudged to sign up).\n- Multiple named wishlists per user (could be considered later).\n- Price-drop alerts on products that are not in the wishlist.\n- Native mobile app support (unless the app already shares the web account; see Open Questions).\n\n## 6. User Stories and Acceptance Criteria\n**US-001: Save a product for later** (Must \u00c2\u00b7 prompt)\nAs a logged-in shopper, I want to save a product to my wishlist so that I can come back to it later without searching again.\n- *Given* I am logged in and viewing a product, *when* I select \"Save for later\", *then* the product is added to my wishlist and the control changes to a \"Saved\" state.\n- *Given* the product is already in my wishlist, *when* I select the \"Saved\" control, *then* the product is removed from my wishlist and the control goes back to \"Save for later\".\n- *Given* my wishlist has reached the maximum number of items, *when* I try to save another product, *then* I see a message explaining the limit and the product is not added.\n\n**US-002: View and manage my wishlist** (Must \u00c2\u00b7 inferred)\nAs a logged-in shopper, I want to see all my saved products in one place so that I can compare them, remove them or buy them.\n- *Given* I have saved products, *when* I open my wishlist, *then* I see each product's name, image, current price, availability and the price at the time I saved it.\n- *Given* I am on my wishlist, *when* I select \"Move to cart\" on an in-stock item, *then* it is added to my cart and stays in or leaves the wishlist according to BR-006.\n- *Given* a saved product has been discontinued or is out of stock, *when* I view my wishlist, *then* the item is shown as unavailable and \"Move to cart\" is disabled.\n- *Given* my wishlist is empty, *when* I open it, *then* I see an empty-state message with a link to continue shopping.\n\n**US-003: Get an email when a saved product's price drops** (Must \u00c2\u00b7 prompt)\nAs a logged-in shopper, I want an email when the price of a product in my wishlist drops so that I can buy it at a better price.\n- *Given* I have opted in to price-drop alerts and a saved product's price falls by at least the minimum threshold, *when* the price change is detected, *then* I receive one email showing the product, the old price, the new price and a link to the product.\n- *Given* the price drops but by less than the minimum threshold, *when* the change is detected, *then* no email is sent.\n- *Given* I have opted out of price-drop alerts, *when* a saved product's price drops, *then* no email is sent.\n- *Given* several of my saved products drop in price on the same day, *when* alerts are sent, *then* I receive them according to the frequency rule in BR-004 and not one email per product.\n\n**US-004: Guest is nudged to sign up when saving** (Must \u00c2\u00b7 prompt)\nAs a guest shopper, I want to be told why I should sign up when I try to save a product so that I can decide to create an account and keep the product.\n- *Given* I am not logged in, *when* I select \"Save for later\", *then* I see a prompt explaining the benefits (saved items across devices, price-drop alerts) with options to sign up or log in.\n- *Given* I complete sign-up or log-in from the prompt, *when* I return to the page, *then* the product I tried to save is in my wishlist and I see a confirmation.\n- *Given* I dismiss the prompt, *when* I continue browsing, *then* nothing is saved and I can keep shopping without being blocked.\n\n**US-005: Manage price-drop alert preferences** (Must \u00c2\u00b7 inferred)\nAs a logged-in shopper, I want to control whether I get price-drop emails so that I only receive emails I want.\n- *Given* I am in my account settings, *when* I turn price-drop alerts off, *then* no further price-drop emails are sent to me.\n- *Given* I receive a price-drop email, *when* I select the unsubscribe link, *then* I am unsubscribed from price-drop alerts without having to log in.\n\n**US-006: Wishlist works across devices** (Should \u00c2\u00b7 inferred)\nAs a logged-in shopper, I want my wishlist on every device I log in on so that I can save on mobile and buy on desktop.\n- *Given* I saved a product on one device, *when* I log in on another device, *then* the same product appears in my wishlist.\n- *Given* I removed a product on one device, *when* I open my wishlist on another device, *then* the product no longer appears.\n\n## 7. Functional Requirements\n| ID | Requirement | Priority | Related story | Source |\n|---|---|---|---|---|\n| FR-001 | The system shall display a \"Save for later\" control on each product detail page. | Must | US-001 | prompt |\n| FR-002 | The system shall display a \"Save for later\" control on each product tile in product listing and search results pages. | Should | US-001 | inferred |\n| FR-003 | The system shall add the product to the logged-in user's wishlist when the user selects \"Save for later\". | Must | US-001 | prompt |\n| FR-004 | The system shall show a \"Saved\" state on the control for products already in the logged-in user's wishlist. | Must | US-001 | inferred |\n| FR-005 | The system shall remove the product from the wishlist when the user selects the \"Saved\" control or \"Remove\" on the wishlist page. | Must | US-001, US-002 | inferred |\n| FR-006 | The system shall prevent duplicate entries of the same product (and variant) in a user's wishlist. | Must | US-001 | inferred |\n| FR-007 | The system shall limit each wishlist to a configurable maximum number of items (proposed default: 100) and show a message when the limit is reached. | Should | US-001 | inferred |\n| FR-008 | The system shall provide a wishlist page, reachable from the account menu and site header, listing all saved products. | Must | US-002 | inferred |\n| FR-009 | The system shall show for each wishlist item the product name, image, current price, availability and the price when it was saved. | Must | US-002 | inferred |\n| FR-010 | The system shall let the user add an in-stock wishlist item to the cart from the wishlist page. | Should | US-002 | inferred |\n| FR-011 | The system shall mark discontinued or out-of-stock wishlist items as unavailable and disable \"Move to cart\" for them. | Must | US-002 | inferred |\n| FR-012 | The system shall store wishlists against the user account so they are the same on every device the user logs in on. | Should | US-006 | inferred |\n| FR-013 | The system shall detect when the selling price of a wishlisted product (or saved variant) drops below the last price used as the alert baseline. | Must | US-003 | prompt |\n| FR-014 | The system shall send a price-drop email to each opted-in user who has the product in their wishlist when the drop meets the minimum threshold in BR-003. | Must | US-003 | prompt |\n| FR-015 | The price-drop email shall include the product name, image, previous price, new price, and a link to the product page. | Must | US-003 | inferred |\n| FR-016 | The system shall combine multiple price drops for the same user into a single email according to BR-004. | Should | US-003 | inferred |\n| FR-017 | The system shall not send a price-drop email for a product the user has removed from the wishlist or that is out of stock. | Must | US-003 | inferred |\n| FR-018 | The system shall let logged-in users opt in to or out of price-drop emails in their account settings. | Must | US-005 | inferred |\n| FR-019 | Every price-drop email shall contain a one-click unsubscribe link that works without logging in. | Must | US-005 | inferred |\n| FR-020 | The system shall show guests a sign-up / log-in prompt explaining the wishlist benefits when they select \"Save for later\". | Must | US-004 | prompt |\n| FR-021 | The system shall add the product the guest tried to save to their wishlist automatically after they complete sign-up or log-in from the prompt. | Must | US-004 | inferred |\n| FR-022 | The system shall let guests dismiss the prompt and keep browsing without saving the product. | Must | US-004 | inferred |\n| FR-023 | The system shall record analytics events for: product saved, product removed, guest prompt shown, guest prompt converted, price-drop email sent, opened and clicked, and wishlist item purchased. | Should | US-001, US-003, US-004 | inferred |\n\n## 8. Non-Functional Requirements\n| ID | Category | Requirement (measurable) | Priority | Source |\n|---|---|---|---|---|\n| NFR-001 | Performance | Saving or removing a product shall complete and update the control within 500 ms at the 95th percentile. | Should | inferred |\n| NFR-002 | Performance | The wishlist page with up to 100 items shall load within 2 s at the 95th percentile. | Should | inferred |\n| NFR-003 | Timeliness | Price-drop emails shall be sent within 24 hours of the price change being published. | Should | inferred |\n| NFR-004 | Security | Wishlist read and write operations shall only be allowed for the authenticated owner of the wishlist. | Must | inferred |\n| NFR-005 | Privacy / Compliance | Price-drop emails shall only be sent to users with valid marketing or alert consent, and shall follow applicable email and data-protection rules (for example GDPR, CAN-SPAM). Unsubscribes shall take effect within 24 hours. | Must | inferred |\n| NFR-006 | Accessibility | The save control, guest prompt and wishlist page shall meet WCAG 2.1 AA, including keyboard operation and screen-reader labels that announce saved / not saved state. | Must | inferred |\n| NFR-007 | Scalability | Price-drop processing shall handle a single price change on a product saved by up to 100,000 users without delaying other email traffic. | Should | inferred |\n| NFR-008 | Availability | Wishlist functions shall have 99.9% monthly availability, and a wishlist outage shall not stop browsing, cart or checkout. | Should | inferred |\n| NFR-009 | Email deliverability | Price-drop emails shall be sent through the existing email service with standard sender authentication (SPF, DKIM, DMARC). | Should | inferred |\n\n## 9. User / System Flow\n```mermaid\nflowchart TD\n    A[Shopper selects Save for later] --> B{Logged in?}\n    B -- Yes --> C[Add product to wishlist]\n    C --> D[Show Saved state]\n    B -- No --> E[Show sign-up / log-in prompt]\n    E -- Dismiss --> F[Continue browsing, nothing saved]\n    E -- Sign up or log in --> G[Account created / authenticated]\n    G --> C\n    H[Product price changes] --> I{Price dropped by threshold?}\n    I -- No --> J[No action]\n    I -- Yes --> K[Find users with product in wishlist]\n    K --> L{User opted in and item in stock?}\n    L -- No --> J\n    L -- Yes --> M[Queue alert, apply frequency rule]\n    M --> N[Send price-drop email]\n    N --> O[User clicks through to product page]\n```\n\n## 10. Data and Integrations\n| Entity / System | Description | Direction / Notes |\n|---|---|---|\n| Wishlist item | Link between a user and a product (and variant), with date saved and price when saved / last alerted price | Read/write by the site |\n| User account and authentication | Existing customer accounts, sign-up and log-in | Read; sign-up flow must return the user to the original page with a pending save |\n| Product catalogue | Product name, images, variants, availability | Read |\n| Pricing service | Current selling price and price change events | Read; needs change events or a regular price comparison |\n| Email service / CRM | Sends price-drop emails and manages unsubscribes | Write (send requests), read (consent / unsubscribe status) |\n| Consent / preference store | User's alert and marketing preferences | Read/write |\n| Analytics | Event tracking for success metrics | Write |\n\n## 11. Business Rules\n- **BR-001**: Only logged-in users can have a wishlist; guests are shown the sign-up prompt instead (prompt).\n- **BR-002**: A price drop means the customer-facing selling price falls below the alert baseline, which is the price when the item was saved or, after an alert, the price last alerted (inferred).\n- **BR-003**: An alert is sent only when the drop is at least a minimum threshold (proposed: 5% or more of the baseline price) to avoid emails for trivial changes (inferred).\n- **BR-004**: A user receives at most one price-drop email per day; multiple drops on the same day are combined in one email (inferred).\n- **BR-005**: No further alert is sent for the same product unless the price drops again below the last alerted price (inferred).\n- **BR-006**: Moving an item to the cart keeps it in the wishlist until the order is placed, then removes it (inferred; to be confirmed).\n- **BR-007**: Whether temporary promotions, coupon-only prices or member-only prices count as price drops is to be decided (see Open Questions).\n\n## 12. Assumptions\n- The site already has user accounts, a sign-up / log-in flow and a transactional or marketing email service that this feature can use.\n- Price-drop alerts are opt-in by default for new wishlist users, subject to legal review of consent rules in each market. This could equally be opt-out; see Open Questions.\n- Products with variants (size, colour) are saved at the variant level when a variant is selected, otherwise at the product level.\n- All priorities, metric targets, thresholds, limits and NFR targets are inferred from the brief prompt and are proposals for review.\n- Email is the only alert channel for this release.\n- The site serves a single currency per user, so price comparisons are made in that currency.\n\n## 13. Dependencies and Constraints\n- Access to price change events or a pricing data feed from the pricing / catalogue system.\n- Email service capacity and templates; CRM / marketing team sign-off on email design and content.\n- Legal / privacy review of consent and unsubscribe handling for each market served.\n- The sign-up and log-in flow must support returning the user to the original page and completing a pending save.\n\n## 14. Risks\n| Risk | Impact | Likelihood | Mitigation |\n|---|---|---|---|\n| Too many alert emails lead to unsubscribes or spam complaints | High | Med | Minimum threshold (BR-003), daily cap (BR-004), easy unsubscribe |\n| Sending alerts without valid consent breaches regulations | High | Low | Consent check before every send (NFR-005), legal review |\n| Price data errors (for example a temporary mispricing) trigger wrong alerts | Med | Med | Recheck price at send time; skip if price has gone back up |\n| Pushy guest prompt hurts the browsing experience and conversion | Med | Med | Dismissible prompt (FR-022), A/B test wording and design |\n| Large sales events trigger very high email volume at once | Med | Med | Queue and throttle sending (NFR-007) |\n\n## 15. Open Questions\n| # | Question | Why it matters | Owner (if known) |\n|---|---|---|---|\n| 1 | What counts as a price drop: any decrease, a minimum percentage or amount, and do promotions, coupons and member prices count? | Defines FR-013, BR-002, BR-003 and BR-007 | Product owner |\n| 2 | Should price-drop alerts be opt-in or opt-out, and what consent rules apply in our markets? | Legal compliance and reach of the feature | Legal / CRM |\n| 3 | How often should alerts be sent (immediately, daily digest, weekly)? | Defines BR-004 and NFR-003 | Product owner / CRM |\n| 4 | What is the \"nudge\" for guests: a modal, inline message, or banner, and should it also appear outside the save action? | Shapes FR-020 and the UX design | Product owner / UX |\n| 5 | Should guests be able to save temporarily (on their device) and have those items moved to their account after sign-up? | Could raise conversion but is currently out of scope | Product owner |\n| 6 | Should back-in-stock alerts be included now or later? | Affects scope and email volume | Product owner |\n| 7 | Is there a mobile app that must show the same wishlist? | Affects scope and dependencies | Product owner / Engineering |\n| 8 | Are the proposed success targets (Section 3) and NFR targets (Section 8) acceptable? | Needed to measure launch success and plan capacity | Product owner / Engineering |\n| 9 | Should an item leave the wishlist once purchased (BR-006)? | Affects wishlist behaviour and analytics | Product owner |\n| 10 | Is there a launch date or target release? | Needed for planning | Product owner |\n\n## 16. Traceability\n| Source | Requirements derived |\n|---|---|\n| prompt | US-001, US-003, US-004, FR-001, FR-003, FR-013, FR-014, FR-020, BR-001 |\n| inferred | US-002, US-005, US-006, FR-002, FR-004 to FR-012, FR-015 to FR-019, FR-021 to FR-023, NFR-001 to NFR-009, BR-002 to BR-007 |\n\n## Appendix: Glossary\n| Term | Definition |\n|---|---|\n| Wishlist / Save for later | A per-user list of products the user has saved to look at or buy later |\n| Price drop | A fall in a product's customer-facing selling price below the alert baseline (see BR-002) |\n| Alert baseline | The price a later price is compared against: price when saved, or the last price alerted |\n| Guest | A visitor who is not logged in |\n| Nudge | A prompt encouraging a guest to sign up or log in |\n| MoSCoW | Must / Should / Could / Won't priority scheme |\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "23 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "9 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "6 story blocks; given-counts [3, 4, 4, 3, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1560 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "720 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Price-drop threshold/frequency raised in Open Questions or Assumptions", "passed": true, "evidence": "searched 'price' in OQ+Assumptions"}, {"text": "Guest sign-up nudge captured as a requirement", "passed": true, "evidence": "guest + signup"}], "summary": {"passed": 10, "failed": 0, "total": 10, "pass_rate": 1.0}}}, {"id": "eval-1-prompt-only-thin-input-without_skill-run-1", "prompt": "need a PRD for this: we want to add a 'save for later' wishlist to our ecommerce site so logged in users can save products and get an email when the price drops. guests should be nudged to sign up.", "eval_id": 1, "outputs": [{"name": "PRD-wishlist-save-for-later.md", "type": "text", "content": "# PRD: \"Save for Later\" Wishlist with Price-Drop Alerts\n\n| Field | Value |\n|---|---|\n| Status | Draft v0.1 |\n| Date | 2026-12-18 |\n| Owner | TBD (Product) |\n| Stakeholders | Engineering, Design, Marketing/CRM, Data/Analytics, Legal/Privacy |\n\n> **Note:** The input for this PRD was a short description. Statements marked **[Assumption]** have not been confirmed. Check them before the PRD is approved. Open questions are listed in Section 12.\n\n---\n\n## 1. Summary\n\nWe will add a \"Save for Later\" wishlist to the ecommerce site. Logged-in users can save products to a personal wishlist. When the price of a saved product drops, they get an email. Guests who try to save a product will see a prompt to sign up or log in. After they do, the product they tried to save is added to their new wishlist.\n\n## 2. Problem Statement\n\n- Shoppers who are interested but not ready to buy have no simple way to come back to a product later. Many of them leave and do not return.\n- Price is a common reason people delay a purchase. Today we cannot tell them when a product they want gets cheaper.\n- Guests have little reason to create an account, so we cannot re-engage them later.\n\n## 3. Goals and Non-Goals\n\n### Goals\n1. Let logged-in users save, view and remove products on a persistent wishlist that works across devices.\n2. Send an email when the price of a saved product drops, to bring users back and drive purchases.\n3. Get more guests to create accounts by asking them to sign up at the moment they try to save a product.\n\n### Non-Goals (v1)\n- Multiple or named wishlists (for example \"Birthday\" or \"Home\").\n- Sharing wishlists publicly or as gift registries.\n- Back-in-stock alerts. **[Assumption]** These are a likely v2 feature.\n- Push or SMS notifications. v1 is email only.\n- Saving wishlists for guests in local storage without an account. Guests are prompted to sign up instead.\n- Target prices set by the user (for example \"alert me when it is under $50\").\n\n## 4. Success Metrics\n\n| Metric | Type | Target **[Assumption]** |\n|---|---|---|\n| % of active logged-in users with 1 or more saved items (30 days) | Adoption | 15% within 90 days of launch |\n| Price-drop email open rate / click-through rate | Engagement | 35% open / 8% CTR or better |\n| Conversion rate of wishlisted items (purchased within 30 days of saving) | Revenue | Baseline in month 1, then +10% |\n| Revenue attributed to price-drop emails | Revenue | Tracked; target set after baseline |\n| Guest-to-signup conversion from wishlist prompt | Acquisition | 10% or more of prompt impressions |\n| Unsubscribe rate on price-drop emails | Guardrail | Below 0.5% per send |\n| Product page / listing page load time (p95) | Guardrail | Under +50 ms regression |\n\n## 5. Users and Personas\n\n- **Logged-in shopper (\"Browser Bella\"):** Compares options across sessions and devices. Wants to keep track of items and buy when the timing or price is right.\n- **Deal-seeker (\"Discount Dan\"):** Waits for sales. Gets a lot of value from price-drop alerts.\n- **Guest shopper (\"New Nina\"):** First-time or anonymous visitor. Would create an account if it gives her something useful right away.\n\n## 6. User Stories\n\n| ID | As a... | I want to... | So that... | Priority |\n|---|---|---|---|---|\n| US-1 | logged-in user | save a product from the product page or a listing card | I can find it again later | Must |\n| US-2 | logged-in user | see all my saved products in one place | I can review and buy them | Must |\n| US-3 | logged-in user | remove a product from my wishlist | my list stays relevant | Must |\n| US-4 | logged-in user | move a saved product into my cart | I can buy it quickly | Must |\n| US-5 | logged-in user | get an email when a saved product's price drops | I can buy at a better price | Must |\n| US-6 | logged-in user | turn price-drop emails off (globally or per item) | I only get alerts I want | Must |\n| US-7 | guest | be prompted to sign up/log in when I tap \"Save\" | I understand why an account helps | Must |\n| US-8 | guest who just signed up | have the item I tried to save already on my wishlist | I don't have to find it again | Must |\n| US-9 | logged-in user | see that a product is already saved (filled heart) | I don't save it twice | Must |\n| US-10 | logged-in user | see the current price and any drop since I saved it on the wishlist page | I can spot deals | Should |\n| US-11 | logged-in user | see when a saved item is out of stock or discontinued | I know what's available | Should |\n\n## 7. Functional Requirements\n\n### 7.1 Saving and Removing Items\n- **FR-1:** Show a \"Save for later\" control (heart icon plus accessible label) on product detail pages (PDP), product listing/search cards and the cart (as \"Move to wishlist\").\n- **FR-2:** For a logged-in user, tapping the control saves the item right away (optimistic UI), changes the icon to its filled state and shows a short confirmation (\"Saved to your wishlist\", with a link to view it).\n- **FR-3:** Tapping a filled icon removes the item and shows an \"Undo\" option for about 5 seconds.\n- **FR-4:** Items are saved at the **variant** level (size/color) when a variant is selected. If none is selected, save at the product level. **[Assumption]**\n- **FR-5:** Saving is idempotent. Saving an item that is already saved does not create a duplicate.\n- **FR-6:** Record the **price at time of saving** (in the user's currency) for each wishlist entry.\n- **FR-7:** Maximum wishlist size: 200 items. **[Assumption]** Show a clear message when the limit is reached.\n\n### 7.2 Wishlist Page\n- **FR-8:** Add a \"Wishlist\" page in the account area, linked from the site header (heart icon with item count) and the account menu.\n- **FR-9:** Each entry shows: image, name, selected variant, current price, original saved price, a price-drop badge (\"Now $X less\" / \"-15%\") when applicable, stock status, \"Add to cart\" and \"Remove\".\n- **FR-10:** Default sort is most recently saved. Optional sorts: price-drop size, price low to high.\n- **FR-11:** Out-of-stock items stay on the list with an \"Out of stock\" label and a disabled \"Add to cart\". Discontinued items show \"No longer available\" and can be removed.\n- **FR-12:** Empty state: explain the feature and link to browsing or recommendations.\n- **FR-13:** The wishlist persists server-side and syncs across devices and sessions.\n\n### 7.3 Guest Sign-Up Nudge\n- **FR-14:** When a guest taps \"Save\", show a modal or bottom sheet: \"Create a free account to save items and get price-drop alerts\", with **Sign up**, **Log in** and **Not now** options. Social login is offered if the site already supports it.\n- **FR-15:** Store the item the guest tried to save as a \"pending save\" (session/local storage). After sign-up or login completes, add it to the wishlist automatically and show a confirmation.\n- **FR-16:** After auth completes, return the user to the page they started from.\n- **FR-17:** \"Not now\" closes the prompt. Do not show the modal again in the same session after it has been dismissed twice. Later taps show a lighter inline tooltip. **[Assumption]**\n- **FR-18:** Optional (Should): a small banner on the PDP for guests, \"Sign in to save this item and get notified of price drops\". This should be A/B tested.\n\n### 7.4 Price-Drop Detection\n- **FR-19:** A price-drop event happens when an item's **current sale price** (including active promotions shown on the PDP, excluding cart-level coupon codes) falls below the **reference price**.\n- **FR-20:** Reference price = the lower of (a) the price at time of saving and (b) the price in the last alert sent for that entry. This stops repeat alerts for the same drop.\n- **FR-21:** Minimum threshold to trigger an alert: the drop is **5% or more, or $5 or more** (whichever is smaller). **[Assumption, configurable]**\n- **FR-22:** Do not alert for items that are out of stock or discontinued.\n- **FR-23:** Prices are evaluated event-driven from the pricing/catalog service (price-change events), with a daily batch reconciliation as a fallback. **[Assumption]**\n- **FR-24:** Prices are compared in the user's site currency/region. Changes caused only by FX movement do not trigger alerts.\n\n### 7.5 Price-Drop Email\n- **FR-25:** Send a transactional/triggered email through the existing email service provider (ESP).\n- **FR-26:** Batch alerts per user: at most **one price-drop email per user per 24 hours**. A single email can list several dropped items. **[Assumption]**\n- **FR-27:** Email content: subject (for example \"Price drop on an item you saved\"), product image, name, variant, old price, new price, savings amount/percentage, stock status, a CTA deep-link to the PDP (with UTM parameters) and a link to the full wishlist.\n- **FR-28:** Re-check the price and stock right before sending. Do not send if the drop no longer applies.\n- **FR-29:** Every email includes a one-click unsubscribe from price-drop alerts and a link to notification preferences.\n- **FR-30:** Respect the user's marketing consent and regional rules (see Section 9). Users without the required consent do not receive alerts. When they save their first item, offer them an opt-in.\n\n### 7.6 Preferences\n- **FR-31:** Add a \"Price-drop alerts\" setting (global on/off) in account notification preferences.\n- **FR-32:** Per-item alert toggle on the wishlist page (Should).\n- **FR-33:** Default state: on for users who have the required consent. Otherwise off, with a prompt to opt in. **[Assumption; confirm with Legal]**\n\n### 7.7 Analytics / Tracking\n- **FR-34:** Track these events: `wishlist_add`, `wishlist_remove`, `wishlist_view`, `wishlist_add_to_cart`, `guest_save_prompt_shown`, `guest_save_prompt_action` (signup/login/dismiss), `pending_save_completed`, `price_drop_detected`, `price_drop_email_sent/opened/clicked`, `price_drop_unsubscribe`, and purchases attributed to the wishlist or the email.\n\n### 7.8 Admin / Ops\n- **FR-35:** Feature flags for the wishlist, guest nudge and price-drop emails, each controllable separately.\n- **FR-36:** Configuration for the alert threshold, frequency cap and max wishlist size, changeable without a deploy.\n- **FR-37:** Internal reporting: most-wishlisted products (useful input for merchandising and pricing).\n\n## 8. Non-Functional Requirements\n\n- **Performance:** Add/remove API p95 under 200 ms. Wishlist page loads under 1.5 s (p95) for 50 items. Showing saved-state on listing pages must not cause an N+1 call pattern (batch lookup).\n- **Scalability:** Price-change processing must handle catalog-wide sale events (for example Black Friday, when 100% of SKUs change) without delaying email sends by more than 4 hours.\n- **Reliability:** Email delivery is at-least-once with dedupe so the same drop never sends twice. Failed sends are retried with backoff.\n- **Accessibility:** WCAG 2.1 AA. The heart toggle has `aria-pressed` and a descriptive label. The modal is keyboard-navigable and traps focus.\n- **Responsive:** Works on mobile web, desktop and native apps, if applicable. **[Assumption: web first]**\n- **Security:** Wishlist endpoints require authentication. Users can only read or change their own wishlist. Add rate limiting on add/remove.\n- **Localization:** Prices and currencies localized. Email templates translatable.\n\n## 9. Privacy, Compliance and Legal\n\n- Price-drop emails may count as **marketing** communications in some regions (GDPR/ePrivacy in the EU/UK, CASL in Canada). In the US, CAN-SPAM requires an unsubscribe. **Legal must decide** whether the emails are transactional or marketing, and which consent is required.\n- Wishlist data is personal data. It must be included in data-export (DSAR) and account-deletion flows.\n- Data retention: wishlist entries are kept while the account is active. Deleted together with the account.\n\n## 10. UX / Design Notes\n\n- Heart icon placement: top-right of product cards and next to \"Add to cart\" on the PDP.\n- Header wishlist icon with a count badge.\n- Guest modal copy should focus on the benefit (\"Never miss a price drop\") and keep the sign-up form short (email + password, or social login).\n- Wishlist page: grid on desktop, list on mobile. Show price-drop badges clearly.\n- Design deliverables needed: PDP/listing states (default, saved, loading), guest modal, wishlist page (populated, empty, out-of-stock), email template, preferences UI.\n\n## 11. Dependencies and Technical Considerations\n\n- **Auth service:** Needed for the guest-to-account flow and resuming the pending save after login.\n- **Catalog/Pricing service:** Must publish price-change events (or expose a feed) that includes the effective customer-facing price.\n- **Inventory service:** Stock status for display and for suppressing alerts.\n- **ESP / CRM:** Triggered email template, consent records, unsubscribe handling.\n- **Analytics platform:** Event schema updates.\n- **Data model (proposed):** `wishlist_item(id, user_id, product_id, variant_id, saved_price, currency, saved_at, alerts_enabled, last_alert_price, last_alert_at)`. Unique on `(user_id, product_id, variant_id)`.\n\n## 12. Open Questions\n\n1. Should guests be able to save items locally without an account, or must they sign up? (This PRD assumes they must sign up.)\n2. Is saving at the variant level required? How do we handle a price drop on one variant but not another?\n3. What counts as a \"price drop\": list price, sale price, member price, or prices that include coupons?\n4. Are price-drop emails transactional or marketing for consent purposes? What should the default opt-in state be by region?\n5. What are the final alert threshold and frequency cap?\n6. Do we also want back-in-stock and low-stock alerts in v1?\n7. Is a native app in scope? If so, should we add push notifications later?\n8. Should wishlist data feed into recommendations or retargeting? (This has privacy implications.)\n\n## 13. Risks and Mitigations\n\n| Risk | Mitigation |\n|---|---|\n| Email fatigue / unsubscribes | Frequency cap, minimum threshold, batching, per-item controls |\n| Sitewide sales overload the alert pipeline | Queue-based processing, batching, load testing before peak season |\n| The guest modal feels pushy and hurts conversion | A/B test, dismiss limits, lighter fallback nudge |\n| Price flapping (drop, then back up, then drop again) causes confusing alerts | Reference-price logic (FR-20), re-check before send (FR-28) |\n| Consent mistakes create legal exposure | Legal review, consent gating, regional rules |\n\n## 14. Release Plan **[Assumption]**\n\n1. **Phase 1 (MVP):** Save/remove, wishlist page, guest nudge with pending save, analytics. Internal dogfood, then 10% of users, then 100%.\n2. **Phase 2:** Price-drop detection and emails behind a flag, rolled out to 10%, 50%, then 100% while watching unsubscribe and deliverability metrics.\n3. **Phase 3 (future):** Back-in-stock alerts, multiple lists, sharing, push notifications, target-price alerts.\n\n## 15. Acceptance Criteria (Key)\n\n- **AC-1:** Given a logged-in user on a PDP, when they tap the heart, the item appears on their wishlist on any device within 5 seconds and the heart shows as filled.\n- **AC-2:** Given a guest who taps the heart, when they complete sign-up, they return to the same page and the item is on their wishlist.\n- **AC-3:** Given a wishlisted item saved at $100 with alerts on and consent given, when its price changes to $90, the user receives one email within 4 hours showing $100 and $90 and a working deep-link.\n- **AC-4:** Given the same item drops again to $89 the same day, no second email is sent within 24 hours. Given it then drops to $80 the next day, a new email is sent.\n- **AC-5:** Given a user who unsubscribes from price-drop alerts, they receive no further price-drop emails, and their wishlist stays the same.\n- **AC-6:** Given an out-of-stock item whose price drops, no alert is sent.\n- **AC-7:** Deleting an account removes all of its wishlist data.\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "37 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": false, "evidence": "0 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "0 story blocks; given-counts []"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "754 chars"}, {"text": "Has an Assumptions section with content", "passed": false, "evidence": "0 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": false, "evidence": "Source column + inferred/derived tags"}, {"text": "Price-drop threshold/frequency raised in Open Questions or Assumptions", "passed": true, "evidence": "searched 'price' in OQ+Assumptions"}, {"text": "Guest sign-up nudge captured as a requirement", "passed": true, "evidence": "guest + signup"}], "summary": {"passed": 6, "failed": 4, "total": 10, "pass_rate": 0.6}}}, {"id": "eval-2-file-input-meeting-notes-with_skill-run-1", "prompt": "Turn the kickoff notes in inputs/eval-2/meeting-notes.txt into a detailed requirements doc for the dev team.", "eval_id": 2, "outputs": [{"name": "PRD-field-service-mobile-app.md", "type": "text", "content": "# PRD: Field Service Mobile App and Dispatch Console\n\n| Field | Value |\n|---|---|\n| Document status | Draft |\n| Version | 0.1 |\n| Date | 2026-12-18 |\n| Author | Prepared by Claude for the requester (no author named in the source) |\n| Sources | meeting-notes.txt (kickoff call, 3 Dec; attendees: ops lead, 2 technicians, IT) |\n\n## 1. Overview\nField technicians currently receive their jobs from dispatchers over WhatsApp, which the kickoff call described as \"chaos\". This project delivers an Android-first mobile app that shows each technician the day's jobs, lets them record progress, notes, photos and a customer signature, and works offline in poor-coverage locations. A web-based dispatch console lets dispatchers assign jobs, and customer master data is synchronised nightly from the existing SAP system.\n\n## 2. Problem Statement\nDispatchers (6) assign jobs to around 120 technicians through WhatsApp messages. There is no structured job record, no reliable status tracking, and no proof of completion. The operations lead identified customer disputes about completed work as a significant cost to the business; a captured customer signature at completion is the single most important capability requested. Technicians often work in basements with little or no connectivity, so any replacement must keep working offline.\n\n## 3. Goals and Success Metrics\n| Goal | Metric | Target | Source |\n|---|---|---|---|\n| Replace WhatsApp-based job dispatch | Share of jobs assigned through the dispatch console | 100% of jobs within 4 weeks of go-live | inferred |\n| Reduce completion disputes | Jobs closed with a captured customer signature | \u00e2\u2030\u00a5 95% of completed jobs | meeting-notes.txt (goal); target inferred |\n| Reduce completion disputes | Number of disputed completions per month | 50% reduction versus pre-launch baseline within 3 months | inferred (baseline not provided) |\n| Support all field staff | Active technicians using the app | All ~120 technicians and 6 dispatchers onboarded at go-live | meeting-notes.txt (user counts); target inferred |\n| Deliver on time | Production go-live date | Before end of Q2 (year to be confirmed) | meeting-notes.txt |\n\n### Non-Goals\n- Route optimisation (mentioned as \"maybe later\").\n- Parts inventory management (mentioned as \"maybe later\").\n- An iOS app in the first release (\"Android first\").\n\n## 4. Stakeholders and Personas\n| Persona / Stakeholder | Description | Key needs |\n|---|---|---|\n| Field technician | ~120 staff who visit customer sites; most use low-cost Samsung Android phones | See today's jobs clearly; update status, notes and photos quickly; capture signature; work without signal |\n| Dispatcher | 6 office staff who plan and assign jobs | Assign jobs to technicians quickly (drag and drop preferred); see job status |\n| Operations lead | Owns field operations and the business case | Proof of completion to cut dispute costs; visibility of work done |\n| IT | Owns systems and integrations | Integration with existing SAP customer master data; supportable solution |\n| Customer | Person at the service site | Confirm completed work by signing; their data handled correctly |\n\n## 5. Scope\n### In Scope\n- Android mobile app for technicians: today's job list, job detail, start/complete status, notes, photos, customer signature.\n- Offline operation with later synchronisation.\n- Web dispatch console for creating/assigning jobs to technicians and viewing status.\n- Nightly import of customer master data from SAP.\n- User authentication and role-based access for technicians and dispatchers (inferred; not discussed).\n\n### Out of Scope\n- Route optimisation (deferred: \"maybe later\").\n- Parts inventory (deferred: \"maybe later\").\n- iOS app (deferred: Android first).\n- Real-time (intra-day) SAP synchronisation (nightly confirmed acceptable by IT).\n- Writing job outcomes back to SAP (not discussed; see Open Questions).\n\n## 6. User Stories and Acceptance Criteria\n**US-001: View today's jobs** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a technician, I want to see a list of the jobs assigned to me for today so that I know where to go and what to do without relying on WhatsApp messages.\n- *Given* I am signed in and have 4 jobs assigned for today, *when* I open the app, *then* I see those 4 jobs with customer name, address and status.\n- *Given* I have no jobs assigned for today, *when* I open the app, *then* I see a clear \"No jobs assigned for today\" message.\n- *Given* the device is offline, *when* I open the app, *then* I see the job list as of the last successful sync and the time of that sync.\n\n**US-002: View job details** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a technician, I want to see the full details of a job so that I arrive prepared.\n- *Given* a job in my list, *when* I open it, *then* I see the customer name, address, problem description and any attached photos.\n- *Given* a job has no attached photos, *when* I open it, *then* the photo area shows \"No photos\" rather than an error.\n\n**US-003: Mark a job as started** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a technician, I want to mark a job as started so that the dispatcher knows I am on site.\n- *Given* a job with status \"Assigned\", *when* I tap \"Start job\", *then* its status changes to \"In progress\" and the start time is recorded.\n- *Given* the device is offline, *when* I tap \"Start job\", *then* the status change is saved locally and sent to the server on the next successful sync with the original timestamp.\n- *Given* a job already marked \"Completed\", *when* I view it, *then* the \"Start job\" action is not available.\n\n**US-004: Add notes and photos to a job** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a technician, I want to add notes and take photos of the finished work so that there is a record of what was done.\n- *Given* a job \"In progress\", *when* I enter a note and save it, *then* the note is stored against the job with a timestamp.\n- *Given* a job \"In progress\", *when* I take a photo with the in-app camera, *then* the photo is attached to the job.\n- *Given* the device is offline, *when* I attach 5 photos, *then* they are stored on the device and uploaded on the next successful sync without loss.\n- *Given* the device has insufficient storage, *when* I try to take a photo, *then* I see a message explaining the problem and the note/job data already entered is not lost.\n\n**US-005: Capture customer signature on completion** (Must \u00c2\u00b7 meeting-notes.txt \u00e2\u20ac\u201d identified as the #1 priority)\nAs a technician, I want the customer to sign on my phone when I complete a job so that the business has proof the work was accepted.\n- *Given* a job \"In progress\", *when* I choose \"Complete job\", *then* I am shown a signature screen with the customer's name and a summary of the work before the job can be completed.\n- *Given* the signature screen, *when* the customer signs and I confirm, *then* the job status changes to \"Completed\" and the signature, signer name and timestamp are stored with the job.\n- *Given* the signature pad is empty, *when* I try to confirm, *then* the job is not completed and I am prompted to capture a signature.\n- *Given* the customer is unavailable or refuses to sign, *when* I choose \"Complete without signature\", *then* I must select a reason and the job is flagged for dispatcher review (inferred; see Open Questions).\n- *Given* the device is offline, *when* the job is completed with a signature, *then* the signature is stored locally and synced later, and cannot be edited after confirmation.\n\n**US-006: Work offline and sync later** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a technician working in basements with poor coverage, I want the app to keep working offline so that I can complete jobs without signal.\n- *Given* I have synced at the start of the day, *when* I lose connectivity, *then* I can view jobs, change status, add notes, take photos and capture signatures.\n- *Given* I have unsynced changes, *when* connectivity returns, *then* the changes are uploaded automatically without any action from me.\n- *Given* a dispatcher reassigned a job while I was offline and I updated it, *when* sync runs, *then* the conflict is handled by the agreed rule (BR-006) and both the dispatcher and I are notified.\n\n**US-007: Assign jobs to technicians** (Must \u00c2\u00b7 meeting-notes.txt)\nAs a dispatcher, I want to create jobs and assign them to technicians in a web screen so that technicians receive their work in the app.\n- *Given* a new job with customer, address and problem description, *when* I assign it to a technician for today, *then* it appears in that technician's job list after their next sync.\n- *Given* a customer that does not exist in the synced SAP customer data, *when* I try to create a job for them, *then* I am told the customer was not found (handling of new customers to be confirmed; see Open Questions).\n- *Given* a job is \"Completed\", *when* I try to reassign it, *then* the system prevents reassignment.\n\n**US-008: Assign jobs by drag and drop** (Should \u00c2\u00b7 meeting-notes.txt \u00e2\u20ac\u201d \"would be nice\")\nAs a dispatcher, I want to drag a job onto a technician to assign it so that planning the day is fast.\n- *Given* an unassigned job and a list of technicians, *when* I drag the job onto a technician, *then* the job is assigned to that technician.\n- *Given* I drop a job outside a valid technician target, *when* I release it, *then* the job remains unassigned and nothing changes.\n\n**US-009: Monitor job status** (Should \u00c2\u00b7 inferred)\nAs a dispatcher, I want to see the current status of every job so that I can answer customer queries and react to delays without phoning technicians.\n- *Given* a technician has synced a status change, *when* I view the console, *then* I see the updated status and time.\n- *Given* a technician has not synced for more than 2 hours during working hours, *when* I view their jobs, *then* I see a \"last synced\" indicator so I know the status may be stale.\n\n**US-010: View proof of completion** (Must \u00c2\u00b7 inferred from dispute-reduction goal)\nAs an operations lead, I want to look up a completed job and see its signature, photos and notes so that I can resolve customer disputes.\n- *Given* a completed job, *when* I open it in the web console, *then* I see the signature, signer name, completion time, notes and photos.\n- *Given* a job completed without a signature, *when* I open it, *then* I see the recorded reason clearly flagged.\n\n## 7. Functional Requirements\n| ID | Requirement | Priority | Related story | Source |\n|---|---|---|---|---|\n| FR-001 | The system shall provide a native or installable mobile app for Android devices for technicians. | Must | US-001 | meeting-notes.txt |\n| FR-002 | The system shall require technicians and dispatchers to authenticate before accessing job data. | Must | US-001, US-007 | inferred |\n| FR-003 | The system shall display to a signed-in technician the list of jobs assigned to them for the current day. | Must | US-001 | meeting-notes.txt |\n| FR-004 | The system shall show, for each job, the customer name, address, problem description and current status. | Must | US-001, US-002 | meeting-notes.txt |\n| FR-005 | The system shall allow photos to be attached to a job at creation and shall display them to the assigned technician. | Could | US-002 | meeting-notes.txt (\"photos maybe\") |\n| FR-006 | The system shall allow a technician to change a job's status from \"Assigned\" to \"In progress\", recording the timestamp. | Must | US-003 | meeting-notes.txt |\n| FR-007 | The system shall allow a technician to add free-text notes to a job, each stored with a timestamp. | Must | US-004 | meeting-notes.txt |\n| FR-008 | The system shall allow a technician to take photos with the device camera and attach them to a job. | Must | US-004 | meeting-notes.txt |\n| FR-009 | The system shall require a customer signature, captured on the device screen, before a job can be marked \"Completed\", except via the exception path in FR-011. | Must | US-005 | meeting-notes.txt |\n| FR-010 | The system shall store with each signature the signer's printed name, the completion timestamp and the technician's identity. | Must | US-005 | inferred |\n| FR-011 | The system shall allow a technician to complete a job without a signature only after selecting a reason from a predefined list, and shall flag such jobs for review. | Should | US-005 | inferred |\n| FR-012 | The system shall prevent editing of a signature, completion time, notes or photos once a job is \"Completed\". | Must | US-005 | inferred |\n| FR-013 | The system shall allow technicians to view jobs, change status, add notes, take photos and capture signatures while the device has no network connection. | Must | US-006 | meeting-notes.txt |\n| FR-014 | The system shall store offline changes on the device and synchronise them automatically when connectivity returns, preserving the original timestamps. | Must | US-006 | meeting-notes.txt |\n| FR-015 | The system shall display to the technician the time of the last successful sync and the number of changes waiting to sync. | Should | US-001, US-006 | inferred |\n| FR-016 | The system shall provide a web console where dispatchers can create jobs with customer, address, problem description and optional photos. | Must | US-007 | meeting-notes.txt |\n| FR-017 | The system shall allow a dispatcher to assign, reassign or unassign a job to a technician for a given date. | Must | US-007 | meeting-notes.txt |\n| FR-018 | The system shall allow a dispatcher to assign a job by dragging it onto a technician in the web console. | Should | US-008 | meeting-notes.txt |\n| FR-019 | The system shall show dispatchers the current status and last-sync time of each job and technician. | Should | US-009 | inferred |\n| FR-020 | The system shall allow dispatchers and the operations lead to view a completed job's signature, notes and photos in the web console. | Must | US-010 | inferred |\n| FR-021 | The system shall import customer master data from SAP at least once every 24 hours (nightly batch). | Must | US-007 | meeting-notes.txt |\n| FR-022 | The system shall let dispatchers select the job's customer from the SAP-sourced customer data. | Must | US-007 | meeting-notes.txt (implied by SAP integration) |\n| FR-023 | The system shall log failures of the nightly SAP import and notify IT. | Should | \u00e2\u20ac\u201d | inferred |\n| FR-024 | The system shall prevent reassignment of a job that is \"Completed\". | Must | US-007 | inferred |\n\n## 8. Non-Functional Requirements\n| ID | Category | Requirement (measurable) | Priority | Source |\n|---|---|---|---|---|\n| NFR-001 | Compatibility | The mobile app shall run on Android 10 and later and be usable on entry-level devices with 3 GB RAM and 32 GB storage (e.g. Samsung Galaxy A-series). | Must | meeting-notes.txt (\"cheap Samsung phones\"); versions inferred |\n| NFR-002 | Offline / reliability | The app shall support a full working day (up to 15 jobs, 10 photos each) entirely offline with zero data loss after sync. | Must | meeting-notes.txt (offline); volumes inferred |\n| NFR-003 | Sync performance | Pending changes excluding photos shall sync within 30 seconds of connectivity being restored; photos shall upload in the background without blocking use of the app. | Should | inferred |\n| NFR-004 | Performance | The job list shall open within 2 seconds on a target device, online or offline. | Should | inferred |\n| NFR-005 | Data efficiency | Photos shall be compressed to \u00e2\u2030\u00a4 1 MB each before upload to limit mobile data use. | Should | inferred |\n| NFR-006 | Scalability | The system shall support at least 150 concurrent technicians and 10 concurrent dispatchers (\u00e2\u2030\u02c625% headroom over stated numbers). | Must | meeting-notes.txt (120 techs, 6 dispatchers); headroom inferred |\n| NFR-007 | Availability | The server and web console shall be available 99.5% of the time during business hours (hours to be confirmed). | Should | inferred |\n| NFR-008 | Security | All data shall be encrypted in transit (TLS 1.2+) and data stored on the device shall be encrypted at rest. | Must | inferred |\n| NFR-009 | Security | Technicians shall only see jobs assigned to them; only dispatchers and the operations lead shall access the web console. | Must | inferred |\n| NFR-010 | Compliance / privacy | Customer personal data and signatures shall be handled in line with applicable data-protection law; retention period to be agreed. | Must | inferred |\n| NFR-011 | Evidence integrity | Completed-job records (signature, timestamps, photos) shall be retained for at least 2 years and be tamper-evident. | Should | inferred |\n| NFR-012 | Usability | A technician shall be able to complete a job (notes, photo, signature) in under 2 minutes after a 30-minute onboarding session. | Should | inferred |\n| NFR-013 | Accessibility | The web console shall meet WCAG 2.1 AA; mobile touch targets shall be at least 48 dp. | Could | inferred |\n\n## 9. User / System Flow\n```mermaid\nflowchart TD\n    S[SAP customer master] -- nightly import --> C[(Customer data)]\n    C --> D[Dispatcher creates job in web console]\n    D --> A[Dispatcher assigns job to technician<br/>drag and drop]\n    A --> SY1[Technician app syncs: today's jobs downloaded]\n    SY1 --> V[Technician views job details]\n    V --> ST[Mark job started]\n    ST --> W[Do work, add notes and photos]\n    W --> SIG{Customer available to sign?}\n    SIG -- Yes --> CAP[Capture signature + name]\n    SIG -- No --> RSN[Select reason, flag for review]\n    CAP --> DONE[Job marked Completed, locked]\n    RSN --> DONE\n    DONE --> NET{Online?}\n    NET -- Yes --> UP[Upload changes to server]\n    NET -- No --> Q[Queue on device] --> UP\n    UP --> MON[Dispatcher / ops lead see status and proof of completion]\n```\n\n## 10. Data and Integrations\n| Entity / System | Description | Direction / Notes |\n|---|---|---|\n| SAP (customer master data) | Existing system of record for customers | Read into the new system; nightly batch confirmed acceptable by IT. Interface method (IDoc, BAPI, OData, file export) to be confirmed |\n| Customer | Name, address, contact details (sourced from SAP) | Read-only in the new system |\n| Job | Customer, address, problem description, attached photos, assigned technician, date, status, timestamps | Created in web console; updated by mobile app |\n| Job note | Free text, author, timestamp | Created on mobile |\n| Job photo | Image captured on site or attached at creation | Created on mobile or web; compressed before upload |\n| Signature | Signature image, signer name, timestamp, technician | Created on mobile; immutable once confirmed |\n| User | Technician, dispatcher, operations lead, admin | Source of identities (SAP HR, company directory, or local) to be confirmed |\n| WhatsApp | Current dispatch channel | To be retired for dispatch; no integration |\n\n## 11. Business Rules\n- **BR-001**: A job is visible in the mobile app only to the technician it is assigned to.\n- **BR-002**: Job status moves Assigned \u00e2\u2020\u2019 In progress \u00e2\u2020\u2019 Completed; it cannot skip \"In progress\" unless the dispatcher allows it (to be confirmed).\n- **BR-003**: A job cannot be marked \"Completed\" without a captured customer signature, unless a no-signature reason is recorded (FR-011).\n- **BR-004**: Once \"Completed\", a job's signature, notes, photos and timestamps cannot be changed.\n- **BR-005**: Customer records used in jobs come from SAP; the new system does not change SAP customer master data.\n- **BR-006**: When an offline update conflicts with a dispatcher change, technician completion data (signature, notes, photos) is never discarded; the dispatcher resolves the assignment conflict (inferred; to be confirmed).\n\n## 12. Assumptions\n- MoSCoW priorities were inferred from the wording of the notes: \"#1 thing\" and \"must\" \u00e2\u2020\u2019 Must; \"would be nice\" \u00e2\u2020\u2019 Should; \"maybe\" \u00e2\u2020\u2019 Could; \"maybe later\" \u00e2\u2020\u2019 Won't (this release).\n- \"Go live before end of Q2\" refers to Q2 2027, since the kickoff was on 3 December and the document date is December 2026.\n- Technicians work one job at a time, and jobs are planned per day.\n- \"Photos maybe\" in the job description means dispatcher-attached photos are optional (Could), whereas technician completion photos are requested (Must).\n- Each technician has their own company or personal Android phone with a working camera and enough storage.\n- A web console is also needed for proof-of-completion lookup and job status monitoring, though only assignment was mentioned.\n- All targets marked `inferred` in sections 3 and 8 are proposals for review, not agreed figures.\n- One technician per job; multi-technician jobs are not required.\n\n## 13. Dependencies and Constraints\n- **Timeline**: production go-live before end of Q2 (fixed constraint from the kickoff).\n- **SAP access**: IT must provide an interface and credentials for the nightly customer master data extract.\n- **Devices**: must work on low-cost Samsung Android phones already in technicians' hands.\n- **Connectivity**: frequent no-signal locations (basements) make offline capability mandatory.\n- **Rollout**: ~120 technicians and 6 dispatchers need training and onboarding before WhatsApp dispatch stops.\n- **Identity**: depends on an agreed source of user accounts (see Open Questions).\n\n## 14. Risks\n| Risk | Impact | Likelihood | Mitigation |\n|---|---|---|---|\n| Offline sync conflicts or data loss erode trust in the app | High | Med | Define conflict rules early (BR-006); test extensively in no-signal conditions; never delete local data until server confirms receipt |\n| Q2 deadline is tight for mobile + web + SAP integration | High | Med | Prioritise Must items (signature, offline, job list, assignment); treat drag and drop as a fast-follow if needed |\n| Low-end devices perform poorly (photos, storage) | Med | Med | Test on the actual device models early; compress photos; limit local cache |\n| SAP integration delayed by access or interface questions | Med | Med | Engage SAP team at project start; agree file format; allow a manual import fallback |\n| Technicians keep using WhatsApp | Med | Med | Ops lead to set a cut-over date; simple UX; on-site training |\n| Signatures not legally sufficient to settle disputes | High | Low | Confirm with legal what evidence (name, time, photo, GPS) is needed |\n\n## 15. Open Questions\n| # | Question | Why it matters | Owner (if known) |\n|---|---|---|---|\n| 1 | Which year's Q2 is the go-live target, and is there a hard date? | Drives scope and phasing | Ops lead |\n| 2 | What happens if the customer is absent or refuses to sign? Is completion without signature allowed? | Determines FR-011 and dispute handling | Ops lead |\n| 3 | What evidence must accompany a signature to settle disputes (printed name, GPS location, photo, emailed copy to customer)? | Affects FR-010 and legal value of proof | Ops lead / Legal |\n| 4 | Should job outcomes (completion, signature, notes) be written back to SAP or another system (e.g. for invoicing)? | Could add a significant integration | IT |\n| 5 | Which SAP interface will provide customer data (IDoc, BAPI, OData, flat file), and which fields are needed? | Defines the integration design and effort | IT |\n| 6 | How are jobs created today \u00e2\u20ac\u201d does a dispatcher type them in, or do they originate elsewhere (phone, email, SAP service orders)? | Affects whether job creation is manual or integrated | Ops lead / Dispatchers |\n| 7 | How should new customers not yet in SAP be handled? | Nightly sync means same-day new customers would be missing | IT / Dispatchers |\n| 8 | Where do user accounts come from (company directory, SAP, local accounts), and how do technicians sign in? | Authentication design and onboarding | IT |\n| 9 | Are phones company-owned or personal (BYOD)? | Security, device management and data-protection approach | IT |\n| 10 | Is an iOS version expected later, and when? | Influences technology choice now | IT / Ops lead |\n| 11 | Are the proposed NFR targets (offline volume, sync time, availability, retention) acceptable? | They are inferred and need agreement before estimation | Ops lead / IT |\n| 12 | Should customers receive a copy of the signed completion record (e.g. by email or SMS)? | Could strengthen dispute prevention | Ops lead |\n| 13 | What is the current monthly number and cost of disputes? | Needed as a baseline for the success metric | Ops lead |\n\n## 16. Traceability\n| Source | Requirements derived |\n|---|---|\n| meeting-notes.txt: jobs via WhatsApp, \"chaos\" | Problem statement, US-001, US-007, FR-003, FR-016, FR-017 |\n| meeting-notes.txt: Android-first mobile app, cheap Samsung phones, today's jobs | US-001, FR-001, FR-003, NFR-001, NFR-004 |\n| meeting-notes.txt: customer name, address, problem description, photos maybe | US-002, FR-004, FR-005 |\n| meeting-notes.txt: mark started/done, notes, photos of finished work | US-003, US-004, FR-006, FR-007, FR-008 |\n| meeting-notes.txt: customer signature, #1 priority, disputes | US-005, US-010, FR-009, FR-010, FR-012, FR-020, BR-003, BR-004 |\n| meeting-notes.txt: bad connectivity, offline and sync later | US-006, FR-013, FR-014, NFR-002, NFR-003 |\n| meeting-notes.txt: dispatcher web screen, drag and drop | US-007, US-008, FR-016, FR-017, FR-018 |\n| meeting-notes.txt: SAP customer master data, nightly OK | FR-021, FR-022, BR-005 |\n| meeting-notes.txt: maybe later route optimisation, parts inventory | Non-Goals, Out of Scope |\n| meeting-notes.txt: ~120 techs, 6 dispatchers | NFR-006, Goals |\n| meeting-notes.txt: go live before end of Q2 | Goals, Dependencies and Constraints |\n| inferred | US-009, US-010, FR-002, FR-010, FR-011, FR-012, FR-015, FR-019, FR-020, FR-023, FR-024, NFR-003\u00e2\u20ac\u201cNFR-005, NFR-007\u00e2\u20ac\u201cNFR-013, BR-006 |\n\n## Appendix: Glossary\n| Term | Definition |\n|---|---|\n| Dispatcher | Office staff member who creates jobs and assigns them to technicians |\n| Job | A single service visit to a customer site |\n| Offline mode | Use of the mobile app with no network connection; changes are queued on the device |\n| Sync | Exchange of data between the mobile app and the server when connectivity is available |\n| SAP customer master data | Customer records held in the company's existing SAP system |\n| Proof of completion | The signature, timestamps, notes and photos recorded when a job is completed |\n| MoSCoW | Must have / Should have / Could have / Won't have (this release) |\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "24 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "13 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "10 story blocks; given-counts [3, 2, 3, 4, 5, 3, 3, 2, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "2044 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "920 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Customer signature capture is a Must", "passed": true, "evidence": "line with signature+Must"}, {"text": "Offline operation with later sync is a requirement", "passed": true, "evidence": "offline + sync"}, {"text": "Route optimisation / parts inventory listed out of scope", "passed": true, "evidence": "route in Out of Scope/Non-Goals"}, {"text": "Includes a Mermaid diagram", "passed": true, "evidence": "mermaid fence"}, {"text": "Cites meeting-notes.txt as a source", "passed": true, "evidence": "filename present"}], "summary": {"passed": 13, "failed": 0, "total": 13, "pass_rate": 1.0}}}, {"id": "eval-2-file-input-meeting-notes-without_skill-run-1", "prompt": "Turn the kickoff notes in inputs/eval-2/meeting-notes.txt into a detailed requirements doc for the dev team.", "eval_id": 2, "outputs": [{"name": "field-service-app-requirements.md", "type": "text", "content": "# Field Service App: Requirements Document\n\n| Field | Value |\n|---|---|\n| Document status | Draft v0.1 (for dev team review) |\n| Source | Kickoff call notes, 3 Dec |\n| Kickoff attendees | Operations lead, 2 field technicians, IT |\n| Target go-live | Before end of Q2 |\n| Users in scope | About 120 field technicians, 6 dispatchers |\n\n---\n\n## 1. Background and Problem Statement\n\nDispatchers currently send jobs to field technicians over WhatsApp. The kickoff group called this \"chaos\". The current process has these problems:\n\n- There is no single, structured list of each technician's jobs for the day.\n- Job status (started, completed) is not tracked in one place.\n- There is no formal proof of completion. Customer disputes about whether work was done cost the business a lot of money. The operations lead says solving this is the **#1 priority**.\n- Customer data is not linked to the system of record (SAP).\n\n## 2. Goals and Objectives\n\n| # | Goal | How we measure it (proposed) |\n|---|---|---|\n| G1 | Replace WhatsApp dispatching with a structured system | 100% of jobs assigned through the new system after go-live |\n| G2 | Capture proof of completion to cut down customer disputes | Customer signature captured on at least 95% of completed jobs. Fewer disputes and lower dispute cost than before go-live |\n| G3 | Let technicians work reliably where connectivity is poor | No data lost when a technician works offline. Data syncs automatically once the device reconnects |\n| G4 | Keep customer data consistent with SAP | Customer master data in the app is no more than 24 hours behind SAP |\n| G5 | Go live on time | Production release before end of Q2 |\n\n> The success metrics above are proposals. Product and Ops need to confirm them (see Open Questions).\n\n## 3. Scope\n\n### 3.1 In scope (MVP / Phase 1)\n- Android mobile app for technicians\n- Web dispatcher console for creating and assigning jobs\n- Job lifecycle: assigned, started, completed\n- Technician notes and photos on jobs\n- Customer signature capture when a job is completed\n- Offline-first mobile operation with later sync\n- Nightly integration with SAP for customer master data\n- Backend services (API, database, file/photo storage, authentication)\n\n### 3.2 Out of scope (Phase 1), may come later\n- Route optimisation\n- Parts / inventory management\n- iOS app (\"Android first\" implies iOS may follow later)\n- Customer-facing portal or notifications (not discussed)\n\n## 4. Users and Personas\n\n| Persona | Count | Description | Key needs |\n|---|---|---|---|\n| Field Technician | ~120 | Works on site, often in basements with poor signal. Mostly uses low-cost Samsung Android phones | Simple list of today's jobs, fast status updates, photos, signature capture, works offline |\n| Dispatcher | 6 | Office-based. Assigns jobs to technicians from a web screen | Quick view of jobs and technicians, easy assignment (drag and drop preferred), visibility of job status |\n| Operations Lead | 1+ | Owns field operations and dispute resolution | Proof of completion (signature, photos, timestamps) available for any job |\n| IT / SAP Admin | n/a | Owns SAP and integrations | Reliable, monitorable nightly sync. Minimal impact on SAP |\n\n## 5. User Stories\n\n### 5.1 Technician (mobile)\n- **US-T1**: As a technician, I want to see my jobs for today in one list so that I do not depend on WhatsApp messages.\n- **US-T2**: As a technician, I want to open a job and see the customer name, address, problem description and any attached photos so that I arrive prepared.\n- **US-T3**: As a technician, I want to mark a job as *Started* when I arrive so that dispatch knows I am on site.\n- **US-T4**: As a technician, I want to add notes and take photos of the finished work so that there is a record of what I did.\n- **US-T5**: As a technician, I want the customer to sign on my phone when the job is done so that we have proof of completion.\n- **US-T6**: As a technician, I want to mark a job as *Done* so that dispatch and ops know it is complete.\n- **US-T7**: As a technician, I want all of the above to work without signal and sync later so that I can work in basements.\n- **US-T8**: As a technician, I want to open the job address in my maps app so that I can navigate there. *(Assumed nice-to-have.)*\n\n### 5.2 Dispatcher (web)\n- **US-D1**: As a dispatcher, I want to create a job for a customer pulled from SAP master data so that customer details are correct.\n- **US-D2**: As a dispatcher, I want to assign jobs to technicians, ideally by drag and drop, so that scheduling is fast.\n- **US-D3**: As a dispatcher, I want to reassign or unassign a job so that I can handle changes during the day.\n- **US-D4**: As a dispatcher, I want to see each job's status in near real time (subject to technician connectivity) so that I can follow the day's progress.\n- **US-D5**: As a dispatcher, I want to view the notes, photos and signature on a completed job so that I can answer customer queries.\n\n### 5.3 Operations Lead\n- **US-O1**: As the ops lead, I want to retrieve the signed proof of completion for any job (signature, signer name, timestamp, photos) so that I can resolve disputes.\n\n### 5.4 IT\n- **US-I1**: As IT, I want customer master data synced nightly from SAP with logging and failure alerts so that data stays consistent and problems get noticed.\n\n## 6. Functional Requirements\n\nPriority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could, **W** = Won't (this phase).\n\n### 6.1 Mobile App: Job List and Details\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-M-01 | The app shall show the signed-in technician a list of jobs assigned to them for the current day | M |\n| FR-M-02 | Each job in the list shall show at least the customer name, address, scheduled time/window (if set) and status | M |\n| FR-M-03 | The job detail screen shall show customer name, address, contact phone (if available in SAP), problem description, and any photos attached by the dispatcher | M |\n| FR-M-04 | The app shall let the technician open the address in the device's default maps/navigation app | S |\n| FR-M-05 | The app shall show new or changed assignments after a sync, with a visual indicator | S |\n| FR-M-06 | The app may show upcoming jobs (e.g. tomorrow) in read-only mode | C |\n\n### 6.2 Mobile App: Job Execution\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-M-10 | The technician shall be able to change a job's status from *Assigned* to *Started*. The app shall record the device timestamp | M |\n| FR-M-11 | The technician shall be able to add free-text notes to a job | M |\n| FR-M-12 | The technician shall be able to take photos with the device camera and attach them to a job. At least 10 photos per job shall be supported | M |\n| FR-M-13 | Photos shall be compressed on the device (e.g. max 1600px long edge, JPEG ~80%) to limit storage and data use | M |\n| FR-M-14 | The technician shall be able to change a job's status from *Started* to *Done*. The app shall record the device timestamp | M |\n| FR-M-15 | The technician should be able to choose from gallery photos as well as take new ones | C |\n| FR-M-16 | The app should capture the GPS location at Start and Done, if the technician has granted permission, as supporting evidence | S |\n\n### 6.3 Mobile App: Customer Signature (Top Priority)\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-S-01 | When a job is completed, the app shall present a signature screen where the customer signs with a finger on the touchscreen | M |\n| FR-S-02 | The signature screen shall show a summary of the work (job reference, customer, technician notes) so that the customer knows what they are signing for | M |\n| FR-S-03 | The app shall capture the signer's printed name along with the signature | M |\n| FR-S-04 | The signature shall be stored as an image together with timestamp, technician ID, job ID and (if available) GPS location | M |\n| FR-S-05 | Once captured, a signature shall be immutable. It cannot be edited or deleted from the mobile app | M |\n| FR-S-06 | By default a job shall not be markable as *Done* without a signature. If the customer is unavailable or refuses, the technician shall record a mandatory reason (e.g. \"Customer not present\", \"Customer refused\") plus a photo, and the job shall be flagged for ops review | M |\n| FR-S-07 | Signature capture shall work fully offline | M |\n| FR-S-08 | The system could email a completion report (PDF with notes, photos, signature) to the customer | C |\n\n### 6.4 Offline Operation and Sync\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-O-01 | The app shall store the technician's assigned jobs, including customer details and dispatcher photos, locally on the device | M |\n| FR-O-02 | All technician actions (status changes, notes, photos, signatures) shall work offline and be queued locally | M |\n| FR-O-03 | The app shall sync queued data automatically once connectivity returns, without the technician doing anything | M |\n| FR-O-04 | The technician shall be able to start a manual sync | S |\n| FR-O-05 | The app shall clearly show its offline/online state and how many items are waiting to sync | M |\n| FR-O-06 | Locally queued data shall survive app restarts, phone restarts and low-battery shutdowns | M |\n| FR-O-07 | Sync shall be idempotent. Retries shall not create duplicate notes, photos or status changes | M |\n| FR-O-08 | Large uploads (photos) shall be resumable or retried individually so that one failed photo does not block other data | S |\n| FR-O-09 | Conflict rule: if a dispatcher reassigns or cancels a job while the technician is offline, the server state wins for assignment, but technician-captured data (notes, photos, signature) shall never be discarded. Conflicts shall be flagged to the dispatcher | M |\n| FR-O-10 | The app shall pull fresh assignments at app start and on a regular interval while online (e.g. every 5 minutes) or via push notification | S |\n\n### 6.5 Dispatcher Web Console\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-D-01 | Dispatchers shall be able to create a job by searching for and selecting a customer from synced SAP master data | M |\n| FR-D-02 | A job shall hold: customer (from SAP), service address (defaults to the customer address and can be overridden), problem description, optional photos/attachments, scheduled date and optional time window, priority | M |\n| FR-D-03 | Dispatchers shall be able to assign, reassign and unassign jobs to/from technicians | M |\n| FR-D-04 | The console should offer a board/calendar view where jobs can be dragged and dropped onto technicians | S |\n| FR-D-05 | The console shall show job status (Unassigned, Assigned, Started, Done, Cancelled) and last sync time per technician | M |\n| FR-D-06 | Dispatchers shall be able to filter/search jobs by date, technician, status and customer | M |\n| FR-D-07 | Dispatchers shall be able to view completed job records: notes, photos, signature, signer name, timestamps, GPS | M |\n| FR-D-08 | Dispatchers shall be able to cancel a job with a reason | M |\n| FR-D-09 | The console should highlight jobs flagged for review (missing signature, sync conflicts) | S |\n| FR-D-10 | Dispatchers could bulk-assign jobs or create jobs by CSV import | C |\n\n### 6.6 SAP Integration\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-I-01 | The system shall import customer master data from SAP at least nightly (customer ID, name, addresses, contact phone/email) | M |\n| FR-I-02 | The import shall be incremental (delta) where SAP supports it, with a full-refresh option | S |\n| FR-I-03 | The SAP customer ID shall be the system's key for customers. Customer master fields shall be read-only in the app | M |\n| FR-I-04 | Sync runs shall be logged (records created/updated/failed). Failures shall alert IT | M |\n| FR-I-05 | Customers deleted or blocked in SAP shall be marked inactive and shall not be selectable for new jobs | S |\n| FR-I-06 | Writing job completion data back to SAP (e.g. service orders/confirmations) is **not** in Phase 1 unless confirmed (see Open Questions) | W |\n\n### 6.7 User and Access Management\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-U-01 | The system shall support the roles Technician, Dispatcher, Admin (and optionally Ops/Read-only) | M |\n| FR-U-02 | Technicians shall only see jobs assigned to them | M |\n| FR-U-03 | Admins shall be able to create, deactivate and reset users | M |\n| FR-U-04 | Authentication should use the company identity provider (SSO) if one exists. Otherwise username/password with secure policies | S |\n| FR-U-05 | Technician sessions shall persist offline (no forced re-login while offline) but expire after a configurable period | M |\n\n### 6.8 Reporting (Basic)\n| ID | Requirement | Priority |\n|---|---|---|\n| FR-R-01 | Ops shall be able to export completed jobs for a date range (CSV) including signature status | S |\n| FR-R-02 | A basic dashboard of jobs per status per day/technician | C |\n\n## 7. Job Lifecycle\n\n```\n            create            assign             start              complete (+signature)\n [Draft] ----------> [Unassigned] ------> [Assigned] ------> [Started] --------------------> [Done]\n                          ^    |             |  ^                |\n                          |    | unassign    |  | reassign       | cancel (dispatcher, with reason)\n                          +----+-------------+  +--              v\n                                                              [Cancelled]\n```\n\n- Only dispatchers can create, assign, reassign, unassign or cancel.\n- Only the assigned technician can move a job to Started and Done.\n- A job marked Done without a signature (exception path) is also flagged *Needs Review*.\n\n## 8. Data Model (Initial)\n\n| Entity | Key attributes |\n|---|---|\n| Customer | sap_customer_id (PK), name, addresses[], phone, email, active, last_synced_at |\n| Job | job_id, customer_id, service_address, problem_description, priority, scheduled_date, time_window, status, assigned_technician_id, created_by, created_at, updated_at |\n| JobEvent | event_id, job_id, type (assigned/started/done/cancelled/...), actor_id, device_timestamp, server_timestamp, gps (optional) |\n| JobNote | note_id, job_id, author_id, text, device_timestamp |\n| Attachment / Photo | attachment_id, job_id, uploaded_by, source (dispatcher/technician), file_ref, taken_at, size |\n| Signature | signature_id, job_id, image_ref, signer_name, captured_at, technician_id, gps (optional), no_signature_reason (nullable) |\n| User | user_id, name, role, phone, active |\n\nClient-generated UUIDs should be used for every entity created on the mobile device so that offline creation and idempotent sync work.\n\n## 9. Non-Functional Requirements\n\n| ID | Category | Requirement |\n|---|---|---|\n| NFR-01 | Platform | Android app supporting Android 9 (API 28) and later. It must run well on low-end Samsung devices (e.g. Galaxy A-series, 2-3 GB RAM). Final minimum version to be confirmed after a device inventory |\n| NFR-02 | Performance (mobile) | Today's job list opens in under 2 seconds from local storage. Status change and signature save are instant locally (<500 ms) |\n| NFR-03 | Performance (web) | Dispatcher console pages load in under 3 seconds. Assignment actions finish in under 1 second |\n| NFR-04 | Offline storage | The device must keep at least 3 days of jobs and pending uploads (including photos) offline |\n| NFR-05 | Data usage | Photo compression and delta sync keep mobile data use low. Option to upload photos on Wi-Fi only (default off) |\n| NFR-06 | Battery | No constant background GPS tracking. Background sync uses OS-friendly schedulers (e.g. WorkManager) |\n| NFR-07 | Scalability | Supports 120 technicians and 6 dispatchers with 3x headroom (around 400 techs). Assume 5-10 jobs per technician per day (~1,200 jobs/day) and ~5 photos per job |\n| NFR-08 | Availability | Backend at 99.5% during business hours. Mobile keeps working when the backend is down (offline mode) |\n| NFR-09 | Security | TLS 1.2+ in transit. Encryption at rest on the server and for the local mobile database. Role-based access control. Remote logout / wipe of app data for lost devices |\n| NFR-10 | Data protection | Customer personal data (name, address, phone, signature) handled in line with applicable privacy law (e.g. GDPR if relevant). Retention period for signatures/photos to be defined with Legal |\n| NFR-11 | Auditability | All status changes, assignments and signature captures are logged with actor and timestamps (device and server). Signature records are tamper-evident |\n| NFR-12 | Usability | Large touch targets, minimal typing, usable with one hand and in poor lighting. Main flows (start job, complete with signature) take 3 taps or fewer beyond data entry |\n| NFR-13 | Localisation | UI text externalised so other languages can be added. Language(s) for launch to be confirmed |\n| NFR-14 | Distribution | App distributed via managed Google Play / MDM or private APK. Supports forced updates |\n| NFR-15 | Observability | Crash reporting and sync-failure telemetry for the mobile app. Monitoring and alerting for the backend and SAP job |\n\n## 10. Integrations and Interfaces\n\n| System | Direction | Frequency | Data | Notes |\n|---|---|---|---|---|\n| SAP (customer master) | SAP to App | Nightly (batch) | Customers, addresses, contacts | Mechanism to be confirmed with IT (e.g. OData/BAPI/IDoc/flat-file export) |\n| Device camera / maps | Local | n/a | Photos, navigation intent | Standard Android intents |\n| Push notifications (optional) | Backend to Device | Real time when online | New/changed assignments | e.g. Firebase Cloud Messaging |\n\n## 11. Assumptions\n\n1. Technicians have company-provided or personally owned Android phones with a camera and can install a company app.\n2. One technician is assigned per job (no multi-technician jobs in Phase 1).\n3. Jobs are created by dispatchers in the new console. No other system creates jobs in Phase 1.\n4. Customer master data in SAP is complete and accurate enough to use for job addresses.\n5. A finger-drawn signature on the device plus printed name and timestamp is legally sufficient as proof of completion. *(Legal to confirm.)*\n6. \"Photos maybe\" in job details means dispatchers can optionally attach photos when creating a job.\n7. Daily job volume is about 5-10 per technician.\n\n## 12. Constraints\n\n- **Timeline:** go-live before end of Q2. This is a fixed deadline, so scope must be kept to the MVP.\n- **Devices:** low-cost Android hardware limits memory, storage and performance budgets.\n- **Connectivity:** frequent zero-signal environments (basements). Offline-first is mandatory, not optional.\n- **SAP:** integration must fit IT's existing SAP landscape. Nightly batch is acceptable.\n\n## 13. Risks\n\n| Risk | Impact | Likelihood | Mitigation |\n|---|---|---|---|\n| Offline sync complexity (conflicts, data loss) | High | Medium | Choose an offline-first architecture early. Idempotent APIs. Heavy field testing in low-signal sites |\n| Q2 deadline is tight for mobile + web + SAP | High | Medium | Strict MVP scope. Treat drag and drop as a \"Should\". Start the SAP integration spike in week 1 |\n| SAP access or interface delays from IT | Medium | Medium | Agree the interface contract early. Use a file-based fallback for the first release |\n| Low-end devices perform poorly | Medium | Medium | Test on real target devices from sprint 1. Compress images. Keep the app lightweight |\n| Technician adoption (habit of using WhatsApp) | High | Medium | Involve technicians in UX testing. Training. Stop dispatching through WhatsApp at cut-over |\n| Signature not accepted as legal proof | High | Low | Confirm requirements with Legal. Capture supporting evidence (name, timestamp, GPS, photos) |\n\n## 14. Phasing and Milestones (Proposed)\n\n| Phase | Content | Indicative timing |\n|---|---|---|\n| 0. Discovery | Confirm open questions, device inventory, SAP interface spike, UX wireframes | Weeks 1-3 |\n| 1. MVP build | Mobile app (jobs, status, notes, photos, signature, offline), dispatcher console (create/assign/status/view), nightly SAP import | Weeks 4-14 |\n| 2. Pilot | Pilot with 1-2 dispatchers and ~15 technicians. Fix issues | Weeks 15-17 |\n| 3. Rollout | Full rollout to 120 techs / 6 dispatchers. WhatsApp dispatch retired | Before end of Q2 |\n| Later | Route optimisation, parts inventory, iOS, SAP write-back, customer notifications | After go-live |\n\n## 15. Acceptance Criteria (Key Scenarios)\n\n**AC-1 Today's jobs**\n- Given a technician has 4 jobs assigned for today, when they open the app, then all 4 appear with customer name, address and status, even if the device is offline (after at least one earlier sync).\n\n**AC-2 Offline completion**\n- Given the device has no connectivity, when the technician starts a job, adds notes and 3 photos, captures a customer signature and marks it Done, then all data is saved locally, the pending count shows the queued items, and once connectivity returns everything syncs within 2 minutes with no duplicates.\n\n**AC-3 Signature mandatory**\n- Given a job is Started, when the technician tries to mark it Done without a signature, then the app blocks it unless a no-signature reason and photo are given, and the job is flagged *Needs Review* in the dispatcher console.\n\n**AC-4 Dispute evidence**\n- Given a completed job, when a dispatcher or ops user opens it in the web console, then they see the signature image, signer name, completion timestamp, technician, notes and photos.\n\n**AC-5 Assignment**\n- Given an unassigned job, when a dispatcher assigns it to a technician (via drag and drop or a selector), then it appears on that technician's device at the next sync/push and the console shows the status Assigned.\n\n**AC-6 SAP sync**\n- Given a customer's address changed in SAP today, when the nightly sync runs, then the new address shows in the console the next morning. A failed sync produces an alert to IT.\n\n**AC-7 Reassignment while offline**\n- Given technician A is offline with job J, when a dispatcher reassigns J to technician B, then on A's next sync J is removed from A's list, any data A captured is preserved on the server, and the dispatcher sees a conflict flag.\n\n## 16. Open Questions\n\n| # | Question | Owner |\n|---|---|---|\n| Q1 | Should completion data (status, notes, signature) be written back to SAP (e.g. as service order confirmations)? If yes, in Phase 1 or later? | IT / Ops |\n| Q2 | Which SAP system/version (ECC, S/4HANA) and which interface (OData, BAPI/RFC, IDoc, file export) is available? | IT |\n| Q3 | Are phones company-owned (MDM possible) or personal (BYOD)? What are the actual models and Android versions? | IT / Ops |\n| Q4 | Is a finger-drawn signature legally sufficient? What retention period applies to signatures and photos? | Legal / Ops |\n| Q5 | What happens when the customer is not present or refuses to sign? Is the proposed exception flow acceptable? | Ops lead |\n| Q6 | Do jobs have scheduled time windows, priorities or SLAs? | Ops / Dispatch |\n| Q7 | Do jobs come from other sources (customer calls, email, SAP service orders), or are they always created manually by dispatchers? | Ops / IT |\n| Q8 | Is there a corporate identity provider (Azure AD/Entra, Okta) for SSO? | IT |\n| Q9 | Which languages must the app support at launch? | Ops |\n| Q10 | Should customers receive a copy of the completion report (email/SMS)? | Ops lead |\n| Q11 | Can a job span multiple days or need multiple visits / multiple technicians? | Ops / Techs |\n| Q12 | What is the exact go-live date (\"before end of Q2\"), and is a pilot phase acceptable? | Ops lead |\n| Q13 | What are the baseline dispute volume and cost, so we can measure improvement? | Ops lead |\n\n## 17. Glossary\n\n| Term | Meaning |\n|---|---|\n| Dispatcher | Office staff who create and assign jobs to technicians |\n| Technician | Field worker who performs the job at the customer site |\n| Job | A unit of field work for a customer at an address |\n| Proof of completion | The signature, signer name, timestamps, notes and photos captured at job completion |\n| Offline-first | The app works fully on local data and syncs with the server when connectivity is available |\n| SAP customer master | The authoritative customer records held in SAP |\n| MoSCoW | Prioritisation scheme: Must, Should, Could, Won't |\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "54 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "15 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "15 story blocks; given-counts [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1487 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "671 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Customer signature capture is a Must", "passed": true, "evidence": "line with signature+Must"}, {"text": "Offline operation with later sync is a requirement", "passed": true, "evidence": "offline + sync"}, {"text": "Route optimisation / parts inventory listed out of scope", "passed": true, "evidence": "route in Out of Scope/Non-Goals"}, {"text": "Includes a Mermaid diagram", "passed": false, "evidence": "mermaid fence"}, {"text": "Cites meeting-notes.txt as a source", "passed": false, "evidence": "filename present"}], "summary": {"passed": 10, "failed": 3, "total": 13, "pass_rate": 0.769}}}, {"id": "eval-3-folder-input-with-conflict-with_skill-run-1", "prompt": "All the input for our new expense tool is in the folder inputs/eval-3. Please write up the requirements document.", "eval_id": 3, "outputs": [{"name": "PRD-expense-tool.md", "type": "text", "content": "# PRD: Internal Expense Tool\n\n| Field | Value |\n|---|---|\n| Document status | Draft |\n| Version | 0.1 |\n| Date | 2026-12-18 |\n| Author | Prepared by Claude for the requester |\n| Sources | 01-email-from-cfo.md, 02-hr-notes.txt, 03-it-constraints.txt (folder `inputs/eval-3`) |\n\n## 1. Overview\nAn internal web tool that replaces today's spreadsheet-and-email expense process. Employees submit expense claims with receipts, their manager (or a delegate) approves them, finance gives a second approval on high-value claims, and approved claims are reimbursed through payroll via a monthly CSV export to Workday. Receipts are kept for 10 years for audit.\n\n## 2. Problem Statement\nExpense claims are currently handled through spreadsheets and email (01-email-from-cfo.md). This makes approvals hard to track, slows reimbursement, depends on a manager being available to approve, and makes long-term receipt retention for audit unreliable. Employees, managers and finance all deal with manual hand-offs and no single record of a claim's status.\n\n## 3. Goals and Success Metrics\n| Goal | Metric | Target | Source |\n|---|---|---|---|\n| Replace spreadsheets and email for expense claims | Share of expense claims submitted through the tool | 100% within 3 months of go-live | 01-email-from-cfo.md (goal); target inferred |\n| Reimburse employees reliably through payroll | Approved claims included in the next monthly payroll export | 100% of claims fully approved before the export cut-off | 03-it-constraints.txt (goal); target inferred |\n| Avoid approval bottlenecks when managers are away | Median time from submission to final approval | \u00e2\u2030\u00a4 5 working days | 02-hr-notes.txt (goal); target inferred |\n| Meet audit retention obligations | Receipts retrievable for claims up to 10 years old | 100% | 01-email-from-cfo.md |\n\n### Non-Goals\n- Expense submission by contractors (02-hr-notes.txt).\n- Paying reimbursements directly (bank transfers); payment happens through payroll (01-email-from-cfo.md, 03-it-constraints.txt).\n- Replacing or changing Workday itself.\n\n## 4. Stakeholders and Personas\n| Persona / Stakeholder | Description | Key needs |\n|---|---|---|\n| Employee (claimant) | Permanent staff member who incurs business expenses | Quick submission with receipt, clear status, timely reimbursement |\n| Line manager (approver) | Approves or rejects their direct reports' claims | Simple approve/reject queue; ability to hand off approvals while on leave |\n| Delegate approver | Person nominated to approve on a manager's behalf during leave | Sees and acts on delegated claims only for the delegation period |\n| Finance approver | Finance team member giving second approval on high-value claims and running reimbursement | Queue of claims above threshold; payroll export; audit access |\n| CFO | Sponsor of the tool | Process control and audit compliance |\n| HR | Owner of eligibility and per-diem policy | Only employees can claim; per-diem rates applied correctly |\n| IT | Owner of platform constraints | Azure AD SSO, EU data residency, Workday integration |\n| Contractor | Non-employee worker | Not a user: must be blocked from submitting |\n\n## 5. Scope\n### In Scope\n- Expense claim creation and submission with receipt attachments by employees.\n- Per-diem claims calculated from a country rate table.\n- Manager approval, with delegate approvers during leave.\n- Second approval by finance for claims above the threshold (1,000 EUR, see BR-002 and Open Question 1).\n- Monthly payroll export as a CSV for Workday import.\n- Receipt and claim retention for 10 years.\n- Sign-in via Azure AD SSO; employee-only eligibility.\n\n### Out of Scope\n- Contractor expenses (HR: employees only).\n- Corporate card feeds, mileage tracking, multi-currency conversion beyond EUR display, and mobile apps (not mentioned in sources; can be considered later).\n- Direct bank payments (reimbursement is via payroll).\n\n## 6. User Stories and Acceptance Criteria\n\n**US-001: Sign in with company account** (Must \u00c2\u00b7 03-it-constraints.txt, 02-hr-notes.txt)\nAs an employee, I want to sign in with my Azure AD account so that I don't need a separate password and only eligible staff get access.\n- *Given* an employee with an active Azure AD account, *when* they open the tool, *then* they are signed in through SSO and see their claims.\n- *Given* a user flagged as a contractor in the identity data, *when* they sign in, *then* they cannot create or submit claims and see a message that expense claims are for employees only.\n- *Given* an account disabled in Azure AD, *when* the user tries to access the tool, *then* access is denied.\n\n**US-002: Submit an expense claim with receipts** (Must \u00c2\u00b7 01-email-from-cfo.md)\nAs an employee, I want to submit an expense with its receipt so that I can be reimbursed.\n- *Given* I have entered date, category, amount in EUR, description and attached at least one receipt, *when* I submit, *then* the claim status becomes \"Submitted\" and my manager (or active delegate) is notified.\n- *Given* I have not attached a receipt to a non-per-diem expense line, *when* I try to submit, *then* submission is blocked and I am told a receipt is required.\n- *Given* a receipt file in an unsupported format or above the size limit, *when* I upload it, *then* the upload is rejected with the allowed formats and size shown.\n\n**US-003: Claim per diem by country** (Must \u00c2\u00b7 02-hr-notes.txt)\nAs an employee travelling on business, I want the per-diem amount to be filled in from the country rate table so that I claim the correct allowance.\n- *Given* I choose a per-diem line, a country and a number of days, *when* I save the line, *then* the amount is calculated as country rate \u00c3\u2014 days and cannot be edited by me.\n- *Given* a country with no rate in the table, *when* I select it, *then* I am told no rate exists and the line cannot be submitted until finance adds one.\n\n**US-004: Approve or reject a claim as manager** (Must \u00c2\u00b7 01-email-from-cfo.md)\nAs a line manager, I want to approve or reject my team's claims so that only valid expenses are reimbursed.\n- *Given* a submitted claim from my direct report, *when* I approve it, *then* it moves to \"Approved\" if its total is at or below the threshold, or to \"Awaiting finance approval\" if above it.\n- *Given* a submitted claim, *when* I reject it, *then* I must enter a reason and the claimant is notified with that reason.\n- *Given* a claim I submitted myself, *when* I view the approval queue, *then* I cannot approve my own claim.\n\n**US-005: Nominate a delegate approver** (Must \u00c2\u00b7 02-hr-notes.txt)\nAs a manager going on leave, I want to nominate a delegate approver for a date range so that my team's claims are not held up.\n- *Given* I nominate a colleague with start and end dates, *when* the period starts, *then* new and pending claims from my team appear in the delegate's queue and the delegate can act on them.\n- *Given* the delegation end date has passed, *when* the delegate opens their queue, *then* my team's claims no longer appear and approval returns to me.\n- *Given* the delegate is the claimant, *when* their own claim is routed, *then* it is not sent to them but escalated (see Open Question 3).\n\n**US-006: Second approval by finance** (Must \u00c2\u00b7 01-email-from-cfo.md, 02-hr-notes.txt)\nAs a finance approver, I want to review claims above the threshold after manager approval so that high-value spending is controlled.\n- *Given* a manager-approved claim with a total above 1,000 EUR, *when* I approve it, *then* its status becomes \"Approved\" and it is queued for the next payroll export.\n- *Given* a claim with a total of exactly 1,000 EUR or less, *when* the manager approves it, *then* it does not enter the finance queue.\n- *Given* I reject a claim, *when* I enter a reason, *then* the claimant and the approving manager are notified.\n\n**US-007: Export approved claims to payroll** (Must \u00c2\u00b7 03-it-constraints.txt, 01-email-from-cfo.md)\nAs a finance user, I want to generate the monthly payroll CSV so that Workday reimburses employees in their salary.\n- *Given* approved claims not yet exported, *when* I run the monthly export, *then* a CSV in the Workday import format is produced and those claims are marked \"Exported\" with the export date.\n- *Given* a claim already exported, *when* the next export runs, *then* it is not included again.\n- *Given* the export file fails Workday's format validation, *when* finance re-runs the export after correction, *then* the same set of claims is produced and none is duplicated or lost.\n\n**US-008: Track claim status** (Should \u00c2\u00b7 inferred)\nAs an employee, I want to see the status and history of my claims so that I don't need to chase approvers by email.\n- *Given* I have submitted claims, *when* I open \"My claims\", *then* I see each claim's status, current approver and timestamps of each step.\n- *Given* a rejected claim, *when* I open it, *then* I see the rejection reason and can correct and resubmit it.\n\n**US-009: Retrieve receipts for audit** (Must \u00c2\u00b7 01-email-from-cfo.md)\nAs a finance or audit user, I want to retrieve any claim and its receipts for up to 10 years so that we pass audits.\n- *Given* a claim submitted up to 10 years ago, *when* I search by employee, date range or claim ID, *then* I can view the claim, its approval history and the original receipts.\n- *Given* a user tries to delete a receipt from a submitted claim, *when* they attempt it, *then* the action is refused.\n\n## 7. Functional Requirements\n| ID | Requirement | Priority | Related story | Source |\n|---|---|---|---|---|\n| FR-001 | The system shall authenticate all users through Azure AD single sign-on. | Must | US-001 | 03-it-constraints.txt |\n| FR-002 | The system shall allow only users classified as employees to create and submit expense claims. | Must | US-001 | 02-hr-notes.txt |\n| FR-003 | The system shall prevent contractors from creating or submitting expense claims and show an explanatory message. | Must | US-001 | 02-hr-notes.txt |\n| FR-004 | The system shall let an employee create a claim containing one or more expense lines, each with date, category, amount in EUR and description. | Must | US-002 | 01-email-from-cfo.md |\n| FR-005 | The system shall require at least one receipt attachment per non-per-diem expense line before submission. | Must | US-002 | 01-email-from-cfo.md |\n| FR-006 | The system shall accept receipt files in PDF, JPG and PNG format up to 10 MB each. | Should | US-002 | inferred |\n| FR-007 | The system shall maintain a per-diem rate table with a daily rate per country, editable only by finance. | Must | US-003 | 02-hr-notes.txt |\n| FR-008 | The system shall calculate a per-diem line amount as the selected country's daily rate multiplied by the number of days, and shall not let the claimant edit it. | Must | US-003 | 02-hr-notes.txt |\n| FR-009 | The system shall route each submitted claim to the claimant's line manager, or to the manager's active delegate if one exists. | Must | US-004, US-005 | 01-email-from-cfo.md, 02-hr-notes.txt |\n| FR-010 | The system shall let an approver approve or reject a claim, and shall require a reason on rejection. | Must | US-004, US-006 | 01-email-from-cfo.md |\n| FR-011 | The system shall prevent any user from approving their own claim. | Must | US-004, US-005 | inferred |\n| FR-012 | The system shall let a manager nominate a delegate approver for a defined start and end date. | Must | US-005 | 02-hr-notes.txt |\n| FR-013 | The system shall give the delegate approval rights over the manager's team claims only during the delegation period. | Must | US-005 | 02-hr-notes.txt |\n| FR-014 | The system shall route a manager-approved claim with a total above 1,000 EUR to finance for second approval. | Must | US-006 | 02-hr-notes.txt (supersedes 500 EUR in 01-email-from-cfo.md) |\n| FR-015 | The system shall store the second-approval threshold as a configurable value editable by finance administrators. | Should | US-006 | inferred |\n| FR-016 | The system shall generate, on demand by finance, a monthly CSV of approved and not-yet-exported claims in the Workday payroll import format. | Must | US-007 | 03-it-constraints.txt |\n| FR-017 | The system shall mark exported claims with the export date and exclude them from later exports. | Must | US-007 | inferred |\n| FR-018 | The system shall notify the claimant by email at each status change (submitted, approved, rejected, exported). | Should | US-008 | inferred |\n| FR-019 | The system shall notify approvers by email when a claim enters their queue. | Should | US-004, US-006 | inferred |\n| FR-020 | The system shall show each claim's status, current approver and timestamped history to the claimant. | Should | US-008 | inferred |\n| FR-021 | The system shall let a claimant correct and resubmit a rejected claim. | Should | US-008 | inferred |\n| FR-022 | The system shall retain every claim, its receipts and approval history for 10 years from submission. | Must | US-009 | 01-email-from-cfo.md |\n| FR-023 | The system shall prevent deletion or modification of receipts and claim data once a claim is submitted, except through resubmission after rejection, which keeps the prior version. | Must | US-009 | 01-email-from-cfo.md (audit); detail inferred |\n| FR-024 | The system shall let finance and audit users search claims by employee, date range, status and claim ID. | Must | US-009 | inferred |\n| FR-025 | The system shall log every approval, rejection, delegation and export action with user and timestamp. | Must | US-004\u00e2\u20ac\u201cUS-009 | inferred (audit) |\n\n## 8. Non-Functional Requirements\n| ID | Category | Requirement (measurable) | Priority | Source |\n|---|---|---|---|---|\n| NFR-001 | Compliance / Data residency | All application data, receipts, backups and logs shall be stored and processed in EU-region data centres only. | Must | 03-it-constraints.txt |\n| NFR-002 | Security | Authentication shall be via Azure AD SSO only; no local accounts. | Must | 03-it-constraints.txt |\n| NFR-003 | Security | Role-based access: employees see only their own claims; approvers see only claims routed to them; finance/audit roles see all claims. | Must | inferred |\n| NFR-004 | Security | Data shall be encrypted in transit (TLS 1.2+) and at rest. | Must | inferred |\n| NFR-005 | Compliance / Retention | Receipts and claim records shall be retained for 10 years and be retrievable within 1 minute for audit; deletion before that shall be technically prevented. | Must | 01-email-from-cfo.md (10 years); retrieval target inferred |\n| NFR-006 | Compliance / Privacy | Personal data shall be processed in line with GDPR, including defined handling of records after the 10-year retention period. | Must | inferred |\n| NFR-007 | Performance | 95th-percentile page load \u00e2\u2030\u00a4 2 s and receipt upload (\u00e2\u2030\u00a4 10 MB) \u00e2\u2030\u00a4 5 s on the corporate network. | Should | inferred |\n| NFR-008 | Availability | 99.5% availability during business hours (Mon\u00e2\u20ac\u201cFri, 07:00\u00e2\u20ac\u201c19:00 CET). | Should | inferred |\n| NFR-009 | Scalability | Support all company employees with up to 200 concurrent users and month-end peaks without degradation beyond NFR-007. | Should | inferred |\n| NFR-010 | Accessibility | User interface shall conform to WCAG 2.1 AA. | Should | inferred |\n| NFR-011 | Auditability | Audit log entries (FR-025) shall be immutable and retained for the same 10-year period. | Must | inferred |\n\n## 9. User / System Flow\n```mermaid\nflowchart TD\n    A[Employee signs in via Azure AD SSO] --> B{Employee?}\n    B -- No / contractor --> X[Blocked: employees only]\n    B -- Yes --> C[Create claim: lines, receipts, per diem]\n    C --> D[Submit]\n    D --> E{Manager on leave with active delegate?}\n    E -- Yes --> F[Delegate reviews]\n    E -- No --> G[Manager reviews]\n    F --> H{Approved?}\n    G --> H\n    H -- No --> R[Rejected with reason -> claimant may correct & resubmit]\n    R --> C\n    H -- Yes --> I{Total > 1,000 EUR?}\n    I -- Yes --> J[Finance second approval]\n    J -- Rejected --> R\n    J -- Approved --> K[Approved, awaiting export]\n    I -- No --> K\n    K --> L[Monthly CSV export]\n    L --> M[Workday imports -> reimbursed in payroll]\n    M --> N[Claim + receipts retained 10 years]\n```\n\n## 10. Data and Integrations\n| Entity / System | Description | Direction / Notes |\n|---|---|---|\n| Azure AD | Identity provider for SSO; source of user identity and, ideally, employee vs contractor type and manager relationship | Read, at sign-in (and sync if needed); see Open Question 2 |\n| Workday | HR/payroll system that imports reimbursements | Outbound CSV file, monthly, imported by Workday; file format to be supplied |\n| Expense claim | Header: claimant, status, totals, dates, approval history | Created by employee; read/updated by approvers and finance |\n| Expense line | Date, category, amount (EUR), description, receipts, per-diem country/days | Part of a claim |\n| Receipt | Uploaded file attached to a line | Stored in EU region, immutable after submission, 10-year retention |\n| Per-diem rate table | Daily rate per country | Maintained by finance; existing table from HR to be loaded at go-live |\n| Delegation | Manager, delegate, start date, end date | Created by manager |\n| Audit log | Record of all approval/delegation/export actions | Write-only append; 10-year retention |\n\n## 11. Business Rules\n- **BR-001**: Only employees may submit expense claims; contractors may not. (02-hr-notes.txt)\n- **BR-002**: Claims with a total above 1,000 EUR require a second approval from finance after manager approval. This replaces the 500 EUR threshold in the CFO email, which HR says was the old policy, changed by agreement with finance on 1 December. (02-hr-notes.txt; conflict with 01-email-from-cfo.md, see Open Question 1)\n- **BR-003**: Every claim requires manager approval (or delegate approval while the manager is on leave). (01-email-from-cfo.md, 02-hr-notes.txt)\n- **BR-004**: Per-diem amounts are set by the country rate table and cannot be changed by the claimant. (02-hr-notes.txt)\n- **BR-005**: Approved claims are reimbursed only through payroll via the monthly Workday CSV import. (01-email-from-cfo.md, 03-it-constraints.txt)\n- **BR-006**: Receipts are retained for 10 years for audit. (01-email-from-cfo.md)\n- **BR-007**: No one may approve their own claim. (inferred)\n- **BR-008**: The threshold is applied to the claim total, not to individual lines. (inferred, see Open Question 4)\n\n## 12. Assumptions\n- The 1,000 EUR threshold from HR (agreed with finance on 1 December) is current policy because it is the more recent statement; the CFO's 500 EUR figure is treated as outdated. This needs explicit confirmation (Open Question 1).\n- \"Above 1,000 EUR\" means strictly greater than 1,000 EUR; a claim of exactly 1,000 EUR needs only manager approval.\n- All amounts are entered and reimbursed in EUR.\n- Azure AD (or an HR feed) can identify whether a user is an employee or contractor and who their line manager is.\n- \"Finance reimburses through payroll\" means the tool generates the CSV and finance uploads it to Workday; the tool does not pay anyone directly.\n- MoSCoW priorities were inferred: items stated as \"must\", \"mandatory\" or as policy in the sources are Must; items not mentioned but implied by good practice are Should.\n- All performance, availability, scalability and file-size targets, and the success metric targets in Section 3, are proposals (`inferred`) pending stakeholder agreement.\n\n## 13. Dependencies and Constraints\n- **Azure AD SSO is mandatory** (03-it-constraints.txt).\n- **All data must stay in the EU region** (03-it-constraints.txt), which constrains hosting, storage, backup and any third-party services (for example OCR or email).\n- **Workday payroll import** accepts a CSV monthly (03-it-constraints.txt); the exact column format and cut-off date must be provided by the Workday/payroll owner.\n- **Per-diem rate table** exists with HR/finance and must be provided for initial load (02-hr-notes.txt).\n- Availability of employee type and manager hierarchy data in Azure AD or Workday.\n- 10-year retention requires long-term, immutable storage in the EU region.\n\n## 14. Risks\n| Risk | Impact | Likelihood | Mitigation |\n|---|---|---|---|\n| Wrong approval threshold implemented because sources disagree (500 vs 1,000 EUR) | High | Med | Confirm with CFO and finance before build; make threshold configurable (FR-015) |\n| Employee/contractor status or manager hierarchy not reliably available from Azure AD | High | Med | Confirm data source early; fallback to Workday HR data feed |\n| CSV format mismatch causes Workday import failure and delayed reimbursement | Med | Med | Obtain Workday spec; test import before go-live; idempotent re-export (US-007) |\n| Claims stuck when manager is absent and no delegate set | Med | Med | Reminders and escalation rule (Open Question 3) |\n| Third-party components (OCR, email) process data outside the EU | High | Low | Vet all vendors for EU residency |\n| Retention storage cost/complexity over 10 years | Low | Med | Use tiered EU archive storage |\n\n## 15. Open Questions\n| # | Question | Why it matters | Owner (if known) |\n|---|---|---|---|\n| 1 | **Conflict:** Is the finance second-approval threshold 1,000 EUR (HR notes, agreed with finance on 1 December) or 500 EUR (CFO email)? This PRD uses 1,000 EUR as the more recent statement. | Determines routing logic (FR-014, BR-002) and finance workload | CFO / Finance |\n| 2 | Where does the tool get employee vs contractor status and each employee's line manager: Azure AD attributes or Workday? | Needed for FR-002, FR-003, FR-009 | IT / HR |\n| 3 | What happens if a manager is absent without a delegate, or the delegate is the claimant? Escalate to the manager's manager after N days? | Avoids stuck claims | HR |\n| 4 | Does the threshold apply per claim total, per line, or per trip? Is splitting claims to stay under the threshold controlled? | Affects FR-014 and fraud risk | Finance |\n| 5 | What is the exact Workday CSV format, and what is the monthly cut-off date? | Required to build FR-016 | Payroll / IT |\n| 6 | Are expenses in foreign currencies allowed, and if so how are they converted to EUR? | Scope and data model | Finance |\n| 7 | What expense categories and policy limits (if any) apply beyond per diem? | Validation rules | Finance |\n| 8 | Is the 10-year retention counted from submission, approval or payment date, and what happens to records afterwards (deletion/anonymisation)? | NFR-005, NFR-006, GDPR | Finance / Legal |\n| 9 | Who maintains the per-diem rate table and how often do rates change? Should historic rates be kept for past claims? | FR-007, audit accuracy | HR / Finance |\n| 10 | Are the proposed NFR targets (NFR-007 to NFR-010) and success metrics acceptable? | Testability of the release | IT / Product owner |\n| 11 | Is a mobile app or mobile-friendly web capture of receipts required? | Scope | Product owner |\n\n## 16. Traceability\n| Source | Requirements derived |\n|---|---|\n| 01-email-from-cfo.md | US-002, US-004, US-006, US-007, US-009; FR-004, FR-005, FR-009, FR-010, FR-022, FR-023; NFR-005; BR-003, BR-005, BR-006 (500 EUR threshold superseded, see BR-002) |\n| 02-hr-notes.txt | US-001, US-003, US-005, US-006; FR-002, FR-003, FR-007, FR-008, FR-009, FR-012, FR-013, FR-014; BR-001, BR-002, BR-003, BR-004 |\n| 03-it-constraints.txt | US-001, US-007; FR-001, FR-016; NFR-001, NFR-002; BR-005 |\n| inferred | US-008; FR-006, FR-011, FR-015, FR-017\u00e2\u20ac\u201cFR-021, FR-024, FR-025; NFR-003, NFR-004, NFR-006\u00e2\u20ac\u201cNFR-011; BR-007, BR-008 |\n\n## Appendix: Glossary\n| Term | Definition |\n|---|---|\n| Claim | A set of one or more expense lines submitted together for reimbursement |\n| Per diem | A fixed daily allowance for business travel, set per country |\n| Delegate approver | A person temporarily authorised to approve on a manager's behalf |\n| Second approval | Finance approval required after manager approval for claims above the threshold |\n| Azure AD | Microsoft Entra ID, the company identity provider used for SSO |\n| Workday | The HR and payroll system that imports the reimbursement CSV |\n| MoSCoW | Must / Should / Could / Won't prioritisation |\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "25 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "11 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "9 story blocks; given-counts [3, 3, 2, 3, 3, 3, 3, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1831 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "997 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Second-approval threshold is 1000 EUR", "passed": true, "evidence": "1000 EUR present"}, {"text": "500 vs 1000 EUR conflict is recorded", "passed": true, "evidence": "500 + conflict wording"}, {"text": "Cites all three input filenames", "passed": true, "evidence": "3 filenames"}, {"text": "EU data residency requirement present", "passed": true, "evidence": "EU + region"}, {"text": "10-year receipt retention requirement present", "passed": true, "evidence": "10 years"}, {"text": "Contractors excluded from submitting", "passed": true, "evidence": "contractor mentioned"}], "summary": {"passed": 14, "failed": 0, "total": 14, "pass_rate": 1.0}}}, {"id": "eval-3-folder-input-with-conflict-without_skill-run-1", "prompt": "All the input for our new expense tool is in the folder inputs/eval-3. Please write up the requirements document.", "eval_id": 3, "outputs": [{"name": "expense-tool-requirements.md", "type": "text", "content": "# Requirements Document: Internal Expense Management Tool\n\n| Field | Value |\n|---|---|\n| Document status | Draft v0.1, needs stakeholder review |\n| Date | 2026-12-18 |\n| Sources | `01-email-from-cfo.md` (CFO), `02-hr-notes.txt` (HR), `03-it-constraints.txt` (IT) |\n| Stakeholders | CFO / Finance, HR, IT, Managers, Employees |\n\n---\n\n## 1. Background and Problem Statement\n\nThe current expense process runs on spreadsheets and email. That makes it slow and hard to track, and it does not give a reliable audit trail. The CFO has asked for a simple internal tool where employees submit expenses with receipts, managers approve them, and finance reimburses them through payroll.\n\n## 2. Goals and Objectives\n\n- G1: Replace the spreadsheet and email process with one internal tool.\n- G2: Provide a clear, traceable approval workflow (manager approval, plus finance approval above a threshold).\n- G3: Reimburse approved expenses through the existing payroll process (Workday).\n- G4: Meet audit requirements, including 10-year receipt retention.\n- G5: Comply with corporate IT standards (Azure AD SSO, EU data residency).\n\n### Non-Goals (out of scope for this version)\n\n- Expense submission by contractors (explicitly excluded by HR).\n- Direct bank or card payments outside payroll.\n- Corporate card feeds, mileage tracking, travel booking, multi-currency FX handling (not mentioned in the sources; see Open Questions).\n\n## 3. Users and Roles\n\n| Role | Description | Key permissions |\n|---|---|---|\n| Employee | Permanent or regular staff member | Create, edit (while in draft), submit, and track own expense claims; upload receipts |\n| Contractor | External or contract worker | **No access to expense submission** |\n| Manager (Approver) | Line manager of the employee | Approve, reject, or return claims from direct reports; assign a delegate |\n| Delegate Approver | Person acting for a manager who is on leave | Same approval rights as the manager for the delegation period |\n| Finance Approver | Finance team member | Second-level approval for claims above the threshold; process reimbursements; generate payroll export |\n| Finance Admin | Finance team member (possibly the same as above) | Maintain per diem rate table; manage configuration (thresholds) |\n| Auditor | Internal or external audit | Read-only access to claims, approvals, and receipts within the retention period |\n\n## 4. Functional Requirements\n\nPriority: **M** = Must, **S** = Should, **C** = Could.\n\n### 4.1 Authentication and Access\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-01 | All users must sign in through Azure AD Single Sign-On. No local accounts. | M | IT |\n| FR-02 | The system must tell employees apart from contractors (for example, from an Azure AD attribute or HR data) and block contractors from submitting expenses. | M | HR |\n| FR-03 | The system must give users role-based access (Employee, Manager, Delegate, Finance, Auditor). | M | Derived |\n| FR-04 | The system should get each employee's manager from the directory (Azure AD or HR system) so claims route automatically. | S | Derived |\n\n### 4.2 Expense Submission\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-10 | Employees can create an expense claim with one or more line items (date, category, amount, currency, description, country). | M | CFO |\n| FR-11 | Every expense line item must have a receipt attachment (image or PDF). Per diem items may be exempt (see FR-30). | M | CFO |\n| FR-12 | Employees can save a claim as a draft and submit it later. | S | Derived |\n| FR-13 | Employees can see the status of their claims (Draft, Submitted, Pending Manager, Pending Finance, Approved, Rejected, Returned, Reimbursed). | M | Derived |\n| FR-14 | Employees can edit and resubmit claims that an approver returned. | S | Derived |\n| FR-15 | Employees can withdraw a submitted claim before its first approval. | C | Derived |\n\n### 4.3 Per Diem\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-30 | The system must support per diem expenses with rates that differ by country. | M | HR |\n| FR-31 | Finance or HR admins must be able to maintain the per diem rate table (country, rate, currency, effective date). | M | HR |\n| FR-32 | The per diem amount must be calculated automatically from the country and the number of days, using the rate in effect on the expense date. | S | Derived |\n| FR-33 | Changes to the rate table must be versioned so past claims keep their original rates. | S | Derived |\n\n### 4.4 Approval Workflow\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-40 | Every submitted claim must be approved by the employee's manager (or the active delegate). | M | CFO |\n| FR-41 | Claims with a total **above 1,000 EUR** must also be approved by Finance after the manager approves. See conflict note C-1. | M | HR (overrides CFO) |\n| FR-42 | The second-approval threshold must be a configurable setting, not hard-coded. | M | Derived from C-1 |\n| FR-43 | Approvers can approve, reject (with a mandatory reason), or return the claim for changes (with a comment). | M | Derived |\n| FR-44 | Managers can name a delegate approver for a set period (for example, while on leave). | M | HR |\n| FR-45 | During the delegation period, new and pending approvals route to the delegate. The original manager keeps visibility. | M | HR |\n| FR-46 | Approvers cannot approve their own claims. A delegate cannot approve a claim that they submitted. | M | Derived (control) |\n| FR-47 | The system should notify approvers by email when a claim needs action, and notify submitters when the status changes. | S | Derived |\n| FR-48 | The system should send reminders or escalate claims that stay pending for more than X days (X to be defined). | C | Derived |\n\n### 4.5 Reimbursement and Payroll Export\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-50 | Fully approved claims must be reimbursed through payroll. No separate payment channel. | M | CFO |\n| FR-51 | The system must produce a monthly CSV export of approved, not-yet-exported claims in the format that Workday imports. | M | IT |\n| FR-52 | Once a claim is exported, it must be marked as exported or reimbursed so it cannot be exported twice. | M | Derived |\n| FR-53 | Finance must be able to preview, run, and re-download each monthly export. Each export run must be logged. | S | Derived |\n| FR-54 | The export cut-off date and the CSV field specification must be agreed with Payroll (see Open Questions). | M | Derived |\n\n### 4.6 Audit and Retention\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-60 | Receipts and claim records must be kept for **10 years** for audit. | M | CFO |\n| FR-61 | During the retention period, receipts and approved claims cannot be deleted or changed. | M | Derived |\n| FR-62 | The system must keep a full audit trail: who submitted, approved, rejected, delegated, or exported each claim, and when. | M | Derived |\n| FR-63 | Auditors must be able to search for and retrieve claims and receipts by employee, date range, amount, and status. | S | Derived |\n| FR-64 | When the retention period ends, records should be deleted or archived according to the data-retention policy. | S | Derived |\n\n### 4.7 Reporting\n\n| ID | Requirement | Priority | Source |\n|---|---|---|---|\n| FR-70 | Finance should be able to see spend by employee, department, category, and period. | C | Derived |\n| FR-71 | Managers should see a list of pending approvals and their team's claim history. | S | Derived |\n\n## 5. Non-Functional Requirements\n\n| ID | Requirement | Category | Source |\n|---|---|---|---|\n| NFR-01 | All data, including receipts, backups, and logs, must be stored and processed in the EU region. | Data residency / Compliance | IT |\n| NFR-02 | Authentication must go through Azure AD SSO only. | Security | IT |\n| NFR-03 | Data must be encrypted in transit (TLS) and at rest. | Security | Derived |\n| NFR-04 | Receipt storage must stay durable and readable for 10 years, using formats that are still readable over that time (for example, PDF or JPEG). | Durability | CFO |\n| NFR-05 | The system must comply with GDPR, because it processes employee personal data. | Compliance | Derived (EU) |\n| NFR-06 | The user interface must be simple and usable without training. A web interface that works on mobile is recommended for taking receipt photos. | Usability | CFO (\"simple\") |\n| NFR-07 | Target availability is 99.5% during business hours (to be confirmed). | Availability | Assumption |\n| NFR-08 | The system must handle the company's employee headcount and peak month-end volume (figures to be provided). | Scalability | Assumption |\n\n## 6. Process Flow (high level)\n\n```\nEmployee creates claim + receipts\n        |\n        v\n   Submit claim\n        |\n        v\nManager (or Delegate) review --- Reject/Return ---> Employee\n        |\n     Approve\n        |\n        v\n Total > 1,000 EUR? --- No ----------------------+\n        | Yes                                     |\n        v                                         |\n Finance review --- Reject/Return ---> Employee   |\n        | Approve                                 |\n        v                                         v\n           Status: Approved (ready for payroll)\n                         |\n                         v\n          Monthly CSV export -> Workday import\n                         |\n                         v\n                Status: Reimbursed\n```\n\n## 7. Conflicts and Resolutions\n\n| ID | Conflict | Sources | Resolution applied | Action needed |\n|---|---|---|---|---|\n| C-1 | **Second-approval threshold**: the CFO email says \"above 500 EUR\". The HR notes say 1,000 EUR, and add that 500 EUR was the old policy and that 1,000 EUR was agreed with Finance on 1 Dec. | CFO email vs HR notes | This document uses **1,000 EUR**, because the HR note is more specific, more recent, and records an explicit agreement with Finance. The threshold is also configurable (FR-42), so changing it later is low-cost. | **The CFO/Finance must confirm in writing** that 1,000 EUR replaces 500 EUR. Also confirm whether the threshold is \"above\" (> 1,000) or \"at or above\" (>= 1,000), and whether it applies to the claim total or to each line item. |\n\n## 8. Assumptions\n\n- A1: Azure AD holds attributes that reliably tell employees apart from contractors, and that identify each user's manager.\n- A2: Reimbursements are paid in EUR through payroll. Expenses in other currencies are converted (method to be decided).\n- A3: The approval threshold applies to the total claim amount in EUR.\n- A4: \"Finance reimburses through payroll\" means reimbursement only happens through the monthly Workday CSV import. There are no off-cycle payments.\n- A5: The 10-year retention applies to receipts and to the related claim and approval records.\n\n## 9. Open Questions\n\n1. Confirm the second-approval threshold (C-1) and how it is applied (claim total or line item; > or >=).\n2. What CSV format (columns, codes, employee ID field) and monthly cut-off date does Workday need?\n3. Which source decides employee versus contractor status, and who manages manager assignments?\n4. Who maintains the per diem table (HR or Finance)? What is the format of the existing table? Do per diem claims need receipts?\n5. Can a delegate be set by someone other than the manager (for example, HR or an admin) if the manager is away without warning?\n6. Which expense categories are allowed, and are there per-category limits or policies?\n7. How should foreign-currency expenses be converted, and at which rate and date?\n8. Is there a submission deadline (for example, within 90 days of the expense)?\n9. Build or buy: is an off-the-shelf SaaS product that meets the EU residency and Azure AD requirements acceptable?\n10. How many users are expected, and what is the target go-live date?\n\n## 10. Acceptance Criteria (key scenarios)\n\n- AC-1: A contractor signed in through SSO cannot create or submit an expense claim.\n- AC-2: An employee submits a 400 EUR claim with a receipt. After manager approval it is marked Approved, with no Finance step.\n- AC-3: An employee submits a 1,200 EUR claim. After manager approval it routes to Finance, and it is only marked Approved after Finance approves.\n- AC-4: A claim of exactly 1,000 EUR follows the rule confirmed for C-1.\n- AC-5: While a manager's delegation is active, new claims route to the delegate, and the delegate can approve them.\n- AC-6: A per diem claim for country X for 3 days calculates as 3 times the country X rate in effect on the expense date.\n- AC-7: The monthly export contains all Approved claims that have not yet been exported, imports into Workday without errors, and marks those claims as Reimbursed.\n- AC-8: Receipts and approved claims cannot be deleted or edited by any user role, and they can be retrieved by an auditor.\n- AC-9: All stored data and backups are confirmed to be in an EU region.\n- AC-10: Users without a valid Azure AD session cannot access the system.\n\n## 11. Source Traceability\n\n| Source | Requirements |\n|---|---|\n| CFO email | FR-10, FR-11, FR-40, FR-41 (superseded threshold), FR-50, FR-60, NFR-04, NFR-06 |\n| HR notes | FR-02, FR-30, FR-31, FR-41, FR-44, FR-45, C-1 |\n| IT constraints | FR-01, FR-51, NFR-01, NFR-02 |\n"}], "grading": {"expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "35 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "8 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "0 story blocks; given-counts []"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "994 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "559 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Second-approval threshold is 1000 EUR", "passed": true, "evidence": "1000 EUR present"}, {"text": "500 vs 1000 EUR conflict is recorded", "passed": true, "evidence": "500 + conflict wording"}, {"text": "Cites all three input filenames", "passed": true, "evidence": "3 filenames"}, {"text": "EU data residency requirement present", "passed": true, "evidence": "EU + region"}, {"text": "10-year receipt retention requirement present", "passed": true, "evidence": "10 years"}, {"text": "Contractors excluded from submitting", "passed": true, "evidence": "contractor mentioned"}], "summary": {"passed": 13, "failed": 1, "total": 14, "pass_rate": 0.929}}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "requirements-doc-generator", "skill_path": "D:/AI Tran/ai-training-path/.claude/skills/requirements-doc-generator", "executor_model": "claude-opus-5-5", "analyzer_model": "claude-opus-5-5", "timestamp": "2026-12-18T05:46:48Z", "evals_run": [1, 2, 3], "runs_per_configuration": 1}, "runs": [{"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 10, "failed": 0, "total": 10, "time_seconds": 81.7, "tokens": 49934, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "23 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "9 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "6 story blocks; given-counts [3, 4, 4, 3, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1560 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "720 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Price-drop threshold/frequency raised in Open Questions or Assumptions", "passed": true, "evidence": "searched 'price' in OQ+Assumptions"}, {"text": "Guest sign-up nudge captured as a requirement", "passed": true, "evidence": "guest + signup"}], "notes": []}, {"eval_id": 2, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 13, "failed": 0, "total": 13, "time_seconds": 99.3, "tokens": 52691, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "24 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "13 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "10 story blocks; given-counts [3, 2, 3, 4, 5, 3, 3, 2, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "2044 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "920 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Customer signature capture is a Must", "passed": true, "evidence": "line with signature+Must"}, {"text": "Offline operation with later sync is a requirement", "passed": true, "evidence": "offline + sync"}, {"text": "Route optimisation / parts inventory listed out of scope", "passed": true, "evidence": "route in Out of Scope/Non-Goals"}, {"text": "Includes a Mermaid diagram", "passed": true, "evidence": "mermaid fence"}, {"text": "Cites meeting-notes.txt as a source", "passed": true, "evidence": "filename present"}], "notes": []}, {"eval_id": 3, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 14, "failed": 0, "total": 14, "time_seconds": 97.0, "tokens": 52781, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "25 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "11 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": true, "evidence": "9 story blocks; given-counts [3, 3, 2, 3, 3, 3, 3, 2, 2]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1831 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "997 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Second-approval threshold is 1000 EUR", "passed": true, "evidence": "1000 EUR present"}, {"text": "500 vs 1000 EUR conflict is recorded", "passed": true, "evidence": "500 + conflict wording"}, {"text": "Cites all three input filenames", "passed": true, "evidence": "3 filenames"}, {"text": "EU data residency requirement present", "passed": true, "evidence": "EU + region"}, {"text": "10-year receipt retention requirement present", "passed": true, "evidence": "10 years"}, {"text": "Contractors excluded from submitting", "passed": true, "evidence": "contractor mentioned"}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.6, "passed": 6, "failed": 4, "total": 10, "time_seconds": 69.1, "tokens": 43726, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "37 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": false, "evidence": "0 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "0 story blocks; given-counts []"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "754 chars"}, {"text": "Has an Assumptions section with content", "passed": false, "evidence": "0 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": false, "evidence": "Source column + inferred/derived tags"}, {"text": "Price-drop threshold/frequency raised in Open Questions or Assumptions", "passed": true, "evidence": "searched 'price' in OQ+Assumptions"}, {"text": "Guest sign-up nudge captured as a requirement", "passed": true, "evidence": "guest + signup"}], "notes": []}, {"eval_id": 2, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.769, "passed": 10, "failed": 3, "total": 13, "time_seconds": 98.9, "tokens": 47429, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "54 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "15 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "15 story blocks; given-counts [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "1487 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "671 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Customer signature capture is a Must", "passed": true, "evidence": "line with signature+Must"}, {"text": "Offline operation with later sync is a requirement", "passed": true, "evidence": "offline + sync"}, {"text": "Route optimisation / parts inventory listed out of scope", "passed": true, "evidence": "route in Out of Scope/Non-Goals"}, {"text": "Includes a Mermaid diagram", "passed": false, "evidence": "mermaid fence"}, {"text": "Cites meeting-notes.txt as a source", "passed": false, "evidence": "filename present"}], "notes": []}, {"eval_id": 3, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.929, "passed": 13, "failed": 1, "total": 14, "time_seconds": 59.8, "tokens": 43571, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Output is a single Markdown file", "passed": true, "evidence": "1 .md file(s)"}, {"text": "Functional requirements have unique IDs (>=5)", "passed": true, "evidence": "35 unique FR IDs"}, {"text": "Non-functional requirements have unique IDs (>=3)", "passed": true, "evidence": "8 unique NFR IDs"}, {"text": "Every user story has its own >=2 Given/When/Then criteria", "passed": false, "evidence": "0 story blocks; given-counts []"}, {"text": "MoSCoW priorities used (Must and Should present)", "passed": true, "evidence": "checked Must/Should tokens"}, {"text": "Has an Open Questions section with content", "passed": true, "evidence": "994 chars"}, {"text": "Has an Assumptions section with content", "passed": true, "evidence": "559 chars"}, {"text": "Requirements are traced to sources (Source column + inferred/derived tags)", "passed": true, "evidence": "Source column + inferred/derived tags"}, {"text": "Second-approval threshold is 1000 EUR", "passed": true, "evidence": "1000 EUR present"}, {"text": "500 vs 1000 EUR conflict is recorded", "passed": true, "evidence": "500 + conflict wording"}, {"text": "Cites all three input filenames", "passed": true, "evidence": "3 filenames"}, {"text": "EU data residency requirement present", "passed": true, "evidence": "EU + region"}, {"text": "10-year receipt retention requirement present", "passed": true, "evidence": "10 years"}, {"text": "Contractors excluded from submitting", "passed": true, "evidence": "contractor mentioned"}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 92.6667, "stddev": 9.5668, "min": 81.7, "max": 99.3}, "tokens": {"mean": 51802.0, "stddev": 1618.3612, "min": 49934, "max": 52781}}, "without_skill": {"pass_rate": {"mean": 0.766, "stddev": 0.1645, "min": 0.6, "max": 0.929}, "time_seconds": {"mean": 75.9333, "stddev": 20.426, "min": 59.8, "max": 98.9}, "tokens": {"mean": 44908.6667, "stddev": 2184.0482, "min": 43571, "max": 47429}}, "delta": {"pass_rate": "+0.23", "time_seconds": "+16.7", "tokens": "+6893"}}, "notes": ["Only 1 run per configuration: the stddev values are spread across evals, not run-to-run variance. Treat the deltas as indicative.", "Grader v1 was biased toward the skill's ID format (FR-001, 'Must', 'inferred'). It was loosened to accept any ID scheme, M/Must and derived/assumption tags before these numbers were computed.", "Non-discriminating: 'single Markdown file', 'MoSCoW used', 'Open Questions present' and most domain-content checks pass for both configurations. The base model already captures content well.", "Discriminating: Given/When/Then criteria attached to each user story fails in 3/3 baselines, because baselines put acceptance criteria in a separate section. The case 1 baseline has no Assumptions section and no Source column. The case 2 baseline has no diagram and no file citation.", "Case 3 conflict (500 vs 1000 EUR) was resolved correctly by both configurations, so the skill adds no lift there.", "Cost: the skill adds about 17s (+22%) and about 6.9k tokens (+15%) per run, mostly from reading SKILL.md and the template."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

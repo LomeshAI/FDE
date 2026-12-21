@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Proposed: model emits write tool_use
+    Proposed --> PolicyDenied: scope / allowlist fails
+    Proposed --> AwaitingApproval: policy ok
+    AwaitingApproval --> Rejected: approver rejects
+    AwaitingApproval --> Expired: approval timeout
+    AwaitingApproval --> Approved: approver approves
+    Approved --> Executing: approval token verified
+    Approved --> Expired: token TTL passes before execution
+    Executing --> Succeeded: backend confirms
+    Executing --> Retrying: timeout / 429 / 5xx
+    Retrying --> Executing: same idempotency key
+    Retrying --> Failed: 3 attempts exhausted
+    Executing --> Failed: validation error (4xx)
+    Succeeded --> [*]
+    Failed --> [*]
+    Rejected --> [*]
+    Expired --> [*]
+    PolicyDenied --> [*]

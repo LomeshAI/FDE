@@ -1,0 +1,35 @@
+%% Sequence: ingest, route and triage a simple claim
+sequenceDiagram
+    autonumber
+    participant LCS as Legacy Claims System
+    participant ADP as Legacy Adapter
+    participant Q as Intake & Retry Queue
+    participant ENG as Triage Engine
+    participant LLM as Claude API
+    participant PAS as Policy Admin System
+    participant CP as Checkpoint Store
+    participant WQ as Adjuster Work Queue
+    ADP->>LCS: poll new claims
+    alt claim read
+        LCS-->>ADP: claim, policy ref, loss, docs
+        ADP-)Q: ClaimReceived (idempotent claim_id)
+    else legacy unavailable after backoff
+        ADP-)Q: park claim on retry queue + ops alert
+    end
+    Q-)ENG: start run, thread_id = claim_id
+    ENG->>LLM: classify claim (router)
+    LLM-->>ENG: route, reason, confidence
+    Note over ENG: Confidence below threshold is never routed simple
+    ENG->>CP: checkpoint: routed simple
+    ENG->>LLM: extract fields
+    LLM-->>ENG: structured fields
+    alt fields valid
+        ENG->>PAS: get policy coverages
+        PAS-->>ENG: coverage terms
+        ENG->>LLM: coverage check + draft with citations
+        LLM-->>ENG: draft recommendation
+        ENG->>CP: checkpoint + interrupt at approval gate
+        ENG-)WQ: create approval task
+    else validation fails
+        ENG-)WQ: manual-queue task with reason
+    end

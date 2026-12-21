@@ -1,0 +1,90 @@
+classDiagram
+    class Invoice {
+        +str vendor_name
+        +str invoice_number
+        +Optional~date~ invoice_date
+        +Optional~str~ po_number
+        +Optional~str~ currency
+        +Optional~Decimal~ subtotal
+        +Optional~Decimal~ tax
+        +Decimal total
+        +list~LineItem~ line_items
+        +check_lines_equal_subtotal() BR-001
+        +check_subtotal_plus_tax_equals_total() BR-002
+        +check_po_present() BR-003
+    }
+    class LineItem {
+        +str description
+        +Optional~Decimal~ quantity
+        +Optional~Decimal~ unit_price
+        +Decimal amount
+    }
+    class ValidRecord {
+        +str invoice_id
+        +str source_file
+        +str run_id
+        +int attempts
+        +str model
+        +Invoice invoice
+        +datetime extracted_at
+    }
+    class ReviewEntry {
+        +str invoice_id
+        +str source_file
+        +str run_id
+        +ReviewReason reason
+        +list~str~ errors
+        +int attempts
+        +Optional~dict~ raw_response
+        +datetime created_at
+    }
+    class ReviewReason {
+        <<enumeration>>
+        validation_failed
+        unreadable
+        unsupported
+        api_error
+        max_tokens
+    }
+    class ApiCallLog {
+        +str run_id
+        +str invoice_id
+        +int attempt
+        +str model
+        +int input_tokens
+        +int output_tokens
+        +int cache_write_tokens
+        +int cache_read_tokens
+        +str stop_reason
+        +Decimal cost
+        +str status
+        +Optional~str~ error
+        +str request_id
+        +datetime ts
+    }
+    class RunSummary {
+        +str run_id
+        +int invoice_count
+        +int valid_count
+        +int review_count
+        +int total_input_tokens
+        +int total_output_tokens
+        +Decimal total_cost
+        +Decimal avg_cost_per_invoice
+    }
+    class PriceConfig {
+        +str model_id
+        +Decimal p_in
+        +Decimal p_out
+        +Decimal p_cache_write
+        +Decimal p_cache_read
+        +Decimal batch_multiplier
+        +Decimal tolerance
+    }
+    Invoice "1" *-- "1..*" LineItem
+    ValidRecord "1" *-- "1" Invoice
+    ReviewEntry --> ReviewReason
+    ApiCallLog "1..2" ..> "1" ValidRecord : produced
+    ApiCallLog "0..2" ..> "1" ReviewEntry : produced
+    RunSummary "1" o-- "*" ApiCallLog : aggregates
+    PriceConfig ..> ApiCallLog : prices

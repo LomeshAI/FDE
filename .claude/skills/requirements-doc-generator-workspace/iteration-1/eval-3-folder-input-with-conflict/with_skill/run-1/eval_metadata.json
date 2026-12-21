@@ -1,0 +1,21 @@
+{
+  "eval_id": 3,
+  "eval_name": "eval-3-folder-input-with-conflict",
+  "prompt": "All the input for our new expense tool is in the folder inputs/eval-3. Please write up the requirements document.",
+  "assertions": [
+    "Output is a single Markdown file",
+    "Functional requirements have unique IDs (>=5)",
+    "Non-functional requirements have unique IDs (>=3)",
+    "Every user story has its own >=2 Given/When/Then criteria",
+    "MoSCoW priorities used (Must and Should present)",
+    "Has an Open Questions section with content",
+    "Has an Assumptions section with content",
+    "Requirements are traced to sources (Source column + inferred/derived tags)",
+    "Second-approval threshold is 1000 EUR",
+    "500 vs 1000 EUR conflict is recorded",
+    "Cites all three input filenames",
+    "EU data residency requirement present",
+    "10-year receipt retention requirement present",
+    "Contractors excluded from submitting"
+  ]
+}

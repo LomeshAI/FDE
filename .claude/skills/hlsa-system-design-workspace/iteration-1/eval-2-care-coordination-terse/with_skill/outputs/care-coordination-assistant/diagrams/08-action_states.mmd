@@ -1,0 +1,25 @@
+%% Write Action Lifecycle
+stateDiagram-v2
+    direction LR
+    state "Proposed" as proposed
+    state "Pending approval" as pending_approval
+    state "Approved" as approved
+    state "Executing" as executing
+    state "Succeeded" as succeeded
+    state "Failed" as failed
+    state "Rejected" as rejected
+    state "Expired" as expired
+    [*] --> proposed : write tool_use
+    proposed --> pending_approval : policy ok, key assigned
+    proposed --> rejected : policy denied
+    pending_approval --> approved : approver approves
+    pending_approval --> rejected : approver rejects
+    pending_approval --> expired : approval timeout
+    approved --> executing : executor call
+    executing --> executing : retry same key (max 3)
+    executing --> succeeded : confirmation
+    executing --> failed : validation error / retries exhausted
+    succeeded --> [*]
+    failed --> [*]
+    rejected --> [*]
+    expired --> [*]

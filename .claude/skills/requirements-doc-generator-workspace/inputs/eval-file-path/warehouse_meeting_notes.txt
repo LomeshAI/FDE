@@ -1,0 +1,13 @@
+Kickoff call notes - Northwind Logistics / inventory app (rough, typed during call)
+
+- warehouse staff need a mobile app (android handhelds, they use Zebra TC52) to scan barcodes when receiving pallets
+- right now they do it on paper and re-key into the ERP (SAP S/4) at end of shift -> lots of errors, ~3% mismatch
+- want scan -> shows PO line -> confirm qty -> pushes goods receipt to SAP in real time
+- if wifi drops in the cold-storage area (happens a lot) app should keep working and sync later
+- supervisors approve discrepancies over 5% before posting
+- 4 warehouses, ~120 users, peak about 2,000 pallets/day per warehouse
+- Ravi (IT) said SSO with Azure AD is mandatory
+- labels printing maybe phase 2
+- dashboard for managers showing receiving throughput per hour - "would be nice"
+- must keep audit trail of who received what, 7 years (food safety regs)
+- go-live target before Q3 peak season

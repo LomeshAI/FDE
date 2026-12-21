@@ -1,0 +1,20 @@
+%% Sequence: batch run and cost summary
+sequenceDiagram
+    autonumber
+    actor Op as FDE / Operator
+    participant Run as CLI batch runner
+    participant Cfg as Config
+    participant Pipe as Extraction pipeline
+    participant Cost as Cost log
+    Op->>Run: run --input ./invoices
+    Run->>Cfg: load model IDs, prices, TOL
+    Cfg-->>Run: config (no API key in file)
+    loop each invoice file
+        Run->>Pipe: process(file)
+        Pipe-)Cost: 1-2 call records
+        Pipe-->>Run: valid or needs_review
+    end
+    Run->>Cost: aggregate this run
+    Cost-->>Run: tokens, cost per call
+    Run-->>Op: print summary: counts, tokens, total and avg cost
+    Note over Run,Cost: Summary total = sum of call records, 4 dp

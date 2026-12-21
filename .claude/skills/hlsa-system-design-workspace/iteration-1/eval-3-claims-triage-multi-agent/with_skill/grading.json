@@ -1,0 +1,91 @@
+{
+  "expectations": [
+    {
+      "text": "Exactly one .drawio file produced",
+      "passed": true,
+      "evidence": "1 drawio file(s): ['HLSA-commercial-claims-triage.drawio']"
+    },
+    {
+      "text": "draw.io file is valid XML with >= 6 pages (one per diagram)",
+      "passed": true,
+      "evidence": "12 pages ['1. System Context', '2. Container Architecture', '3. Triage Engine: Agent and Workflow Orchestration', '4. Sequence: ingest and route a new claim', '5. Sequence: simple-claim workflow', '6. Sequence: complex claim with specialist workers', '7. Sequence: adjuster approval and resume', '8. Triage Run Lifecycle', '9. Logical Data Model', '10. Integration View', '11. Deployment View', '12. Security and Trust Boundaries']"
+    },
+    {
+      "text": "At least 6 Mermaid diagrams provided",
+      "passed": true,
+      "evidence": "12 unique diagrams (12 .mmd files, 12 md blocks)"
+    },
+    {
+      "text": "All Mermaid diagrams parse without syntax errors",
+      "passed": true,
+      "evidence": "0 parsed OK; failures: []"
+    },
+    {
+      "text": "draw.io pages and Mermaid diagrams correspond one-to-one (same count)",
+      "passed": true,
+      "evidence": "12 drawio pages vs 12 mermaid diagrams"
+    },
+    {
+      "text": "Includes >= 2 sequence diagrams and a data model (ER) diagram",
+      "passed": true,
+      "evidence": "4 sequence, 1 ER"
+    },
+    {
+      "text": "Architecture decisions recorded with ids (>= 3)",
+      "passed": true,
+      "evidence": "10 decision ids: ['AD-001', 'AD-002', 'AD-003', 'AD-004', 'AD-005', 'AD-006', 'AD-007', 'AD-008']"
+    },
+    {
+      "text": ">= 90% of the PRD's Must FRs are traced in the HLSA document",
+      "passed": true,
+      "evidence": "19/19 Must FRs referenced; missing []"
+    },
+    {
+      "text": "Has Security and Deployment sections",
+      "passed": true,
+      "evidence": "security heading=True, deployment heading=True"
+    },
+    {
+      "text": "Has an Open Questions section",
+      "passed": true,
+      "evidence": "heading found=True"
+    },
+    {
+      "text": "Unspecified technology choices labelled proposed/assumption",
+      "passed": true,
+      "evidence": "36 'proposed'/'assum*' mentions"
+    },
+    {
+      "text": "Diagrams show router, orchestrator and the 4 specialist workers",
+      "passed": true,
+      "evidence": "workers found ['document', 'coverage', 'fraud', 'draft']"
+    },
+    {
+      "text": "Diagrams show the adjuster approval gate",
+      "passed": true,
+      "evidence": "adjuster + approval"
+    },
+    {
+      "text": "Diagrams show checkpointing and manual-queue fallback",
+      "passed": true,
+      "evidence": "checkpoint + manual"
+    },
+    {
+      "text": "Includes a claim lifecycle state diagram",
+      "passed": true,
+      "evidence": "stateDiagram present"
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_tokens": 101441,
+    "duration_ms": 15278,
+    "total_duration_seconds": 15.3,
+    "note": "resumed segment only; run was interrupted by a usage limit, so first-segment cost is not captured"
+  }
+}

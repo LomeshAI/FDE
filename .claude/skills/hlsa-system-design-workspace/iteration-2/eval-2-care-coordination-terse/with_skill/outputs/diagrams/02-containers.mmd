@@ -1,0 +1,47 @@
+%% Container Architecture: Deployable building blocks; read and write paths are separate MCP servers (FR-001, FR-015, BR-007)
+flowchart LR
+    subgraph app["Coordinator application"]
+        coord_ui["Coordinator web app<br/><i>[proposed: SPA]</i>"]:::ui
+        host["MCP host service<br/><i>[proposed: Python + Anthropic SDK]</i>"]:::container
+        executor["Tool executor<br/><i>[proposed: Python service]</i>"]:::container
+        skill_repo[/"Skill repository"\]:::storage
+        app_db[("Task and approval store<br/><i>[proposed: PostgreSQL]</i>")]:::database
+    end
+    subgraph mcp["Shared MCP server tier"]
+        ehr_mcp["EHR MCP server<br/><i>[MCP Python SDK]</i>"]:::container
+        sched_mcp["Scheduling MCP server<br/><i>[MCP Python SDK]</i>"]:::container
+        write_mcp["Write-tools MCP server<br/><i>[MCP Python SDK]</i>"]:::container
+    end
+    subgraph plat["Platform services"]
+        vault["Secrets vault"]:::infra
+        audit[("Audit log store<br/><i>[proposed: append-only, WORM]</i>")]:::database
+    end
+    subgraph ext["External systems"]
+        idp[["Enterprise IdP<br/><i>[OIDC / OAuth 2.1]</i>"]]:::external
+        claude["Claude API<br/><i>[Messages API, under BAA]</i>"]:::ai
+        ehrs[["EHR A + EHR B"]]:::external
+        scheds[["Scheduling systems 1-3"]]:::external
+        ref_dest[["Referral destination"]]:::external
+    end
+    coord_ui -->|"chat, approvals [HTTPS / OIDC session]"| host
+    coord_ui -->|"sign-in [OIDC]"| idp
+    host -->|"messages + tools [HTTPS]"| claude
+    host -->|"load Skill on demand"| skill_repo
+    host -->|"tool_use / resource read [internal HTTPS]"| executor
+    executor -->|"tasks, approvals, idempotency keys"| app_db
+    executor -->|"user token at call time"| vault
+    executor -.->|"audit record per call"| audit
+    executor -->|"resources [MCP Streamable HTTP]"| ehr_mcp
+    executor -->|"find_slots [MCP Streamable HTTP]"| sched_mcp
+    executor -->|"approved writes [MCP Streamable HTTP]"| write_mcp
+    ehr_mcp -->|"read as user"| ehrs
+    sched_mcp -->|"search as user"| scheds
+    write_mcp -->|"book as user"| scheds
+    write_mcp -->|"refer as user"| ref_dest
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef ui fill:#438DD5,stroke:#3C7FC0,color:#fff

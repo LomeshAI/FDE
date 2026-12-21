@@ -1,0 +1,25 @@
+%% System Context: Users, systems of record and the AI service the triage system depends on
+flowchart LR
+    adjuster(["Claims Adjuster"]):::person
+    ops_mgr(["Claims Ops Manager"]):::person
+    siu(["SIU Investigator"]):::person
+    compliance(["Compliance Reviewer"]):::person
+    cct["Commercial Claims Triage"]:::system
+    legacy[["Legacy Claims System"]]:::external
+    policy_admin[["Policy Admin System"]]:::external
+    fraud_data[["Fraud Data Sources"]]:::external
+    claude[["Claude API<br/><i>[Anthropic Messages API]</i>"]]:::external
+    idp[["Corporate IdP<br/><i>[SSO (proposed)]</i>"]]:::external
+    adjuster -->|"Approve / edit / reject outcomes"| cct
+    ops_mgr -->|"Cost and routing reports"| cct
+    siu -->|"Fraud-signal referrals"| cct
+    compliance -->|"Traces and approval records"| cct
+    legacy -.->|"New claims + documents"| cct
+    cct -.->|"Approved outcome (method TBD, OQ-4)"| legacy
+    cct -->|"Read coverages"| policy_admin
+    cct -->|"Read fraud indicators"| fraud_data
+    cct -->|"Route, extract, analyse, draft [HTTPS]"| claude
+    cct -->|"Authenticate users [OIDC]"| idp
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef system fill:#1168BD,stroke:#0B4884,color:#fff

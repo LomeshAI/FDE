@@ -1,0 +1,22 @@
+%% Logical Architecture: Building blocks on the user's workstation
+flowchart LR
+    subgraph host["Developer workstation"]
+        client[["AI client<br/><i>[Claude Code]</i>"]]:::external
+        server["MCP server process<br/><i>[Python 3 / MCP SDK 2.x MCPServer]</i>"]:::container
+        modules_store[/"Module files<br/><i>[Markdown + front matter]</i>"\]:::storage
+        progress_store[("Progress store<br/><i>[JSON file]</i>")]:::database
+        env["Environment variables"]:::infra
+    end
+    subgraph ext["External"]
+        bd_cli[["bd CLI<br/><i>[beads + Dolt]</i>"]]:::external
+    end
+    client -->|"JSON-RPC tool calls [MCP / stdio]"| server
+    server ==>|"read"| modules_store
+    server -->|"read / atomic write"| progress_store
+    env -->|"config at start"| server
+    server -->|"bd create [subprocess]"| bd_cli
+    classDef container fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef database fill:#438DD5,stroke:#3C7FC0,color:#fff
+    classDef external fill:#999999,stroke:#6B6B6B,color:#fff
+    classDef infra fill:#F5F5F5,stroke:#666666,color:#333
+    classDef storage fill:#438DD5,stroke:#3C7FC0,color:#fff

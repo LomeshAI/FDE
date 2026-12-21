@@ -1,0 +1,27 @@
+%% Sequence: unreadable file or API failure
+sequenceDiagram
+    autonumber
+    participant RC as Run controller
+    participant CB as Content builder
+    participant EX as Extraction client
+    participant CL as Claude Messages API
+    participant CT as Cost tracker
+    participant RQ as needs_review output
+    RC->>CB: build content(file)
+    alt unsupported type or corrupt file
+        CB-->>RC: IntakeError
+        RC->>RQ: route, reason, attempts=0
+    else API error or timeout
+        EX->>CL: messages.create
+        CL-->>EX: 5xx / 429 / timeout
+        EX-)CT: log failed call, no usage
+        EX->>CL: SDK retry with backoff
+        opt still failing
+            EX-->>RC: ExtractionError
+            RC->>RQ: route, reason=api_failure
+        end
+    else blank scan (model returns nulls)
+        CL-->>EX: tool_use with null fields
+        Note over EX: Fails validation twice, then routed as in the retry flow
+    end
+    Note over RC: Run continues with the next invoice (FR-017)

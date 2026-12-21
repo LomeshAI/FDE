@@ -1,0 +1,26 @@
+flowchart LR
+    clerk["AP Clerk<br/>resolves needs_review items"]
+    fde["FDE / Operator<br/>runs CLI, sets models and prices"]
+    fin["Finance / Ops Owner<br/>reads cost summary"]
+    src[("Supplier invoice source<br/>input folder: PDF, PNG, JPEG")]
+    svc["Invoice Extraction Service<br/>extract, validate, retry once, route, log cost"]
+    api["Anthropic Claude Messages API<br/>vision + tool use"]
+    bat["Message Batches API<br/>stretch FR-024"]
+    http["Integrating system<br/>HTTP client, stretch FR-022"]
+    erp["Downstream ERP / AP workflow<br/>valid records only, posting out of scope"]
+
+    src -->|reads invoice files| svc
+    svc -->|"HTTPS messages.create, forced record_invoice, 1-2 calls per invoice"| api
+    svc -.->|submit and poll batch| bat
+    http -.->|POST /invoices| svc
+    svc -->|valid JSON records| erp
+    fde -->|runs batch CLI| svc
+    svc -->|needs_review entries with reasons| clerk
+    svc -->|run cost summary| fin
+
+    classDef ext fill:#f5f5f5,stroke:#666
+    classDef core fill:#1f4e79,color:#fff,stroke:#1f4e79
+    classDef stretch fill:#e1d5e7,stroke:#9673a6,stroke-dasharray:4 3
+    class api,erp,src ext
+    class svc core
+    class bat,http stretch

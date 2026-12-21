@@ -1,0 +1,45 @@
+%% Triage Engine: Agent and Workflow Orchestration: Inside the Triage Engine: router, fixed simple workflow, orchestrator-workers path and the shared approval gate. Every node checkpoints; caps and API failures go to the manual queue.
+flowchart LR
+    router["Router<br/><i>[rules + small Claude model (proposed)]</i>"]:::ai
+    route_gate{"Simple and confident?"}:::gate
+    subgraph simple["Simple path: fixed workflow"]
+        extract["Extract claim fields"]:::ai
+        val_gate{"Extraction valid?"}:::gate
+        coverage_chk["Check coverage (cite sections)"]:::ai
+        draft_simple["Draft outcome"]:::ai
+    end
+    subgraph complex["Complex path: orchestrator-workers"]
+        orchestrator["Orchestrator"]:::ai
+        w_docs["Documents Worker"]:::ai
+        w_cov["Coverage Worker"]:::ai
+        w_fraud["Fraud-signal Worker"]:::ai
+        merge["Orchestrator Merge"]:::component
+        w_draft["Drafting Worker"]:::ai
+    end
+    subgraph hitl["Human in the loop"]
+        approval_gate{"Approval Gate (interrupt + checkpoint)"}:::gate
+        adjuster_review(["Adjuster Review"]):::human
+        manual_q(["Manual Queue (reason + last step)"]):::human
+    end
+    router --> route_gate
+    route_gate -->|"yes"| extract
+    route_gate -->|"complex or low confidence"| orchestrator
+    extract --> val_gate
+    val_gate -->|"yes"| coverage_chk
+    val_gate -.->|"no"| manual_q
+    coverage_chk --> draft_simple
+    orchestrator -->|"parallel"| w_docs
+    orchestrator -->|"parallel"| w_cov
+    orchestrator -->|"parallel"| w_fraud
+    w_docs --> merge
+    w_cov --> merge
+    w_fraud --> merge
+    merge --> w_draft
+    draft_simple --> approval_gate
+    w_draft --> approval_gate
+    approval_gate -->|"pause"| adjuster_review
+    orchestrator -.->|"cap / budget / API failure"| manual_q
+    classDef ai fill:#6B4FBB,stroke:#4E3A8A,color:#fff
+    classDef component fill:#85BBF0,stroke:#5D82A8,color:#000
+    classDef gate fill:#F5A623,stroke:#B57A14,color:#000
+    classDef human fill:#FFE6CC,stroke:#D79B00,color:#000
