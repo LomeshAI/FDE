@@ -1,0 +1,19 @@
+# Alternative to moto, for when Docker Desktop (WSL 2) is available.
+# Uses the same port, so seed.py and smoke_test.py work unchanged.
+#   docker compose -f local-aws/docker-compose.yml up -d --wait
+#   local-aws/.venv/Scripts/python.exe local-aws/seed.py
+services:
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      - SERVICES=s3,dynamodb,sqs,secretsmanager
+      - PERSISTENCE=1
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:-}
+    volumes:
+      - ./volume:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      retries: 20

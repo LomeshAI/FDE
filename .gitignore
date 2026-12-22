@@ -6,3 +6,16 @@
 *.gate.lock*
 tools/
 .env
+
+# Local AWS emulator state
+local-aws/volume/
+local-aws/.venv/
+local-aws/.moto.pid
+local-aws/moto.log*
+
+# Per-user Claude Code settings
+.claude/settings.local.json
+
+# Python bytecode
+__pycache__/
+*.pyc
