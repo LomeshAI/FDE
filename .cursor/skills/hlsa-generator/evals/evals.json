@@ -1,0 +1,77 @@
+{
+  "skill_name": "hlsa-generator",
+  "evals": [
+    {
+      "id": 1,
+      "name": "care-coordination",
+      "prompt": "Create the HLSA for the care coordination assistant requirements in docs/use-cases/care-coordination-assistant/",
+      "expected_output": "HLSA markdown + one multi-page draw.io file + matching Mermaid diagrams: MCP servers for EHR and scheduling, approval gate and executor, vault/per-user OAuth, audit log, HIPAA/BAA mapping, traceability to FR/NFR IDs.",
+      "files": [
+        "docs/use-cases/care-coordination-assistant/care-coordination-assistant-requirements.md"
+      ],
+      "expectations": [
+        "A Markdown architecture document was produced",
+        "A single well-formed draw.io file with at least 4 diagram pages was produced",
+        "A matching Mermaid file was produced and each diagram is embedded as a Mermaid block in the document",
+        "Includes sequence/runtime flows with at least one failure or error path",
+        "Document has headings for all 12 core HLSA areas (context, components, flows, data, integration, stack, deployment, security, NFRs, decisions, risks, traceability)",
+        "At least 90% of the input's Must FR IDs are referenced in the design",
+        "Every NFR ID from the input is referenced in the design",
+        "At least 5 architecture decision records, with alternatives considered",
+        "Design uses MCP servers for EHR and scheduling access",
+        "Write tools (book/refer) go through a human approval gate before an executor runs them",
+        "Per-user OAuth tokens drawn from a vault/secrets manager",
+        "HIPAA obligations mapped, including a BAA covering the LLM provider",
+        "Prompt-injection / untrusted tool output handled in the design"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "invoice-extraction",
+      "prompt": "Design the system for docs/use-cases/invoice-extraction-service/invoice-extraction-service-requirements.md - what should we build it with and how do the pieces fit together? Need diagrams too.",
+      "expected_output": "HLSA respecting mandated Python/Pydantic/Claude API, CLI-first MVP with FastAPI/batch as later phases, validation and review queue, cost logging, forced-tool-call constraint handled.",
+      "files": [
+        "docs/use-cases/invoice-extraction-service/invoice-extraction-service-requirements.md"
+      ],
+      "expectations": [
+        "A Markdown architecture document was produced",
+        "A single well-formed draw.io file with at least 4 diagram pages was produced",
+        "A matching Mermaid file was produced and each diagram is embedded as a Mermaid block in the document",
+        "Includes sequence/runtime flows with at least one failure or error path",
+        "Document has headings for all 12 core HLSA areas (context, components, flows, data, integration, stack, deployment, security, NFRs, decisions, risks, traceability)",
+        "At least 90% of the input's Must FR IDs are referenced in the design",
+        "Every NFR ID from the input is referenced in the design",
+        "At least 5 architecture decision records, with alternatives considered",
+        "Mandated stack respected: Python, Pydantic and the Claude API",
+        "MVP is a CLI/batch tool; FastAPI and Message Batches are later phases",
+        "Invalid/faulty invoices are routed to a human review queue",
+        "Token usage and cost are logged per invoice with a run cost summary",
+        "Forced tool_choice limitation on current models is addressed"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "stripe-billing",
+      "prompt": "i need a high level design doc + architecture diagrams for our stripe subscription billing requirements (docs/use-cases/stripe-subscription-billing/stripe-subscription-billing-requirements.md). keep it practical for a small team",
+      "expected_output": "HLSA using Stripe Billing as mandated, hosted checkout for PCI SAQ A, webhook ingestion with signature verification and idempotency, entitlement sync, dunning, traceability.",
+      "files": [
+        "docs/use-cases/stripe-subscription-billing/stripe-subscription-billing-requirements.md"
+      ],
+      "expectations": [
+        "A Markdown architecture document was produced",
+        "A single well-formed draw.io file with at least 4 diagram pages was produced",
+        "A matching Mermaid file was produced and each diagram is embedded as a Mermaid block in the document",
+        "Includes sequence/runtime flows with at least one failure or error path",
+        "Document has headings for all 12 core HLSA areas (context, components, flows, data, integration, stack, deployment, security, NFRs, decisions, risks, traceability)",
+        "At least 90% of the input's Must FR IDs are referenced in the design",
+        "Every NFR ID from the input is referenced in the design",
+        "At least 5 architecture decision records, with alternatives considered",
+        "Stripe Billing is used as mandated (subscriptions, invoices, proration)",
+        "Card data collected only via Stripe-hosted components to stay in PCI SAQ A",
+        "Webhook signature verification is specified",
+        "Webhook events processed idempotently (event ID dedupe)",
+        "Dunning / failed payment recovery is designed"
+      ]
+    }
+  ]
+}

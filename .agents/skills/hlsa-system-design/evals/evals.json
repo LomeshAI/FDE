@@ -1,0 +1,26 @@
+{
+  "skill_name": "hlsa-system-design",
+  "evals": [
+    {
+      "id": 1,
+      "name": "invoice-explicit-drawio",
+      "prompt": "Create the HLSA / system design for docs/usecase/PRD-invoice-extraction-service.md. I need one draw.io file with a separate page for each diagram, and the same diagrams in Mermaid so the devs can keep them in the repo.",
+      "expected_output": "HLSA markdown + one multi-page .drawio + Mermaid diagrams. Shows forced tool call to Claude, Pydantic validation, one retry, needs_review routing, per-invoice cost logging; decisions with rationale; traceability to FR ids.",
+      "files": ["docs/usecase/PRD-invoice-extraction-service.md"]
+    },
+    {
+      "id": 2,
+      "name": "care-coordination-terse",
+      "prompt": "how would we architect the care coordination assistant in docs/usecase/PRD-care-coordination-assistant.md? need the architecture diagrams for the design review",
+      "expected_output": "HLSA pack with a single multi-page draw.io and Mermaid: MCP servers for EHR (read-only) and scheduling, custom write tools behind human approval, per-user OAuth tokens from a vault, audit log, trust boundary for PHI and the BAA dependency.",
+      "files": ["docs/usecase/PRD-care-coordination-assistant.md"]
+    },
+    {
+      "id": 3,
+      "name": "claims-triage-multi-agent",
+      "prompt": "We're starting engineering on docs/usecase/PRD-commercial-claims-triage.md. Produce the high-level solution architecture: drawio diagrams plus mermaid versions we can paste into the repo, and the design doc explaining the decisions.",
+      "expected_output": "HLSA pack: legacy adapter, router, simple workflow, orchestrator with documents/coverage/fraud/drafting workers, adjuster approval gate with checkpoint/resume, durable checkpointer, iteration caps, manual-queue fallback, claim lifecycle states, cost per route.",
+      "files": ["docs/usecase/PRD-commercial-claims-triage.md"]
+    }
+  ]
+}

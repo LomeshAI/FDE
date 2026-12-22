@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "training-path": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/mcp-server/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/mcp-server/server.py"]
+    },
+    "drawio": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@drawio/mcp"]
+    }
+  }
+}

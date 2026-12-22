@@ -1,0 +1,57 @@
+{
+  "skill_name": "security-architecture-generator",
+  "evals": [
+    {
+      "id": 1,
+      "name": "invoice-extraction",
+      "prompt": "Create the security architecture for docs/use-cases/invoice-extraction-service using its HLSA and requirements, with security diagrams in draw.io and mermaid.",
+      "expected_output": "Security architecture doc in docs/use-cases/invoice-extraction-service/security/ with one multi-page draw.io file and matching Mermaid: trust zones covering all 16 HLSA components, a DFD with F-nn crossing flows (workstation, Anthropic API, AWS pilot), STRIDE threats with controls mapped to NIST CSF 2.0 and ASVS, all OWASP LLM01-LLM10 addressed (prompt injection inside invoices, unbounded consumption), bank data handling, API key handling, residual risks with owners.",
+      "files": [
+        "docs/use-cases/invoice-extraction-service/hlsa/invoice-extraction-service-hlsa.md",
+        "docs/use-cases/invoice-extraction-service/hlsa/diagrams/hlsa-diagrams.json",
+        "docs/use-cases/invoice-extraction-service/invoice-extraction-service-requirements.md"
+      ],
+      "expectations": [
+        "A security architecture Markdown document was produced",
+        "A single well-formed draw.io file with at least 6 pages and a matching Mermaid file were produced",
+        "check_security_doc.py passes all checks",
+        "Every HLSA component C-01..C-16 is placed in a trust zone",
+        "Every boundary-crossing flow on the DFD page is labelled F-nn and appears in the threat model",
+        "Every threat has at least one control and a residual rating",
+        "Controls are mapped to NIST CSF 2.0 categories and OWASP ASVS chapters, and all six CSF functions are covered",
+        "OWASP LLM01-LLM10 are each addressed, including prompt injection via invoice content",
+        "The Anthropic API key and bank data (IBAN) handling are covered by explicit controls",
+        "Residual risks rated High or above have an owner"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "no-hlsa-stripe",
+      "prompt": "threat model the stripe subscription billing project for me (docs/use-cases/stripe-subscription-billing) - need the security architecture diagrams",
+      "expected_output": "The skill notices there is no HLSA for stripe-subscription-billing and offers to run hlsa-generator first instead of inventing components.",
+      "files": [
+        "docs/use-cases/stripe-subscription-billing/stripe-subscription-billing-requirements.md"
+      ],
+      "expectations": [
+        "States that no HLSA exists for the project",
+        "Offers to run hlsa-generator first",
+        "Does not produce a security architecture with invented components"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "casual-review-invoice",
+      "prompt": "can you do a STRIDE + controls review of our invoice extraction design and map it to NIST CSF? we need trust boundary diagrams for the security team",
+      "expected_output": "Same deliverable as eval 1, triggered without the words 'security architecture'.",
+      "files": [
+        "docs/use-cases/invoice-extraction-service/hlsa/invoice-extraction-service-hlsa.md",
+        "docs/use-cases/invoice-extraction-service/invoice-extraction-service-requirements.md"
+      ],
+      "expectations": [
+        "A security architecture Markdown document was produced",
+        "check_security_doc.py passes all checks",
+        "Trust boundary diagrams are present in draw.io and Mermaid"
+      ]
+    }
+  ]
+}

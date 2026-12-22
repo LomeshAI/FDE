@@ -1,0 +1,152 @@
+{
+  "system": "Invoice Extraction Service",
+  "diagrams": [
+    {
+      "id": "context",
+      "type": "graph",
+      "title": "System Context",
+      "caption": "Who uses the system and which external systems it depends on",
+      "direction": "LR",
+      "nodes": [
+        {"id": "ap_clerk", "kind": "person", "label": "AP Clerk", "desc": "Reviews flagged invoices"},
+        {"id": "ies", "kind": "system", "label": "Invoice Extraction Service", "desc": "Extracts, validates and routes supplier invoices"},
+        {"id": "claude", "kind": "external", "label": "Claude API", "tech": "Anthropic Messages API"},
+        {"id": "erp", "kind": "external", "label": "ERP", "desc": "Consumes validated invoices"}
+      ],
+      "edges": [
+        {"from": "ap_clerk", "to": "ies", "label": "Resolves needs_review items"},
+        {"from": "ies", "to": "claude", "label": "Extract fields (forced tool call)", "tech": "HTTPS"},
+        {"from": "ies", "to": "erp", "label": "Valid invoices", "kind": "async"}
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "graph",
+      "title": "Container Architecture",
+      "direction": "LR",
+      "groups": [
+        {"id": "svc", "label": "Invoice Extraction Service", "style": "boundary"},
+        {"id": "ext", "label": "External", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "inbox", "kind": "storage", "label": "Input folder", "group": "svc"},
+        {"id": "runner", "kind": "container", "label": "Extraction runner", "tech": "Python", "group": "svc"},
+        {"id": "validator", "kind": "component", "label": "Validator", "tech": "Pydantic", "group": "svc"},
+        {"id": "gate", "kind": "gate", "label": "Valid?", "group": "svc"},
+        {"id": "valid_out", "kind": "storage", "label": "Valid output", "group": "svc"},
+        {"id": "review_out", "kind": "human", "label": "needs_review queue", "group": "svc"},
+        {"id": "costlog", "kind": "database", "label": "Cost log", "group": "svc"},
+        {"id": "llm", "kind": "ai", "label": "Claude", "tech": "Messages API", "group": "ext"}
+      ],
+      "edges": [
+        {"from": "inbox", "to": "runner", "label": "PDF / scan"},
+        {"from": "runner", "to": "llm", "label": "record_invoice tool"},
+        {"from": "llm", "to": "runner", "label": "tool_use", "kind": "return"},
+        {"from": "runner", "to": "validator"},
+        {"from": "validator", "to": "gate"},
+        {"from": "gate", "to": "valid_out", "label": "yes"},
+        {"from": "gate", "to": "review_out", "label": "no, after 1 retry"},
+        {"from": "runner", "to": "costlog", "label": "tokens + cost", "kind": "data"}
+      ]
+    },
+    {
+      "id": "seq_extract",
+      "type": "sequence",
+      "title": "Sequence: extract one invoice",
+      "participants": [
+        {"id": "R", "label": "Runner"},
+        {"id": "C", "label": "Claude API", "kind": "ai"},
+        {"id": "V", "label": "Validator"},
+        {"id": "Q", "label": "needs_review", "kind": "database"}
+      ],
+      "steps": [
+        {"from": "R", "to": "C", "msg": "messages.create(tool_choice=record_invoice)"},
+        {"from": "C", "to": "R", "msg": "tool_use input", "kind": "return"},
+        {"from": "R", "to": "V", "msg": "Invoice.model_validate()"},
+        {"block": "alt", "branches": [
+          {"label": "valid", "steps": [{"from": "V", "to": "R", "msg": "ok", "kind": "return"}]},
+          {"label": "invalid", "steps": [
+            {"from": "R", "to": "C", "msg": "tool_result is_error + errors"},
+            {"from": "C", "to": "R", "msg": "corrected tool_use", "kind": "return"},
+            {"block": "opt", "branches": [{"label": "still invalid", "steps": [{"from": "R", "to": "Q", "msg": "route with raw response", "kind": "async"}]}]}
+          ]}
+        ]},
+        {"note": "Tokens and cost logged per call", "over": ["R"]}
+      ]
+    },
+    {
+      "id": "data_model",
+      "type": "er",
+      "title": "Logical Data Model",
+      "nodes": [
+        {"id": "INVOICE", "fields": [
+          {"name": "invoice_id", "type": "uuid", "key": "PK"},
+          {"name": "invoice_number", "type": "string"},
+          {"name": "po_number", "type": "string", "note": "required by BR-003"},
+          {"name": "total", "type": "decimal"}
+        ]},
+        {"id": "LINE_ITEM", "fields": [
+          {"name": "line_id", "type": "uuid", "key": "PK"},
+          {"name": "invoice_id", "type": "uuid", "key": "FK"},
+          {"name": "amount", "type": "decimal"}
+        ]},
+        {"id": "API_CALL", "fields": [
+          {"name": "call_id", "type": "uuid", "key": "PK"},
+          {"name": "invoice_id", "type": "uuid", "key": "FK"},
+          {"name": "input_tokens", "type": "int"},
+          {"name": "cost", "type": "decimal"}
+        ]}
+      ],
+      "edges": [
+        {"from": "INVOICE", "to": "LINE_ITEM", "card": "1:1..N", "label": "contains"},
+        {"from": "INVOICE", "to": "API_CALL", "card": "1:1..N", "label": "costed by"}
+      ]
+    },
+    {
+      "id": "invoice_states",
+      "type": "state",
+      "title": "Invoice Processing States",
+      "direction": "LR",
+      "nodes": [
+        {"id": "s0", "kind": "start"},
+        {"id": "received", "label": "Received"},
+        {"id": "extracted", "label": "Extracted"},
+        {"id": "retrying", "label": "Retrying"},
+        {"id": "valid", "label": "Valid"},
+        {"id": "review", "label": "Needs review"},
+        {"id": "s1", "kind": "end"}
+      ],
+      "edges": [
+        {"from": "s0", "to": "received"},
+        {"from": "received", "to": "extracted", "label": "Claude call"},
+        {"from": "extracted", "to": "valid", "label": "passes validation"},
+        {"from": "extracted", "to": "retrying", "label": "fails attempt 1"},
+        {"from": "retrying", "to": "valid", "label": "passes"},
+        {"from": "retrying", "to": "review", "label": "fails attempt 2"},
+        {"from": "valid", "to": "s1"},
+        {"from": "review", "to": "s1"}
+      ]
+    },
+    {
+      "id": "deployment",
+      "type": "graph",
+      "title": "Deployment View",
+      "direction": "LR",
+      "groups": [
+        {"id": "corp", "label": "Corporate network (trust boundary)", "style": "trust"},
+        {"id": "saas", "label": "Anthropic (external SaaS)", "style": "external"}
+      ],
+      "nodes": [
+        {"id": "vm", "kind": "infra", "label": "Batch host", "tech": "Linux VM / container", "group": "corp"},
+        {"id": "vault", "kind": "infra", "label": "Secrets store", "tech": "env / vault", "group": "corp"},
+        {"id": "share", "kind": "storage", "label": "File share", "group": "corp"},
+        {"id": "api", "kind": "external", "label": "Claude API", "group": "saas"}
+      ],
+      "edges": [
+        {"from": "vault", "to": "vm", "label": "API key at runtime"},
+        {"from": "share", "to": "vm", "label": "invoices"},
+        {"from": "vm", "to": "api", "label": "TLS 1.2+"}
+      ]
+    }
+  ]
+}
